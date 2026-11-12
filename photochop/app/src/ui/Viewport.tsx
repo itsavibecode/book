@@ -7,6 +7,7 @@ import { shortcutOf } from '@/app/commands';
 import { Icon } from './icons';
 import { tip } from './primitives/Tooltip';
 import { TextEditor } from './TextEditor';
+import { LassoChips } from './context/LassoChips';
 import { ViewportController } from './viewportController';
 
 export function Viewport() {
@@ -35,6 +36,7 @@ export function Viewport() {
         aria-label={tab ? `Canvas: ${tab.doc.name}, ${tab.doc.width} by ${tab.doc.height} pixels` : 'Canvas'}
       />
       <TextEditor />
+      <LassoChips />
       {!compact.value && tab && <ZoomPill />}
     </div>
   );

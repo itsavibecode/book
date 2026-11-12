@@ -3,6 +3,7 @@
 import { store } from '@/engine';
 import { flushAll, openDocument, persistOpenList } from './docs';
 import { initDropAndPaste } from './files';
+import { initClipboardWatch } from './editOps';
 import { applyHead, registerServiceWorker } from './head';
 import { initLayout } from './layout';
 import { initNetworkLog } from './network';
@@ -25,6 +26,7 @@ export function bootSync(): void {
   registerAllCommands();
   initShortcuts();
   initDropAndPaste();
+  initClipboardWatch();
   installTestHook();
   registerServiceWorker();
   setInterval(() => { now.value = Date.now(); }, 1000);

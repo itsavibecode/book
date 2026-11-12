@@ -9,7 +9,8 @@ export type IconName =
   | 'search' | 'close' | 'chevronDown' | 'chevronRight' | 'drag' | 'check' | 'swap' | 'export' | 'menu' | 'settings'
   | 'info' | 'grid' | 'reset' | 'image' | 'file' | 'layers' | 'more'
   | 'alignLeft' | 'alignHCenter' | 'alignRight' | 'alignTop' | 'alignVMiddle' | 'alignBottom'
-  | 'textLeft' | 'textCenter' | 'textRight' | 'italic' | 'sun' | 'moon' | 'network';
+  | 'textLeft' | 'textCenter' | 'textRight' | 'italic' | 'sun' | 'moon' | 'network'
+  | 'selectRow' | 'selectColumn' | 'lassoPoly' | 'lassoMagnetic' | 'quickSelect' | 'colourRange' | 'eyedropperPlus' | 'eyedropperMinus';
 
 const P: Record<IconName, JSX.Element> = {
   move: <><path d="M12 3v18M3 12h18" /><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></>,
@@ -70,6 +71,14 @@ const P: Record<IconName, JSX.Element> = {
   italic: <path d="M14 4h5M5 20h5M15 4 9 20" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
+  selectRow: <><path d="M3 12h18" stroke-dasharray="3 2.6" /><path d="M3 8v8M21 8v8" /></>,
+  selectColumn: <><path d="M12 3v18" stroke-dasharray="3 2.6" /><path d="M8 3h8M8 21h8" /></>,
+  lassoPoly: <><path d="M4 9 11 4l9 5-4 7H9z" /><path d="M9 16c-2 1-2 3-1 5" /></>,
+  lassoMagnetic: <><path d="M5 10c0-3 3.5-5 7.5-5S20 7 20 10s-3.5 5-7.5 5c-1 0-2 0-3-.3" /><path d="M5 17v2a2 2 0 0 0 4 0v-2M5 17h4" /></>,
+  quickSelect: <><path d="M14 4c-3 1-6 4-7 7l2 2c3-1 6-4 7-7z" /><path d="M7 11c-2 0-3 1.5-3 4 2 0 3.5-1 3.5-3" /><circle cx="17" cy="17" r="4" stroke-dasharray="2.5 2" /></>,
+  colourRange: <><circle cx="9" cy="9" r="5" /><circle cx="15" cy="15" r="5" stroke-dasharray="2.5 2" /></>,
+  eyedropperPlus: <><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L17 9l-2-2z" /><path d="M15 8 6 17l-1 3 3-1 9-9" /><path d="M18 15v6M15 18h6" /></>,
+  eyedropperMinus: <><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L17 9l-2-2z" /><path d="M15 8 6 17l-1 3 3-1 9-9" /><path d="M15 18h6" /></>,
   network: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
 };
 
@@ -89,7 +98,8 @@ export function toolIcon(id: string): IconName {
   const map: Record<string, IconName> = {
     move: 'move', select: 'select', selectRect: 'select', selectEllipse: 'selectEllipse', lasso: 'lasso', magic: 'magic', crop: 'crop',
     brush: 'brush', eraser: 'eraser', fill: 'fill', retouch: 'retouch', text: 'text', shape: 'shape', shapeRect: 'shape',
-    shapeEllipse: 'shapeEllipse', pen: 'pen', view: 'hand', hand: 'hand', zoom: 'zoom', eyedropper: 'eyedropper',
+    shapeEllipse: 'shapeEllipse', pen: 'pen', selectRow: 'selectRow', selectColumn: 'selectColumn', lassoFree: 'lasso',
+    lassoPoly: 'lassoPoly', lassoMagnetic: 'lassoMagnetic', wand: 'magic', quickSelect: 'quickSelect', colourRange: 'colourRange', view: 'hand', hand: 'hand', zoom: 'zoom', eyedropper: 'eyedropper',
   };
   return map[id] ?? 'more';
 }

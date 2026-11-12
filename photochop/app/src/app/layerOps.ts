@@ -4,6 +4,7 @@ import {
   selectionFromMask, type AnyNode, type DocumentLike, type NodeId,
 } from '@/engine';
 import { selectLayer, setActiveNode } from './docs';
+import { lastSelection } from './selectionState';
 import { activeTab, bumpDocNow, renameRequest, toast, type DocTab } from './state';
 import { errorText } from './util';
 
@@ -208,6 +209,7 @@ export function selectAll(): void {
 export function deselect(): void {
   const tab = activeTab.peek();
   if (!tab || !tab.doc.selection) return;
+  lastSelection.set(tab.doc, tab.doc.selection.mask);
   run(tab, () => tab.doc.history.push(cmds.setSelection(tab.doc, null)));
 }
 

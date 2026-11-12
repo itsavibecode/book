@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnyNode } from '@/engine';
 import { renameRequest, type DocTab } from '@/app/state';
 import { setLayerProps, toggleVisible } from '@/app/layerOps';
+import { isPaintingOnMask, loadFromThumb, setPaintTarget, toggleMaskView } from '@/app/selectionOps';
 import { Icon } from './icons';
 import { tip } from './primitives/Tooltip';
 import { thumbFor, thumbSize, thumbTick } from './thumbs';
 
-function Thumb({ tab, node, kind }: { tab: DocTab; node: AnyNode; kind: 'layer' | 'mask' }) {
+function Thumb({ tab, node, kind, target }: { tab: DocTab; node: AnyNode; kind: 'layer' | 'mask'; target?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const size = thumbSize(tab.doc);
   const tick = thumbTick.value;
@@ -24,7 +25,7 @@ function Thumb({ tab, node, kind }: { tab: DocTab; node: AnyNode; kind: 'layer' 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   return (
     <canvas
-      ref={ref} class={`thumb ${kind === 'mask' ? 'mask-thumb' : 'checker'}${kind === 'mask' && !node.maskEnabled ? ' off' : ''}`}
+      ref={ref} class={`thumb ${kind === 'mask' ? 'mask-thumb' : 'checker'}${kind === 'mask' && !node.maskEnabled ? ' off' : ''}${target ? ' thumb-target' : ''}`}
       width={size.w * dpr} height={size.h * dpr} style={{ width: `${size.w}px`, height: `${size.h}px` }} aria-hidden="true"
     />
   );
@@ -63,6 +64,14 @@ export function LayerRow(p: RowProps) {
   };
 
   const isGroup = node.type === 'group';
+  const onMask = isPaintingOnMask(tab, node.id);
+  // Ctrl-click a thumbnail loads it as a selection (Ctrl+Shift adds, Ctrl+Alt subtracts).
+  const thumbClick = (kind: 'layer' | 'mask') => (e: MouseEvent) => {
+    if (e.ctrlKey || e.metaKey) { e.stopPropagation(); loadFromThumb(tab, node.id, kind, e); return; }
+    if (kind === 'mask' && e.shiftKey) { e.stopPropagation(); setLayerProps(tab, node.id, { maskEnabled: !node.maskEnabled }); return; }
+    if (kind === 'mask' && e.altKey) { e.stopPropagation(); toggleMaskView(tab, node.id, 'alone'); return; }
+    setPaintTarget(tab, node.id, kind);
+  };
   const typeLabel = node.type === 'raster' ? 'Pixel layer' : node.type === 'text' ? 'Text layer' : node.type === 'shape' ? 'Shape layer' : 'Group';
   return (
     <div
@@ -101,15 +110,20 @@ export function LayerRow(p: RowProps) {
       {isGroup ? (
         <span class="thumb-folder" aria-hidden="true"><Icon name="folder" size={18} /></span>
       ) : (
-        <Thumb tab={tab} node={node} kind="layer" />
+        <span
+          class="thumb-wrap" onClick={thumbClick('layer')}
+          {...tip(node.mask ? 'Layer pixels' : 'Layer thumbnail', node.mask ? 'Click to paint on the layer rather than its mask. Ctrl-click selects its pixels' : 'Ctrl-click selects its pixels; Ctrl+Shift adds them, Ctrl+Alt subtracts them')}
+        >
+          <Thumb tab={tab} node={node} kind="layer" target={p.active && !!node.mask && !onMask} />
+        </span>
       )}
       {node.mask && (
         <span
-          class="mask-wrap" role="button" tabIndex={-1}
-          onClick={(e) => { if (e.shiftKey) { e.stopPropagation(); setLayerProps(tab, node.id, { maskEnabled: !node.maskEnabled }); } }}
-          {...tip(node.maskEnabled ? 'Layer mask' : 'Layer mask (off)', 'White shows the layer, black hides it. Shift-click turns the mask off and on')}
+          class="mask-wrap" role="button" tabIndex={-1} aria-pressed={onMask} aria-label={`Paint on the mask of ${node.name}`} data-testid="mask-thumb"
+          onClick={thumbClick('mask')}
+          {...tip(node.maskEnabled ? 'Layer mask' : 'Layer mask (off)', 'Click to paint on the mask: white shows the layer, black hides it. Alt-click shows the mask alone, Shift-click turns it off, Ctrl-click selects it')}
         >
-          <Thumb tab={tab} node={node} kind="mask" />
+          <Thumb tab={tab} node={node} kind="mask" target={p.active && onMask} />
         </span>
       )}
       {editing ? (

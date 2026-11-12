@@ -1,0 +1,64 @@
+/* Selection dialogs. 'side' dialogs leave the canvas visible (previews draw on it) and on
+   compact screens every new dialog is a bottom sheet with 44 px targets. */
+.modal-layer.m-side { pointer-events: none; place-items: start end; padding: calc(var(--top-h) + var(--ctx-h) + 12px) 12px 12px; }
+.modal-layer.m-side .modal { pointer-events: auto; max-height: calc(100vh - var(--top-h) - var(--ctx-h) - 24px); box-shadow: var(--shadow-lg); }
+
+html[data-layout="compact"] .modal-layer.m-bs {
+  place-items: end stretch; padding: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html[data-layout="compact"] .modal-layer.m-bs .modal {
+  width: 100% !important; max-height: 62vh; border-radius: var(--r) var(--r) 0 0; border-bottom: 0;
+}
+html[data-layout="compact"] .modal-layer.m-bs.m-tall .modal { max-height: 74vh; }
+html[data-layout="compact"] .modal-layer.m-bs .btn,
+html[data-layout="compact"] .modal-layer.m-bs .seg button,
+html[data-layout="compact"] .modal-layer.m-bs .field,
+html[data-layout="compact"] .modal-layer.m-bs .ib { min-height: 44px; }
+html[data-layout="compact"] .modal-layer.m-bs .ib { min-width: 44px; }
+html[data-layout="compact"] .modal-layer.m-bs .slider { height: 44px; }
+
+.sel-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.sel-status { min-height: 20px; margin: 10px 0 0; font-size: var(--fs-sm); color: var(--muted); }
+.sel-status.error { color: var(--fg); }
+.sel-status.error::before { content: "Problem: "; font-weight: 600; }
+.sel-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+.sel-grid > .fg-label { color: var(--muted); }
+.sel-grid .ctl { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 8px; min-width: 0; }
+.sel-grid .ctl .slider { width: 100% !important; min-width: 0; }
+.sel-grid .ctl .numfield { justify-self: end; }
+
+/* Colour range */
+.cr-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.cr-pane { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cr-pane canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel2); cursor: crosshair; touch-action: none; }
+.cr-pane span { font-size: var(--fs-sm); color: var(--muted); }
+.cr-samples { display: flex; gap: 4px; flex-wrap: wrap; min-height: 22px; align-items: center; }
+.cr-sample { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line-strong); }
+
+/* Saved selections list */
+.saved-list { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; max-height: 260px; overflow-y: auto; overflow-x: hidden; }
+.saved-item {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--panel2); color: var(--fg); text-align: left; min-width: 0;
+}
+.saved-item.on { border-color: var(--acc-ink); background: var(--acc-soft); }
+.saved-item canvas { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px var(--line-strong); background: #000; }
+.saved-item .saved-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Layers panel: which thumbnail Brush, Eraser and Fill change */
+.layer-row .thumb-target { box-shadow: 0 0 0 2px var(--acc-ink); }
+.mask-paint-badge { font-size: var(--fs-sm); color: var(--fg); }
+
+
+/* Compact: floating Close / Undo point / Cancel while a lasso path is open (above the context pill). */
+.lasso-chips {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 35; display: flex; gap: 8px;
+  bottom: calc(76px + var(--sheet-h, 56px) + 8px + 44px + 10px);
+  padding: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--shadow);
+}
+.lasso-chips .btn { min-height: 44px; min-width: 44px; padding: 0 14px; }
+
+/* A segmented control that cannot be used yet (Colour range Result with nothing selected). */
+.seg button:disabled { cursor: default; opacity: 0.6; }
+.seg button:disabled:hover { color: var(--muted); }

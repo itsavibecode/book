@@ -19,6 +19,8 @@ export interface AppCommand {
   canvasOnly?: boolean;
   /** Extra words the palette matches on. */
   keywords?: string;
+  /** Menus group commands with the same submenu name under one expandable item (the palette lists them flat). */
+  submenu?: string;
   /** Hidden from the palette (e.g. per-member cycling helpers). */
   hidden?: boolean;
   run(): void | Promise<void>;
@@ -93,7 +95,7 @@ export function displayKey(spec: string | undefined): string {
   const s = parseSpec(spec);
   const names: Record<string, string> = {
     delete: 'Delete', backspace: 'Backspace', tab: 'Tab', escape: 'Esc', arrowup: 'Up', arrowdown: 'Down',
-    arrowleft: 'Left', arrowright: 'Right', f2: 'F2', '=': '+', ' ': 'Space',
+    arrowleft: 'Left', arrowright: 'Right', f2: 'F2', f5: 'F5', f6: 'F6', '=': '+', ' ': 'Space',
   };
   const key = names[s.key] ?? (s.key.length === 1 ? s.key.toUpperCase() : s.key);
   return [s.mod ? (isMac ? 'Cmd' : 'Ctrl') : '', s.alt ? (isMac ? 'Option' : 'Alt') : '', s.shift ? 'Shift' : '', key]

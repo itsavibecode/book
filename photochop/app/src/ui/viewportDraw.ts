@@ -1,7 +1,6 @@
 // Drawing for the two viewport canvases. The base canvas holds surround, checkerboard,
 // document and pixel grid and redraws only when something changed; the overlay canvas holds
 // marching ants, bounds, marquees and the brush ring and redraws every frame while animated.
-import { maskOutline, type Selection } from '@/engine';
 import type { DocTab } from '@/app/state';
 
 const patterns = new Map<string, CanvasPattern>();
@@ -77,38 +76,4 @@ export function drawBase(g: CanvasRenderingContext2D, W: number, H: number, dpr:
   void dw; void dh;
 }
 
-const antsCache = new WeakMap<Selection, Path2D>();
-
-function antsPath(sel: Selection): Path2D {
-  const hit = antsCache.get(sel);
-  if (hit) return hit;
-  const seg = maskOutline(sel.mask);
-  const p = new Path2D();
-  for (let i = 0; i + 3 < seg.length; i += 4) {
-    p.moveTo(seg[i], seg[i + 1]);
-    p.lineTo(seg[i + 2], seg[i + 3]);
-  }
-  antsCache.set(sel, p);
-  return p;
-}
-
-/** Marching ants in document space; `phase` advances each frame. */
-export function drawAnts(g: CanvasRenderingContext2D, dpr: number, tab: DocTab, phase: number): void {
-  const sel = tab.doc.selection;
-  if (!sel) return;
-  let path: Path2D;
-  try { path = antsPath(sel); } catch { return; }
-  const v = tab.view;
-  g.save();
-  g.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.panX, dpr * v.panY);
-  g.lineWidth = 1 / v.zoom;
-  const dash = 4 / v.zoom;
-  g.setLineDash([dash, dash]);
-  g.lineDashOffset = -phase / v.zoom;
-  g.strokeStyle = '#ffffff';
-  g.stroke(path);
-  g.lineDashOffset = -phase / v.zoom + dash;
-  g.strokeStyle = '#000000';
-  g.stroke(path);
-  g.restore();
-}
+export { drawSelectionLayers } from './selectionDraw';

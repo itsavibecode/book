@@ -7,6 +7,7 @@ import { store } from '@/engine';
 import { errorText, formatBytes } from '@/app/util';
 import { ExportSheet } from './ExportSheet';
 import { NewDocSheet } from './NewDocSheet';
+import { SelectionDialog } from './select/SelectionDialog';
 import { Button, Segmented, Toggle } from './primitives/controls';
 import { Modal } from './primitives/Modal';
 import { tip } from './primitives/Tooltip';
@@ -122,6 +123,7 @@ export function ModalHost() {
           case 'network': return <NetworkLogSheet key="network" top={top} />;
           case 'settings': return <SettingsDialog key="settings" top={top} />;
           case 'about': return <AboutDialog key="about" top={top} />;
+          case 'sel': return <SelectionDialog key={`sel-${m.which}`} which={m.which} top={top} />;
           case 'confirm': return <ConfirmDialog key={`confirm-${i}`} spec={m} top={top} />;
           default: return null;
         }

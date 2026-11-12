@@ -3,6 +3,7 @@ import { cycleGroup, selectGroup, selectTool } from '@/tools';
 import { VISIBLE_GROUPS, availableMembers } from '@/tools/registry';
 import { commitTextEdit } from '@/tools/text';
 import { defineCommands, type AppCommand } from './commands';
+import { registerSelectionCommands } from './registerSelection';
 import { closeDocument, saveProject } from './docs';
 import { openPicker } from './files';
 import * as L from './layerOps';
@@ -26,8 +27,14 @@ export function openPalette(query = ''): void {
 
 function brushSize(delta: 1 | -1): void {
   const id = toolId.peek();
-  if (id !== 'brush' && id !== 'eraser') return;
   const o = toolOptions.peek();
+  if (id === 'quickSelect') {
+    const cur = o.quick.size;
+    const step = cur < 10 ? 1 : cur < 50 ? 5 : cur < 100 ? 10 : 25;
+    toolOptions.value = { ...o, quick: { ...o.quick, size: clamp(cur + delta * step, 1, 500) } };
+    return;
+  }
+  if (id !== 'brush' && id !== 'eraser') return;
   const cur = o[id].size;
   const step = cur < 10 ? 1 : cur < 50 ? 5 : cur < 100 ? 10 : 25;
   toolOptions.value = { ...o, [id]: { ...o[id], size: clamp(cur + delta * step, 1, 500) } };
@@ -47,7 +54,7 @@ export function registerAllCommands(): void {
     // Edit
     { id: 'edit.undo', title: 'Undo', category: 'Edit', keys: ['Mod+Z'], enabled: () => !!activeTab.value?.doc.history.canUndo, run: () => { commitTextEdit(); activeTab.peek()?.doc.history.undo(); } },
     { id: 'edit.redo', title: 'Redo', category: 'Edit', keys: ['Mod+Shift+Z', 'Mod+Y'], enabled: () => !!activeTab.value?.doc.history.canRedo, run: () => { commitTextEdit(); activeTab.peek()?.doc.history.redo(); } },
-    { id: 'edit.deletePixels', title: 'Delete selected pixels', category: 'Edit', keys: ['Delete', 'Backspace'], canvasOnly: true, keywords: 'clear erase', enabled: hasActive, run: L.deleteSelectionPixels },
+    { id: 'edit.deletePixels', title: 'Clear', category: 'Edit', keys: ['Delete', 'Backspace'], canvasOnly: true, keywords: 'delete selected pixels erase', enabled: hasActive, run: L.deleteSelectionPixels },
     { id: 'edit.swapColours', title: 'Swap colours', category: 'Edit', keys: ['X'], keywords: 'foreground background', run: () => { const f = foreground.peek(); foreground.value = background.peek(); background.value = f; } },
     { id: 'edit.defaultColours', title: 'Default colours', category: 'Edit', keys: ['D'], keywords: 'black white reset', run: () => { foreground.value = [0, 0, 0, 255]; background.value = [255, 255, 255, 255]; } },
     { id: 'edit.brushBigger', title: 'Bigger brush', category: 'Edit', keys: [']'], keywords: 'size increase', run: () => brushSize(1) },
@@ -56,12 +63,12 @@ export function registerAllCommands(): void {
     // Select
     { id: 'select.all', title: 'Select all', category: 'Select', keys: ['Mod+A'], enabled: hasDoc, run: L.selectAll },
     { id: 'select.none', title: 'Deselect', category: 'Select', keys: ['Mod+D'], keywords: 'clear selection none', enabled: hasSel, run: L.deselect },
-    { id: 'select.invert', title: 'Invert selection', category: 'Select', keys: ['Mod+Shift+I'], keywords: 'inverse', enabled: hasDoc, run: L.invertSelection },
+    { id: 'select.invert', title: 'Inverse', category: 'Select', keys: ['Mod+Shift+I'], keywords: 'invert selection', enabled: hasDoc, run: L.invertSelection },
 
     // Layer
     { id: 'layer.new', title: 'New layer', category: 'Layer', keys: ['Mod+Shift+N'], keywords: 'add pixel layer', enabled: hasDoc, run: () => { L.newLayer(); } },
     { id: 'layer.group', title: 'Group layers', category: 'Layer', keys: ['Mod+G'], keywords: 'folder new group', enabled: hasDoc, run: L.newGroup },
-    { id: 'layer.duplicate', title: 'Duplicate layer', category: 'Layer', keys: ['Mod+J'], keywords: 'copy', enabled: hasActive, run: L.duplicateLayer },
+    { id: 'layer.duplicate', title: 'Duplicate layer', category: 'Layer', keywords: 'copy', enabled: hasActive, run: L.duplicateLayer },
     { id: 'layer.delete', title: 'Delete layer', category: 'Layer', keywords: 'remove', enabled: hasActive, run: L.deleteLayers },
     { id: 'layer.mergeDown', title: 'Merge down', category: 'Layer', keys: ['Mod+Shift+E'], keywords: 'combine', enabled: hasActive, run: L.mergeDown },
     { id: 'layer.rasterize', title: 'Rasterise layer', category: 'Layer', keywords: 'rasterize pixels convert', enabled: hasActive, run: () => L.rasterizeLayer() },
@@ -115,4 +122,5 @@ export function registerAllCommands(): void {
     list.push({ id: `cycle.${g.id}`, title: `Next ${g.name.toLowerCase()} tool`, category: 'Tools', keys: cycleKeys, hidden: true, run: () => cycleGroup(g.id) });
   }
   defineCommands(list);
+  registerSelectionCommands();
 }

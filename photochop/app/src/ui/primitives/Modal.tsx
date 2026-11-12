@@ -17,9 +17,17 @@ export interface ModalProps {
   top?: boolean;
   testid?: string;
   width?: number;
+  /**
+   * 'side' keeps the picture visible and usable for previews: no scrim, the card sits at the
+   * right edge and the canvas can still be panned and zoomed. On compact screens every
+   * placement becomes a bottom sheet.
+   */
+  placement?: 'center' | 'side';
+  /** Compact only: 'tall' lets the sheet take most of the screen (Refine edge). */
+  sheetSize?: 'auto' | 'tall';
 }
 
-export function Modal({ title, onCancel, children, footer, variant = 'dialog', top = true, testid, width }: ModalProps) {
+export function Modal({ title, onCancel, children, footer, variant = 'dialog', top = true, testid, width, placement, sheetSize }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useRef(`m-${Math.random().toString(36).slice(2)}`).current;
 
@@ -48,8 +56,11 @@ export function Modal({ title, onCancel, children, footer, variant = 'dialog', t
   }, [top]);
 
   return (
-    <div class={`modal-layer m-${variant}`} data-testid={testid ? `${testid}-layer` : undefined}>
-      <div class="modal-scrim" aria-hidden="true" />
+    <div
+      class={`modal-layer m-${variant}${placement ? ` m-bs m-${placement}` : ''}${sheetSize === 'tall' ? ' m-tall' : ''}`}
+      data-testid={testid ? `${testid}-layer` : undefined}
+    >
+      {placement !== 'side' && <div class="modal-scrim" aria-hidden="true" />}
       <div
         ref={ref} class={`modal m-${variant}`} role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid={testid}
         style={width ? { width: `min(${width}px, calc(100vw - 24px))` } : undefined}

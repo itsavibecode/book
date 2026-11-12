@@ -56,7 +56,7 @@ export const gestureActive = signal(false);
 
 function defaultToolFor(g: GroupId): ToolId {
   const map: Record<GroupId, ToolId> = {
-    move: 'move', select: 'selectRect', lasso: 'move', magic: 'move', crop: 'move', brush: 'brush', eraser: 'eraser',
+    move: 'move', select: 'selectRect', lasso: 'lassoFree', magic: 'wand', crop: 'move', brush: 'brush', eraser: 'eraser',
     fill: 'fill', retouch: 'move', text: 'text', shape: 'shapeRect', pen: 'move', view: 'hand',
   };
   return map[g];
@@ -113,10 +113,15 @@ export type ModalSpec =
   | { kind: 'settings' }
   | { kind: 'about' }
   | { kind: 'network' }
+  | { kind: 'sel'; which: SelDialog }
   | {
       kind: 'confirm'; title: string; body: string; confirmLabel: string; cancelLabel?: string;
       danger?: boolean; resolve: (ok: boolean) => void;
     };
+/** Selection-side dialogs (src/ui/select). */
+export type SelDialog =
+  | 'feather' | 'expand' | 'contract' | 'smooth' | 'border' | 'colourRange' | 'refineEdge'
+  | 'saveSelection' | 'loadSelection' | 'deleteSelection' | 'stroke' | 'fill';
 /** Stack: the last entry is on top and owns focus. */
 export const modals = signal<ModalSpec[]>([]);
 

@@ -4,10 +4,15 @@
 //   window.__photochop.samplePixel(x, y)  -> RGBA of the composite at a document point
 //   window.__photochop.docToScreen(x, y)  -> client coordinates of a document point
 //   window.__photochop.flush()            -> resolves when every autosave has written
+//   window.__photochop.run(id)            -> runs a registry command (menu / palette entry)
+//   window.__photochop.preview()          -> what a selection dialog is previewing on the canvas
+//   window.__photochop.selectionStats()   -> { count, soft, sum, bounds, hash } of doc.selection
 // It is always installed (it exposes nothing that is not already reachable from the page).
 import { samplePixel } from '@/engine';
 import { flushAll } from './docs';
 import { canvasRef } from './shortcuts';
+import { runCommand } from './commands';
+import { previewSel } from './selectionState';
 import { activeTab, documents } from './state';
 
 export function installTestHook(): void {
@@ -29,6 +34,22 @@ export function installTestHook(): void {
       return { x: r.left + x * t.view.zoom + t.view.panX, y: r.top + y * t.view.zoom + t.view.panY };
     },
     flush: () => flushAll(),
+    run: (id: string) => runCommand(id),
+    preview: () => { const p = previewSel.peek(); return p ? { matte: p.matte, hasImage: !!p.image, hasMask: !!p.mask } : null; },
+    selectionStats: () => {
+      const sel = activeTab.peek()?.doc.selection;
+      if (!sel) return null;
+      const d = sel.mask.data;
+      let count = 0, soft = 0, sum = 0, hash = 0;
+      for (let i = 0; i < d.length; i++) {
+        const v = d[i];
+        if (v > 127) count++;
+        if (v > 0 && v < 255) soft++;
+        sum += v;
+        hash = (hash * 31 + v * (i % 9973 + 1)) >>> 0;
+      }
+      return { count, soft, sum, bounds: sel.bounds, hash };
+    },
   };
   (window as unknown as { __photochop: typeof hook }).__photochop = hook;
 }

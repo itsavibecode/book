@@ -21,6 +21,17 @@ import { IconButton, NumberField, Segmented, Select, SliderField, Toggle, Button
 import { tip } from './primitives/Tooltip';
 import { openColour } from './ColourPopover';
 import { MoreChip } from './MoreChip';
+import { LassoBar, MarqueeBar, QuickSelectBar, TransformSelectionBar, WandBar } from './context/SelectBars';
+import { maskPaintNode } from '@/app/selectionState';
+import { transformSel } from '@/app/transformSelection';
+
+/** Shown on paint tools while they change a layer mask rather than its pixels. */
+function MaskChip() {
+  void docVersion.value;
+  const n = maskPaintNode(activeTab.value);
+  if (!n) return null;
+  return <span class="chip" data-testid="mask-chip" {...tip('Painting on mask', `Brush, Eraser and Fill change the mask of ${n.name}: white reveals, black hides. Click the layer thumbnail to paint pixels again`)}>Mask</span>;
+}
 
 function setOpt<K extends keyof ToolOptions>(k: K, patch: Partial<ToolOptions[K]>): void {
   const o = toolOptions.peek();
@@ -79,26 +90,6 @@ function MoveBar() {
   );
 }
 
-function SelectBar() {
-  const o = toolOptions.value.select;
-  return (
-    <>
-      <span class="ctl-label">Mode</span>
-      <Segmented
-        label="Selection mode" value={o.mode} onChange={(v) => setOpt('select', { mode: v })}
-        options={[
-          { value: 'replace', label: 'New', why: 'Each drag starts a new selection' },
-          { value: 'add', label: 'Add', why: 'Adds to the selection. Shift at the start of a drag does this once' },
-          { value: 'subtract', label: 'Subtract', why: 'Removes from the selection. Alt at the start of a drag does this once' },
-          { value: 'intersect', label: 'Intersect', why: 'Keeps only the overlap. Shift+Alt does this once' },
-        ]}
-      />
-      <Sep />
-      <span class="hint">Shift draws a square or circle, Alt draws from the centre</span>
-    </>
-  );
-}
-
 function FillBar() {
   const o = toolOptions.value.fill;
   const pct = Math.round((o.tolerance / 255) * 100);
@@ -107,7 +98,7 @@ function FillBar() {
       <SliderField label="Tolerance" value={pct} min={0} max={100} unit="%" onChange={(v) => setOpt('fill', { tolerance: Math.round(v * 2.55) })} why="How different a colour can be and still get filled. 0% fills only the exact colour" sliderWidth={96} />
       <Toggle label="Contiguous" checked={o.contiguous} onChange={(v) => setOpt('fill', { contiguous: v })} why="On: fill only the connected area you click. Off: every matching pixel in the layer" />
       <Sep />
-      <Button variant="small" onClick={fillSelectionNow} {...tip('Fill selection', 'Fills the selection (or the whole layer) with the foreground colour')}>Fill selection</Button>
+      <Button variant="small" onClick={() => fillSelectionNow()} {...tip('Fill selection', 'Fills the selection (or the whole layer) with the foreground colour')}>Fill selection</Button>
     </>
   );
 }
@@ -230,10 +221,13 @@ export function ContextBar() {
   let body = null;
   switch (id) {
     case 'move': body = <MoveBar />; break;
-    case 'selectRect': case 'selectEllipse': body = <SelectBar />; break;
-    case 'brush': body = <PaintBar k="brush" />; break;
-    case 'eraser': body = <PaintBar k="eraser" />; break;
-    case 'fill': body = <FillBar />; break;
+    case 'selectRect': case 'selectEllipse': case 'selectRow': case 'selectColumn': body = <MarqueeBar />; break;
+    case 'lassoFree': case 'lassoPoly': case 'lassoMagnetic': body = <LassoBar />; break;
+    case 'wand': body = <WandBar />; break;
+    case 'quickSelect': body = <QuickSelectBar />; break;
+    case 'brush': body = <><MaskChip /><PaintBar k="brush" /></>; break;
+    case 'eraser': body = <><MaskChip /><PaintBar k="eraser" /></>; break;
+    case 'fill': body = <><MaskChip /><FillBar /></>; break;
     case 'text': body = <TextBar />; break;
     case 'shapeRect': case 'shapeEllipse': body = <ShapeBar />; break;
     case 'hand': body = <ViewBar zoomMode={false} />; break;
@@ -241,6 +235,8 @@ export function ContextBar() {
     case 'eyedropper': body = <EyedropperBar />; break;
     default: body = null;
   }
+  const ts = transformSel.value;
+  if (ts) body = <TransformSelectionBar />;
   const ref = useRef<HTMLDivElement>(null);
   // Hints are optional: hide them whenever the bar would otherwise overflow (desktop never scrolls).
   useLayoutEffect(() => {
@@ -256,8 +252,10 @@ export function ContextBar() {
     return () => ro.disconnect();
   });
   return (
-    <div ref={ref} class="ctxbar no-scrollbar" role="toolbar" aria-label={`${m.name} options`} data-testid="context-bar">
-      <b class="ctx-title" {...tip(m.name, m.hint, memberKey(m, g))}>{m.name}</b>
+    <div ref={ref} class="ctxbar no-scrollbar" role="toolbar" aria-label={ts ? 'Transform selection' : `${m.name} options`} data-testid="context-bar">
+      {ts
+        ? <b class="ctx-title" {...tip('Transform selection', 'Drag inside to move, a handle to scale, outside a corner to rotate. Only the outline changes', 'Enter')}>Transform selection</b>
+        : <b class="ctx-title" {...tip(m.name, m.hint, memberKey(m, g))}>{m.name}</b>}
       {body}
     </div>
   );

@@ -127,14 +127,15 @@ export function NumberField({ value, min, max, step = 1, unit = '', decimals = 0
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
+export function Segmented<T extends string>({ value, options, onChange, label, disabled, testid }: {
   value: T; options: Array<{ value: T; label: string; icon?: IconName; why?: string }>; onChange(v: T): void; label: string;
+  disabled?: boolean; testid?: string;
 }) {
   return (
-    <div class="seg" role="radiogroup" aria-label={label}>
+    <div class="seg" role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} data-testid={testid}>
       {options.map((o) => (
         <button
-          type="button" role="radio" aria-checked={o.value === value} class={o.value === value ? 'on' : ''} key={o.value}
+          type="button" role="radio" aria-checked={o.value === value} class={o.value === value ? 'on' : ''} key={o.value} disabled={disabled}
           aria-label={o.icon ? o.label : undefined} onClick={() => onChange(o.value)} {...(o.icon || o.why ? tip(o.label, o.why) : {})}
         >
           {o.icon ? <Icon name={o.icon} /> : o.label}

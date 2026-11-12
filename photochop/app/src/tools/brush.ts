@@ -1,8 +1,12 @@
 // Brush and Eraser: one raster edit session per stroke, fed with coalesced pointer events,
-// committed as a single history step.
+// committed as a single history step. When the layer's mask is the paint target, the stroke
+// goes into the mask instead: Brush paints the foreground colour's lightness (white reveals,
+// black hides), Eraser paints black.
 import {
-  beginRasterEdit, createBrushStroke, type BrushStrokeLike, type RasterEditSession,
+  beginMaskEdit, beginRasterEdit, createBrushStroke, createMaskStroke, type BrushStrokeLike, type Command, type Rect,
 } from '@/engine';
+import { peekMaskPaintNode } from '@/app/selectionState';
+import { maskValueOf } from './maskPaint';
 import { foreground, toolOptions } from '@/app/state';
 import { errorText } from '@/app/util';
 import { toast } from '@/app/state';
@@ -11,7 +15,7 @@ import { paintTarget } from './paintTarget';
 import type { Tool, ToolContext } from './types';
 
 function makePaintTool(mode: 'paint' | 'erase'): Tool {
-  let session: RasterEditSession | null = null;
+  let session: { flush(rect?: Rect): void; commit(label: string): Command; cancel(): void } | null = null;
   let stroke: BrushStrokeLike | null = null;
   let hover: { x: number; y: number } | null = null;
   const label = mode === 'paint' ? 'Brush' : 'Eraser';
@@ -23,7 +27,7 @@ function makePaintTool(mode: 'paint' | 'erase'): Tool {
       const rect = stroke.end();
       if (rect) {
         session.flush(rect);
-        ctx.doc.history.record(session.commit(label));
+        ctx.doc.history.record(session.commit(peekMaskPaintNode(ctx.tab) ? `${label} on mask` : label));
       } else {
         session.cancel();
       }
@@ -40,18 +44,39 @@ function makePaintTool(mode: 'paint' | 'erase'): Tool {
     cursor: (ctx) => (opts().size * ctx.view.zoom >= 6 ? 'none' : 'crosshair'),
     onDown(ctx, p) {
       if (p.button !== 0) return;
+      const o = opts();
+      const maskNode = peekMaskPaintNode(ctx.tab);
+      if (maskNode) {
+        if (maskNode.locked) { toast('This layer is locked; unlock it in the Layers panel to change it'); return; }
+        try {
+          const ms = beginMaskEdit(ctx.doc, maskNode.id);
+          session = ms;
+          stroke = createMaskStroke(ms, {
+            size: o.size, hardness: o.hardness / 100, opacity: o.opacity / 100, flow: o.flow / 100,
+            spacing: Math.max(0.01, o.spacing / 100), color: foreground.peek(),
+            pressureSize: o.pressureSize, pressureOpacity: o.pressureOpacity, mode: 'paint',
+          }, mode === 'paint' ? maskValueOf(foreground.peek()) : 0, ctx.doc.selection);
+          stroke.begin({ x: p.doc.x, y: p.doc.y, pressure: p.pressure });
+          ms.flush();
+        } catch (e) {
+          toast(errorText(e), 'error');
+          session = null;
+          stroke = null;
+        }
+        return;
+      }
       const node = paintTarget(ctx, mode === 'paint' ? 'Paint' : 'Erase');
       if (!node) return;
-      const o = opts();
       try {
-        session = beginRasterEdit(ctx.doc, node.id);
-        stroke = createBrushStroke(session, {
+        const rs = beginRasterEdit(ctx.doc, node.id);
+        session = rs;
+        stroke = createBrushStroke(rs, {
           size: o.size, hardness: o.hardness / 100, opacity: o.opacity / 100, flow: o.flow / 100,
           spacing: Math.max(0.01, o.spacing / 100), color: foreground.peek(),
           pressureSize: o.pressureSize, pressureOpacity: o.pressureOpacity, mode,
         }, ctx.doc.selection);
         stroke.begin({ x: p.doc.x, y: p.doc.y, pressure: p.pressure });
-        session.flush();
+        rs.flush();
       } catch (e) {
         toast(errorText(e), 'error');
         session = null;

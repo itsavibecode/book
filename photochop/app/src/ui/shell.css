@@ -57,7 +57,15 @@
 .mm-groups { border-right: 1px solid var(--line); background: var(--panel2); }
 .mm-group { height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: transparent; text-align: left; color: var(--muted); }
 .mm-group.on { background: var(--acc-soft); color: var(--fg); font-weight: 600; }
-.mm-items { max-height: min(520px, calc(100vh - 80px)); overflow-y: auto; overflow-x: hidden; }
+.mm-items { max-height: calc(100vh - 80px); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+/* Scroll cue: the edge with more items beyond it fades out (the scrollbar stays visible too). */
+.mm-items.fade-bottom { mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+.mm-items.fade-top { mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent); }
+.mm-items.fade-top.fade-bottom { mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.mm-sub { display: flex; flex-direction: column; gap: 1px; }
+.mm-parent .icon { color: var(--muted); margin-left: auto; flex: none; }
+.mm-parent.open { background: var(--panel2); }
+.menu-item.mm-child { padding-left: 24px; }
 
 /* Context bar */
 .ctxbar {

@@ -2,6 +2,7 @@
 import type { RGBA, TextAlign } from '@/engine';
 
 export type SelectMode = 'replace' | 'add' | 'subtract' | 'intersect';
+export type MarqueeStyle = 'normal' | 'ratio' | 'size';
 
 export interface PaintOptions {
   /** px, 1..500 */
@@ -18,7 +19,11 @@ export interface PaintOptions {
 
 export interface ToolOptions {
   move: { autoSelect: boolean };
-  select: { mode: SelectMode };
+  /** Shared by every selection tool: combine mode, feather on commit, anti-alias. */
+  select: { mode: SelectMode; feather: number; antialias: boolean; style: MarqueeStyle; fixedW: number; fixedH: number };
+  lasso: { width: number; contrast: number; frequency: number };
+  wand: { tolerance: number; contiguous: boolean; sampleAll: boolean };
+  quick: { size: number; sampleAll: boolean; autoEnhance: boolean };
   brush: PaintOptions;
   eraser: PaintOptions;
   fill: { tolerance: number; contiguous: boolean };
@@ -30,7 +35,10 @@ export interface ToolOptions {
 
 export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   move: { autoSelect: false },
-  select: { mode: 'replace' },
+  select: { mode: 'replace', feather: 0, antialias: true, style: 'normal', fixedW: 64, fixedH: 64 },
+  lasso: { width: 10, contrast: 10, frequency: 57 },
+  wand: { tolerance: 32, contiguous: true, sampleAll: true },
+  quick: { size: 30, sampleAll: true, autoEnhance: false },
   brush: { size: 24, hardness: 80, opacity: 100, flow: 100, spacing: 10, pressureSize: true, pressureOpacity: false },
   eraser: { size: 40, hardness: 80, opacity: 100, flow: 100, spacing: 10, pressureSize: true, pressureOpacity: false },
   fill: { tolerance: 32, contiguous: true },

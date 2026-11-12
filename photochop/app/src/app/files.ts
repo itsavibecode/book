@@ -6,6 +6,7 @@ import { documentFromBitmap, rasterFromBitmap } from '@/engine';
 import { classifyFiles, importImageFile, openProject } from '@/io';
 import { openDocument } from './docs';
 import { addNodeHere } from './layerOps';
+import { hasInternalClip, pasteFromEvent } from './editOps';
 import { activeTab, toast } from './state';
 import { errorText, isTypingTarget } from './util';
 
@@ -101,8 +102,9 @@ export function initDropAndPaste(): void {
     if (isTypingTarget(e.target)) return;
     const items = Array.from(e.clipboardData?.items ?? []);
     const files = items.filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile()).filter((f): f is File => !!f);
-    if (!files.length) return;
+    if (!files.length && !hasInternalClip()) return;
     e.preventDefault();
-    void openFiles(files, 'auto', 'Pasted');
+    // Pixels copied inside PhotoChop paste in place; images from other apps paste centred.
+    void pasteFromEvent(files).then((done) => { if (!done && files.length) void openFiles(files, 'auto', 'Pasted'); });
   });
 }

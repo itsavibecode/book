@@ -12,7 +12,8 @@ import { clampPan, fitView, panBy, screenToDoc, docToScreen, setPaneSize, zoomTo
 import { clamp } from '@/app/util';
 import { currentTool, onToolChange } from '@/tools';
 import type { Tool, ToolContext, ToolPointer } from '@/tools/types';
-import { drawAnts, drawBase } from './viewportDraw';
+import { drawBase, drawSelectionLayers } from './viewportDraw';
+import { canvasMode, maskView, previewSel } from '@/app/selectionState';
 
 interface TouchState { pts: Map<number, Point>; startT: number; maxCount: number; moved: boolean; d0: number; mid0: Point; zoom0: number; anchor: Point }
 
@@ -40,6 +41,7 @@ export class ViewportController {
   private compRect: Rect | null = null;
   private raf = 0;
   private phase = 0;
+  private animating = false;
   private activePointer: number | null = null;
   private panning: { last: Point } | null = null;
   private spaceDown = false;
@@ -71,6 +73,13 @@ export class ViewportController {
     this.disposers.push(effect(() => { void viewVersion.value; void surroundColour.value; void pixelGrid.value; this.baseDirty = true; this.overlayDirty = true; this.kick(); }));
     this.disposers.push(effect(() => { void docVersion.value; void toolId.value; this.overlayDirty = true; this.updateCursor(); this.kick(); }));
     this.disposers.push(onToolChange(() => this.cancelGesture()));
+    let lastMode = canvasMode.peek();
+    this.disposers.push(effect(() => {
+      void previewSel.value; void maskView.value;
+      const m = canvasMode.value;
+      if (m !== lastMode) { lastMode = m; this.cancelGesture(); }
+      this.overlayDirty = true; this.updateCursor(); this.kick();
+    }));
 
     const o = overlay;
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
@@ -171,16 +180,13 @@ export class ViewportController {
       this.baseDirty = false;
       drawBase(this.bg, this.base.width, this.base.height, this.dpr, tab, surroundColour.peek(), pixelGrid.peek());
     }
-    const animate = !!tab.doc.selection;
-    if (this.overlayDirty || animate) {
+    if (this.overlayDirty || this.animating) {
       this.overlayDirty = false;
       const g = this.og;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, this.overlay.width, this.overlay.height);
-      if (animate) {
-        this.phase = (this.phase + 0.35) % 8;
-        drawAnts(g, this.dpr, tab, this.phase);
-      }
+      this.phase = (this.phase + 0.35) % 8;
+      this.animating = drawSelectionLayers(g, this.dpr, tab, this.phase, () => { this.overlayDirty = true; this.kick(); });
       const ctx = this.ctx();
       const tool = this.tool();
       if (ctx && tool?.renderOverlay) {
@@ -188,13 +194,14 @@ export class ViewportController {
         try { tool.renderOverlay(ctx, g); } catch { /* overlay is cosmetic */ }
       }
     }
-    if (animate) this.kick();
+    if (this.animating) this.kick();
   }
 
   // ---- tool plumbing --------------------------------------------------------------------------
 
+  /** A canvas mode (dialog sampling, Transform selection) takes over from the active tool. */
   private tool(): Tool | undefined {
-    return currentTool();
+    return (canvasMode.peek() as Tool | null) ?? currentTool();
   }
 
   ctx(): ToolContext | null {
