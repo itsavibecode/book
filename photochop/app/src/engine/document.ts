@@ -1,8 +1,8 @@
 // The live document: a node tree plus selection, active layer and history.
 import type { DocumentLike, HistoryLike, NewDocumentOptions } from './contract';
 import type {
-  AnyNode, ChangeEvent, DocId, GroupNode, Guide, Mask, NodeBase, NodeId, NodeType, RasterNode, Rect,
-  SavedSelection, Selection, ShapeNode, TextNode, TileStore,
+  AdjustmentNode, AnyNode, Asset, ChangeEvent, DocId, FillDef, FillNode, GlobalLight, GroupNode, Guide, Mask, NodeBase,
+  NodeId, NodeType, RasterNode, Rect, SavedSelection, Selection, ShapeNode, TextNode, TileStore,
 } from './types';
 import { tightTileBounds } from './transform/bounds';
 import { createTileStore, fillTilesRect } from './tiles';
@@ -10,24 +10,17 @@ import { History } from './history';
 import { measureText } from './text';
 import { shapeBounds } from './shape';
 import { rectUnion } from './util';
+import { newId } from './id';
+import { createEffect, getEffect, structuredCloneish } from './effects/registry';
+
+export { newId };
 
 export const ROOT_ID = 'root';
-
-export function newId(): string {
-  const c = (globalThis as { crypto?: Crypto }).crypto;
-  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
-  const hex: string[] = [];
-  for (let i = 0; i < 32; i++) hex.push(Math.floor(Math.random() * 16).toString(16));
-  hex[12] = '4';
-  hex[16] = ((parseInt(hex[16], 16) & 3) | 8).toString(16);
-  const s = hex.join('');
-  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
-}
 
 function base(type: NodeType, name: string): NodeBase {
   return {
     id: newId(), type, name, visible: true, locked: false, opacity: 1, blend: 'normal',
-    x: 0, y: 0, mask: null, maskEnabled: true, effects: [],
+    x: 0, y: 0, mask: null, maskEnabled: true, effects: [], clip: false, fillOpacity: 1,
   };
 }
 
@@ -70,6 +63,23 @@ export function createGroupNode(name: string): GroupNode {
   return { ...base('group', name), type: 'group', children: [], expanded: true };
 }
 
+/** Adjustment layer holding one adjust or filter effect with default params. */
+export function createAdjustmentNode(name: string, effectType: string): AdjustmentNode {
+  const d = getEffect(effectType);
+  if (!d || d.kind === 'style' || d.category === 'Unknown') throw new Error('Adjustment layers hold an adjustment or a filter, not a layer style');
+  return { ...base('adjustment', name), type: 'adjustment', effect: createEffect(effectType) };
+}
+
+export function copyFill(f: FillDef): FillDef {
+  return structuredCloneish(f);
+}
+
+export function createFillNode(name: string, fill: FillDef): FillNode {
+  return { ...base('fill', name), type: 'fill', fill: copyFill(fill) };
+}
+
+export const DEFAULT_GLOBAL_LIGHT: Readonly<GlobalLight> = { angle: 120, altitude: 30 };
+
 export function cloneMask(m: Mask | null): Mask | null {
   return m ? { w: m.w, h: m.h, data: m.data.slice() } : null;
 }
@@ -99,6 +109,10 @@ export class Document implements DocumentLike {
   guides: Guide[] = [];
   /** Selections stored in the document. Engine commands replace or mutate this array; the UI only reads it. */
   savedSelections: SavedSelection[] = [];
+  /** Assets by id. Engine commands (putAsset, removeAsset) mutate it; the UI only reads it. */
+  assets = new Map<string, Asset>();
+  /** Engine commands replace this object (setGlobalLight); the UI only reads it. */
+  globalLight: GlobalLight = { ...DEFAULT_GLOBAL_LIGHT };
   private _width: number;
   private _height: number;
   private _version = 0;
@@ -172,7 +186,7 @@ export class Document implements DocumentLike {
 
   nodeBounds(id: NodeId): Rect | null {
     const n = this.getNode(id);
-    return n ? nodeDocBounds(n) : null;
+    return n ? nodeDocBounds(n, this._width, this._height) : null;
   }
 
   contentBounds(id: NodeId): Rect | null {
@@ -199,6 +213,11 @@ export class Document implements DocumentLike {
         for (const c of n.children) r = rectUnion(r, this.contentOf(c));
         return r;
       }
+      case 'fill':
+        return { x: 0, y: 0, w: this._width, h: this._height };
+      case 'adjustment':
+        // No pixels of its own: it changes what is below it.
+        return null;
     }
   }
 
@@ -258,8 +277,8 @@ function findParent(g: GroupNode, id: NodeId): GroupNode | undefined {
   return undefined;
 }
 
-/** Document-space content bounds; null when the node has no content. */
-export function nodeDocBounds(n: AnyNode): Rect | null {
+/** Document-space content bounds; null when the node has no content. Fill layers cover the document (docW x docH when given). */
+export function nodeDocBounds(n: AnyNode, docW = 0, docH = 0): Rect | null {
   switch (n.type) {
     case 'raster': {
       const b = n.tiles.bounds();
@@ -277,9 +296,13 @@ export function nodeDocBounds(n: AnyNode): Rect | null {
     }
     case 'group': {
       let r: Rect | null = null;
-      for (const c of n.children) r = rectUnion(r, nodeDocBounds(c));
+      for (const c of n.children) r = rectUnion(r, nodeDocBounds(c, docW, docH));
       return r;
     }
+    case 'fill':
+      return docW > 0 && docH > 0 ? { x: 0, y: 0, w: docW, h: docH } : null;
+    case 'adjustment':
+      return null;
   }
 }
 

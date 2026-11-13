@@ -20,6 +20,7 @@ import * as mat from './transform';
 import * as select from './select';
 import * as maskEdit from './maskedit';
 import { copyPixels as copyPx } from './pixels';
+import * as fx from './effects';
 
 export * from './types';
 export type * from './contract';
@@ -91,3 +92,17 @@ export const beginMaskEdit: EngineApi['beginMaskEdit'] = maskEdit.beginMaskEdit;
 export const createMaskStroke: EngineApi['createMaskStroke'] = maskEdit.createMaskStroke;
 export const fillMask: EngineApi['fillMask'] = maskEdit.fillMask;
 export const copyPixels: EngineApi['copyPixels'] = copyPx;
+
+// 0.3.0: live effects. The registry (effects/registry.ts), adjustment and fill layers
+// (document.ts), and the stubs the adjust, filters and styles agents fill in (effects/*.ts).
+export const listEffects: EngineApi['listEffects'] = fx.listEffects;
+export const getEffect: EngineApi['getEffect'] = fx.getEffect;
+export const createEffect: EngineApi['createEffect'] = fx.createEffect;
+export const createAdjustmentNode: EngineApi['createAdjustmentNode'] = documentMod.createAdjustmentNode;
+export const createFillNode: EngineApi['createFillNode'] = documentMod.createFillNode;
+export const defaultGradients: EngineApi['defaultGradients'] = () => fx.defaultGradients();
+export const builtinPatterns: EngineApi['builtinPatterns'] = () => fx.builtinPatterns();
+export const parseCubeLut: EngineApi['parseCubeLut'] = (text, name) => fx.parseCubeLut(text, name);
+export const histogram: EngineApi['histogram'] = (c, d, id) => fx.histogram(c, d, id);
+export const autoParams: EngineApi['autoParams'] = (c, d, kind, id) => fx.autoParams(c, d, kind, id);
+export const createLiquify: EngineApi['createLiquify'] = (d, id, existing) => fx.createLiquify(d, id, existing);

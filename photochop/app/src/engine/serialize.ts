@@ -2,11 +2,15 @@
 // Blob keys: 'layer/<id>' = RGBA PNG of the raster's tiles.bounds() (lossless, own encoder);
 // 'mask/<id>' = 8-bit greyscale PNG at document size (one byte per pixel = mask value);
 // 'selection' = the same greyscale format for the selection mask;
-// 'saved/<id>' = the same greyscale format for each saved selection (format 2).
+// 'saved/<id>' = the same greyscale format for each saved selection (format 2);
+// 'asset/<id>' = a pattern as RGBA PNG, or a LUT / field as a float blob (format 3, serialize-fx.ts).
 import { APP_NAME, APP_VERSION } from '@/app/constants';
-import type { DocumentLike, SerializedDocument, SerializedDocumentJson, SerializedNode } from './contract';
+import type { DocumentLike, SerializedAsset, SerializedDocument, SerializedDocumentJson, SerializedNode } from './contract';
 import type { AnyNode, Mask, NodeId, RasterNode, TileStore } from './types';
-import { copyMatrix, Document } from './document';
+import { copyFill, copyMatrix, DEFAULT_GLOBAL_LIGHT, Document } from './document';
+import {
+  assetMeta, assetParts, decodeAsset, isPngBytes, nodeDefaults, readAdjustmentEffect, readEffects, readFill, writeEffects,
+} from './serialize-fx';
 import { createTileStore } from './tiles';
 import { blobBytes, decodePng, pngBlob } from './png';
 import { makeImageData } from './util';
@@ -21,6 +25,8 @@ export interface SerializeSkip {
   selection?: boolean;
   /** Saved selection ids whose 'saved/<id>' blob is already stored and unchanged. */
   saved?: ReadonlySet<string>;
+  /** Asset ids whose 'asset/<id>' blob is already stored and unchanged. */
+  assets?: ReadonlySet<string>;
 }
 
 export interface SerializedParts {
@@ -33,7 +39,13 @@ export interface SerializedParts {
 /** Pixels waiting for PNG encoding (private copies, safe to transfer to a worker). */
 export type EncodeJob = PngJob;
 
-export interface PartsSnapshot { json: SerializedDocumentJson; jobs: EncodeJob[]; keys: string[] }
+/** raw: blobs that need no PNG encoding (LUT and field assets). */
+export interface PartsSnapshot { json: SerializedDocumentJson; jobs: EncodeJob[]; keys: string[]; raw: Record<string, Uint8Array> }
+
+/** Blob for a serialised part: PNGs as image/png, float assets as octet-stream. */
+export function partBlob(bytes: Uint8Array): Blob {
+  return isPngBytes(bytes) ? pngBlob(bytes) : new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' });
+}
 
 function maskJob(key: string, m: Mask): EncodeJob {
   return { key, pixels: m.data.slice(), w: m.w, h: m.h, channels: 1 };
@@ -66,22 +78,30 @@ export function snapshotParts(doc: DocumentLike, skip: SerializeSkip = {}, copie
             jobs.push({ key: k, tiles, ox: bounds.x, oy: bounds.y, w: bounds.w, h: bounds.h, channels: 4 });
           }
         }
-        return { ...rest, effects: [...n.effects], mask: hasMask, bounds };
+        return { ...rest, effects: writeEffects(n.effects), mask: hasMask, bounds };
       }
       case 'text': {
         const { mask: _m, ...rest } = n;
-        return { ...rest, color: [...n.color], matrix: copyMatrix(n.matrix), effects: [...n.effects], mask: hasMask };
+        return { ...rest, color: [...n.color], matrix: copyMatrix(n.matrix), effects: writeEffects(n.effects), mask: hasMask };
       }
       case 'shape': {
         const { mask: _m, ...rest } = n;
         return {
           ...rest, fill: n.fill ? [...n.fill] : null, stroke: n.stroke ? [...n.stroke] : null,
-          matrix: copyMatrix(n.matrix), effects: [...n.effects], mask: hasMask,
+          matrix: copyMatrix(n.matrix), effects: writeEffects(n.effects), mask: hasMask,
         };
       }
       case 'group': {
         const { mask: _m, children, ...rest } = n;
-        return { ...rest, effects: [...n.effects], mask: hasMask, children: children.map(ser) };
+        return { ...rest, effects: writeEffects(n.effects), mask: hasMask, children: children.map(ser) };
+      }
+      case 'adjustment': {
+        const { mask: _m, ...rest } = n;
+        return { ...rest, effect: writeEffects([n.effect])[0], effects: writeEffects(n.effects), mask: hasMask };
+      }
+      case 'fill': {
+        const { mask: _m, ...rest } = n;
+        return { ...rest, fill: copyFill(n.fill), effects: writeEffects(n.effects), mask: hasMask };
       }
     }
   };
@@ -97,20 +117,31 @@ export function snapshotParts(doc: DocumentLike, skip: SerializeSkip = {}, copie
     saved.push({ id: s.id, name: s.name });
     if (!skip.saved?.has(s.id)) jobs.push(maskJob(k, s.mask));
   }
+  const assets: SerializedAsset[] = [];
+  const raw: Record<string, Uint8Array> = {};
+  for (const a of doc.assets.values()) {
+    const k = `asset/${a.id}`;
+    keys.push(k);
+    const part = skip.assets?.has(a.id) ? { meta: assetMeta(a) } : assetParts(a);
+    assets.push(part.meta);
+    if ('raw' in part && part.raw) raw[k] = part.raw;
+    if ('job' in part && part.job) jobs.push(part.job);
+  }
   const json: SerializedDocumentJson = {
-    app: APP_NAME, version: APP_VERSION, format: 2,
+    app: APP_NAME, version: APP_VERSION, format: 3,
     id: doc.id, name: doc.name, width: doc.width, height: doc.height,
     createdAt: doc.createdAt, updatedAt: doc.updatedAt,
     activeId: doc.activeId, root, selectionBounds: doc.selection ? { ...doc.selection.bounds } : null,
     dpi: doc.dpi, guides: doc.guides.map((g) => ({ id: g.id, axis: g.axis, pos: g.pos })), savedSelections: saved,
+    assets, globalLight: { angle: doc.globalLight.angle, altitude: doc.globalLight.altitude },
   };
-  return { json, jobs, keys };
+  return { json, jobs, keys, raw };
 }
 
 /** Snapshot and encode on the calling thread. */
 export function serializeParts(doc: DocumentLike, skip: SerializeSkip = {}): SerializedParts {
   const snap = snapshotParts(doc, skip);
-  const files: Record<string, Uint8Array> = {};
+  const files: Record<string, Uint8Array> = { ...snap.raw };
   for (const j of snap.jobs) files[j.key] = encodeJob(j);
   return { json: snap.json, files, keys: snap.keys };
 }
@@ -175,7 +206,7 @@ export async function snapshotPartsSliced(doc: DocumentLike, skip: SerializeSkip
       for (const id of changed) copies.delete(id);
       const without = (s: ReadonlySet<string> | undefined) => (s ? new Set([...s].filter((id) => !changed.has(id))) : s);
       const eff: SerializeSkip = {
-        layers: without(skip.layers), masks: without(skip.masks), saved: skip.saved,
+        layers: without(skip.layers), masks: without(skip.masks), saved: skip.saved, assets: skip.assets,
         selection: skip.selection && !selectionChanged,
       };
       return snapshotParts(doc, eff, copies);
@@ -189,14 +220,14 @@ export async function snapshotPartsSliced(doc: DocumentLike, skip: SerializeSkip
 /** Snapshot in slices, encode off the main thread (worker when available, main thread otherwise). */
 export async function serializePartsAsync(doc: DocumentLike, skip: SerializeSkip = {}): Promise<SerializedParts> {
   const snap = await snapshotPartsSliced(doc, skip);
-  const files = await encodeJobs(snap.jobs);
+  const files = { ...snap.raw, ...(await encodeJobs(snap.jobs)) };
   return { json: snap.json, files, keys: snap.keys };
 }
 
 export async function serializeDocument(doc: DocumentLike): Promise<SerializedDocument> {
   const parts = await serializePartsAsync(doc);
   const blobs: Record<string, Blob> = {};
-  for (const [k, v] of Object.entries(parts.files)) blobs[k] = pngBlob(v);
+  for (const [k, v] of Object.entries(parts.files)) blobs[k] = partBlob(v);
   return { json: parts.json, blobs };
 }
 
@@ -220,14 +251,21 @@ async function decodeMask(src: BlobSource, key: string, w: number, h: number): P
 
 /** Rebuilds a live document from JSON plus blobs (Blob or raw bytes). */
 export async function deserializeParts(json: SerializedDocumentJson, src: BlobSource): Promise<DocumentLike> {
-  // Format 1 = 0.1.0 (no dpi, guides, saved selections or matrices); format 2 = 0.2.0.
-  if (json.format !== 1 && json.format !== 2) throw new Error('This file was made by a newer version of PhotoChop');
+  // Format 1 = 0.1.0 (no dpi, guides, saved selections or matrices); 2 = 0.2.0; 3 = 0.3.0 (effects, assets).
+  if (json.format !== 1 && json.format !== 2 && json.format !== 3) throw new Error('This file was made by a newer version of PhotoChop');
   const doc = new Document({
     id: json.id, name: json.name, width: json.width, height: json.height,
     createdAt: json.createdAt, updatedAt: json.updatedAt,
   });
   if (typeof json.dpi === 'number' && json.dpi > 0) doc.dpi = json.dpi;
   if (Array.isArray(json.guides)) doc.guides = json.guides.map((g) => ({ id: g.id, axis: g.axis, pos: g.pos }));
+  const gl = json.globalLight;
+  doc.globalLight = gl && Number.isFinite(gl.angle) && Number.isFinite(gl.altitude) ? { angle: gl.angle, altitude: gl.altitude } : { ...DEFAULT_GLOBAL_LIGHT };
+  for (const meta of Array.isArray(json.assets) ? json.assets : []) {
+    const k = `asset/${meta.id}`;
+    const a = src[k] ? decodeAsset(meta, await bytesOf(src, k)) : null;
+    if (a) doc.assets.set(a.id, a);
+  }
   const W = doc.width, H = doc.height;
   const de = async (s: SerializedNode): Promise<AnyNode> => {
     const mask = s.mask ? await decodeMask(src, `mask/${s.id}`, W, H) : null;
@@ -241,25 +279,33 @@ export async function deserializeParts(json: SerializedDocumentJson, src: BlobSo
           tiles.write(makeImageData(png.w, png.h, new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length)), bounds.x, bounds.y);
           tiles.prune();
         }
-        const node: RasterNode = { ...rest, type: 'raster', effects: [...(rest.effects ?? [])], mask, tiles };
+        const node: RasterNode = { ...rest, ...nodeDefaults(rest), type: 'raster', effects: readEffects(rest.effects), mask, tiles };
         return node;
       }
       case 'text': {
         const t = s as Extract<SerializedNode, { type: 'text' }>;
-        return { ...t, color: [...t.color], matrix: copyMatrix(t.matrix), effects: [...(t.effects ?? [])], mask };
+        return { ...t, ...nodeDefaults(t), color: [...t.color], matrix: copyMatrix(t.matrix), effects: readEffects(t.effects), mask };
       }
       case 'shape': {
         const t = s as Extract<SerializedNode, { type: 'shape' }>;
         return {
-          ...t, fill: t.fill ? [...t.fill] : null, stroke: t.stroke ? [...t.stroke] : null,
-          matrix: copyMatrix(t.matrix), effects: [...(t.effects ?? [])], mask,
+          ...t, ...nodeDefaults(t), fill: t.fill ? [...t.fill] : null, stroke: t.stroke ? [...t.stroke] : null,
+          matrix: copyMatrix(t.matrix), effects: readEffects(t.effects), mask,
         };
       }
       case 'group': {
         const g = s as Extract<SerializedNode, { type: 'group' }>;
         const children: AnyNode[] = [];
         for (const c of g.children) children.push(await de(c));
-        return { ...g, effects: [...(g.effects ?? [])], mask, children };
+        return { ...g, ...nodeDefaults(g), effects: readEffects(g.effects), mask, children };
+      }
+      case 'adjustment': {
+        const a = s as Extract<SerializedNode, { type: 'adjustment' }>;
+        return { ...a, ...nodeDefaults(a), effect: readAdjustmentEffect(a.effect), effects: readEffects(a.effects), mask };
+      }
+      case 'fill': {
+        const f = s as Extract<SerializedNode, { type: 'fill' }>;
+        return { ...f, ...nodeDefaults(f), fill: readFill(f.fill), effects: readEffects(f.effects), mask };
       }
     }
   };

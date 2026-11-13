@@ -1,142 +1,51 @@
 // CPU compositor: the fallback on devices without WebGL2, and the reference the GL path is tested
-// against. Works on straight-alpha RGBA8 buffers and restricts work to the dirty rect.
+// against. Works on straight-alpha RGBA8 buffers and restricts work to the dirty rect (grown by
+// the furthest any live effect reaches; documents whose adjustment layers read neighbourhoods
+// recomposite whole). The tree walk itself lives in cpu-tree.ts.
 import type { CompositeOptions, CompositorLike, DocumentLike } from '../contract';
-import { TILE, type AnyNode, type Mask, type NodeId, type Rect } from '../types';
+import type { AnyNode, NodeId, Rect } from '../types';
 import { canCreateCanvas, createCanvas, get2d, makeImageData, rectIntersect, rectOuter, type Canvas } from '../util';
-import { blendIndex, blendPixel } from './blend';
-import { ContentCache, sharedContentCache, type Surface } from './content';
+import { ContentCache } from './content';
 import { CpuPreview } from './preview-cpu';
+import { treeHasEffects } from './plan';
+import {
+  clearRegion, compositeChildren, createCpuContext, envOf, renderContent, renderLook, type CpuContext,
+} from './cpu-tree';
+import { planStack, stagesReach, stylesReach } from '../effects/stack';
 
 export type { Surface } from './content';
+export { blendLayer, blendSurface } from './cpu-blend';
+export {
+  clearRegion, compositeChildren, compositeDocument, createCpuContext, drawNode, effectiveMask, envOf, layerFx,
+  nodeSurfaces, renderContent, renderLook, type CpuContext,
+} from './cpu-tree';
 
 type CompositorPreview = Parameters<CompositorLike['setPreview']>[0];
 
-/** Scratch buffers for group isolation, one per nesting depth, reused between composites. */
-class ScratchPool {
-  private bufs: Uint8ClampedArray[] = [];
-  get(depth: number, len: number): Uint8ClampedArray {
-    let b = this.bufs[depth];
-    if (!b || b.length !== len) {
-      b = new Uint8ClampedArray(len);
-      this.bufs[depth] = b;
-    }
-    return b;
-  }
-  clear(): void {
-    this.bufs = [];
-  }
-}
-
-export interface CpuContext {
-  cache: ContentCache;
-  pool: ScratchPool;
-}
-
-export function createCpuContext(cache: ContentCache = sharedContentCache): CpuContext {
-  return { cache, pool: new ScratchPool() };
-}
-
-export function clearRegion(s: Surface, r: Rect): void {
-  const x0 = Math.max(r.x, s.x), x1 = Math.min(r.x + r.w, s.x + s.w);
-  const y0 = Math.max(r.y, s.y), y1 = Math.min(r.y + r.h, s.y + s.h);
-  if (x1 <= x0 || y1 <= y0) return;
-  for (let y = y0; y < y1; y++) {
-    const i = ((y - s.y) * s.w + (x0 - s.x)) * 4;
-    s.data.fill(0, i, i + (x1 - x0) * 4);
-  }
-}
-
 /**
- * Blends src over dst inside region (all document space). opacity 0..1; mask is document-sized
- * and multiplies the source alpha (pixels outside the mask count as hidden).
+ * How far a change can spread through live effects: `pad` px for layer stacks (cached whole, so
+ * a dirty rect only needs growing), `full` when an adjustment layer reads a neighbourhood of the
+ * backdrop (its input would be clipped by a dirty rect).
  */
-export function blendSurface(dst: Surface, src: Surface, region: Rect, opacity: number, mask: Mask | null, mode: number): void {
-  const x0 = Math.max(region.x, src.x, dst.x);
-  const x1 = Math.min(region.x + region.w, src.x + src.w, dst.x + dst.w);
-  const y0 = Math.max(region.y, src.y, dst.y);
-  const y1 = Math.min(region.y + region.h, src.y + src.h, dst.y + dst.h);
-  if (x1 <= x0 || y1 <= y0 || opacity <= 0) return;
-  const s = src.data, d = dst.data;
-  const md = mask ? mask.data : null;
-  const mw = mask ? mask.w : 0, mh = mask ? mask.h : 0;
-  for (let y = y0; y < y1; y++) {
-    let si = ((y - src.y) * src.w + (x0 - src.x)) * 4;
-    let di = ((y - dst.y) * dst.w + (x0 - dst.x)) * 4;
-    const rowOut = md !== null && (y < 0 || y >= mh);
-    if (rowOut) continue;
-    const mrow = y * mw;
-    for (let x = x0; x < x1; x++, si += 4, di += 4) {
-      const a8 = s[si + 3];
-      if (a8 === 0) continue;
-      let sa = (a8 / 255) * opacity;
-      if (md !== null) {
-        if (x < 0 || x >= mw) continue;
-        const m = md[mrow + x];
-        if (m === 0) continue;
-        sa *= m / 255;
+export function effectPadding(doc: DocumentLike, ctx: CpuContext): { pad: number; full: boolean } {
+  if (!treeHasEffects(doc.root.children)) return { pad: 0, full: false };
+  const env = envOf(ctx);
+  if (!env) return { pad: 0, full: false };
+  let pad = 0, full = false;
+  const walk = (ns: AnyNode[]) => {
+    for (const n of ns) {
+      if (n.type === 'adjustment') {
+        const plan = planStack([n.effect, ...n.effects], env, ctx.versions.envKey, 'pad');
+        if (stagesReach(plan) > 0) full = true;
+      } else if (n.effects.length) {
+        const plan = planStack(n.effects, env, ctx.versions.envKey, 'pad');
+        pad = Math.max(pad, stagesReach(plan) + stylesReach(plan));
       }
-      blendPixel(d, di, s[si] / 255, s[si + 1] / 255, s[si + 2] / 255, sa, mode);
+      if (n.type === 'group') walk(n.children);
     }
-  }
-}
-
-/** The surfaces that make up a non-group node's content, filtered to those touching region. */
-export function nodeSurfaces(node: AnyNode, region: Rect, ctx: CpuContext): Surface[] {
-  if (node.type === 'raster') {
-    const out: Surface[] = [];
-    const nx = Math.round(node.x), ny = Math.round(node.y);
-    node.tiles.forEach((buf, tx, ty) => {
-      const x = nx + tx * TILE, y = ny + ty * TILE;
-      if (x >= region.x + region.w || y >= region.y + region.h || x + TILE <= region.x || y + TILE <= region.y) return;
-      out.push({ data: buf, x, y, w: TILE, h: TILE });
-    });
-    return out;
-  }
-  if (node.type === 'text' || node.type === 'shape') {
-    const s = ctx.cache.surface(node);
-    return s ? [s] : [];
-  }
-  return [];
-}
-
-export function effectiveMask(node: AnyNode): Mask | null {
-  return node.mask && node.maskEnabled ? node.mask : null;
-}
-
-export function compositeChildren(children: AnyNode[], dst: Surface, region: Rect, ctx: CpuContext, depth: number): void {
-  for (const child of children) {
-    if (!child.visible || child.opacity <= 0) continue;
-    drawNode(child, dst, region, ctx, depth, child.opacity, effectiveMask(child), blendIndex(child.blend));
-  }
-}
-
-export function drawNode(node: AnyNode, dst: Surface, region: Rect, ctx: CpuContext, depth: number,
-  opacity: number, mask: Mask | null, mode: number): void {
-  if (node.type === 'group') {
-    // Groups are isolated: children composite into a transparent scratch, which then blends as one layer.
-    const scratch: Surface = { data: ctx.pool.get(depth, dst.data.length), x: dst.x, y: dst.y, w: dst.w, h: dst.h };
-    clearRegion(scratch, region);
-    compositeChildren(node.children, scratch, region, ctx, depth + 1);
-    blendSurface(dst, scratch, region, opacity, mask, mode);
-    return;
-  }
-  for (const s of nodeSurfaces(node, region, ctx)) blendSurface(dst, s, region, opacity, mask, mode);
-}
-
-/** Node content alone (no own opacity, blend or mask) into a fresh surface covering region. */
-export function renderContent(node: AnyNode, region: Rect, ctx: CpuContext): Surface {
-  const dst: Surface = { data: new Uint8ClampedArray(region.w * region.h * 4), x: region.x, y: region.y, w: region.w, h: region.h };
-  if (node.type === 'group') compositeChildren(node.children, dst, region, ctx, 1);
-  else drawNode(node, dst, region, ctx, 1, 1, null, 0);
-  return dst;
-}
-
-/** Whole-document composite at document size. */
-export function compositeDocument(doc: DocumentLike, ctx: CpuContext = createCpuContext()): Surface {
-  const region = { x: 0, y: 0, w: doc.width, h: doc.height };
-  const dst: Surface = { data: new Uint8ClampedArray(doc.width * doc.height * 4), ...region };
-  compositeChildren(doc.root.children, dst, region, ctx, 0);
-  return dst;
+  };
+  walk(doc.root.children);
+  return { pad: Number.isFinite(pad) ? pad : 1e9, full };
 }
 
 export class CpuCompositor implements CompositorLike {
@@ -144,7 +53,7 @@ export class CpuCompositor implements CompositorLike {
   private W = 0;
   private H = 0;
   private image: ImageData = makeImageData(0, 0);
-  private surf: Surface = { data: new Uint8ClampedArray(0), x: 0, y: 0, w: 0, h: 0 };
+  private surf = { data: new Uint8ClampedArray(0), x: 0, y: 0, w: 0, h: 0 };
   private _canvas: Canvas | null = null;
   private ctx2d: ReturnType<typeof get2d> | null = null;
   private ctx: CpuContext = createCpuContext(new ContentCache());
@@ -153,6 +62,9 @@ export class CpuCompositor implements CompositorLike {
   private pv = new CpuPreview();
   /** The canvas currently shows a preview frame, so the next normal composite must be full. */
   private previewShown = false;
+  private compareMode: 'off' | 'noEffects' = 'off';
+  /** The last composite ran in a different compare mode, so the next one must be full. */
+  private comparedAs: 'off' | 'noEffects' = 'off';
   private doc: DocumentLike | null = null;
   private unsub: (() => void) | null = null;
 
@@ -179,6 +91,8 @@ export class CpuCompositor implements CompositorLike {
     this.image = makeImageData(w, h);
     this.surf = { data: this.image.data, x: 0, y: 0, w, h };
     this.ctx.pool.clear();
+    this.ctx.fx.clear();
+    this.ctx.fills.clear();
     if (this._canvas) {
       this._canvas.width = w;
       this._canvas.height = h;
@@ -188,17 +102,31 @@ export class CpuCompositor implements CompositorLike {
 
   /** Follows the document so a resize ({ kind: 'document' }) resizes the buffers straight away. */
   private attach(doc: DocumentLike): void {
+    this.ctx.doc = doc;
+    this.ctx.versions.follow(doc);
     if (this.doc === doc) return;
     this.unsub?.();
     this.doc = doc;
+    this.ctx.fx.clear();
+    this.ctx.fills.clear();
     this.unsub = doc.subscribe((ev) => {
       if (ev.kind === 'document' && (doc.width !== this.W || doc.height !== this.H)) this.resize(doc.width, doc.height);
+      if (ev.kind === 'tree') this.sweep(doc);
     });
+  }
+
+  private sweep(doc: DocumentLike): void {
+    const live = new Set<NodeId>();
+    const walk = (ns: AnyNode[]) => ns.forEach((n) => { live.add(n.id); if (n.type === 'group') walk(n.children); });
+    walk(doc.root.children);
+    this.ctx.fx.sweep(live);
+    for (const id of [...this.ctx.fills.keys()]) if (!live.has(id)) this.ctx.fills.delete(id);
   }
 
   composite(doc: DocumentLike, opts: CompositeOptions = {}): void {
     this.attach(doc);
     if (doc.width !== this.W || doc.height !== this.H) this.resize(doc.width, doc.height);
+    this.ctx.compare = this.compareMode === 'noEffects';
     if (this.preview && canCreateCanvas()) {
       void this.canvas;
       if (this.ctx2d) {
@@ -208,8 +136,16 @@ export class CpuCompositor implements CompositorLike {
       }
     }
     const full = { x: 0, y: 0, w: this.W, h: this.H };
-    const region = opts.dirty && !this.previewShown ? rectIntersect(rectOuter(opts.dirty), full) : full;
+    let region: Rect | null = full;
+    if (opts.dirty && !this.previewShown && this.comparedAs === this.compareMode) {
+      const fx = effectPadding(doc, this.ctx);
+      if (!fx.full) {
+        const d = rectOuter(opts.dirty), p = Math.ceil(fx.pad);
+        region = rectIntersect({ x: d.x - p, y: d.y - p, w: d.w + 2 * p, h: d.h + 2 * p }, full);
+      }
+    }
     this.previewShown = false;
+    this.comparedAs = this.compareMode;
     if (!region) return;
     clearRegion(this.surf, region);
     compositeChildren(doc.root.children, this.surf, region, this.ctx, 0);
@@ -231,13 +167,27 @@ export class CpuCompositor implements CompositorLike {
     return makeImageData(r.w, r.h, out);
   }
 
-  /** Content of one node alone at document size, without its own opacity, blend or mask (like a layer thumbnail). */
+  /** Content of one node alone at document size, without its own opacity, blend, mask or effects (like a layer thumbnail). */
   renderNode(doc: DocumentLike, id: NodeId): ImageData {
+    this.attach(doc);
     const node = doc.getNode(id);
     const region = { x: 0, y: 0, w: doc.width, h: doc.height };
     if (!node) return makeImageData(doc.width, doc.height);
     const s = renderContent(node, region, this.ctx);
     return makeImageData(doc.width, doc.height, s.data);
+  }
+
+  renderNodeWithEffects(doc: DocumentLike, id: NodeId): ImageData {
+    this.attach(doc);
+    this.ctx.compare = this.compareMode === 'noEffects';
+    const node = doc.getNode(id);
+    const region = { x: 0, y: 0, w: doc.width, h: doc.height };
+    if (!node) return makeImageData(doc.width, doc.height);
+    return makeImageData(doc.width, doc.height, renderLook(doc, node, region, this.ctx).data);
+  }
+
+  setCompare(mode: 'off' | 'noEffects'): void {
+    this.compareMode = mode;
   }
 
   /** Takes effect at the next composite(). */
@@ -253,6 +203,10 @@ export class CpuCompositor implements CompositorLike {
     this.pv.reset();
     this.ctx.cache.clear();
     this.ctx.pool.clear();
+    this.ctx.fx.clear();
+    this.ctx.fills.clear();
+    this.ctx.versions.dispose();
+    this.ctx.doc = null;
     this._canvas = null;
     this.ctx2d = null;
   }

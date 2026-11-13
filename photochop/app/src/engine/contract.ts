@@ -13,7 +13,8 @@
 //   screen space    : CSS pixels of the viewport canvas; the UI owns the view transform.
 
 import type {
-  AnyNode, BlendMode, ChangeEvent, DocId, DocumentMeta, GroupNode, Guide, Interpolation, Mask, Mat3,
+  AdjustmentNode, AnyNode, Asset, BlendMode, ChangeEvent, DocId, DocumentMeta, Effect, EffectKind, EffectValue,
+  FillDef, FillNode, GlobalLight, GradientDef, GradientStop, GroupNode, Guide, Interpolation, Mask, Mat3,
   NodeId, Point, RGBA, RasterNode, Rect, SavedSelection, Selection, ShapeNode, TextNode, TileStore,
   WarpGrid, WarpPreset,
 } from './types';
@@ -46,6 +47,10 @@ export interface DocumentLike {
   readonly guides: readonly Guide[];
   /** Selections saved in the document. Mutated only through commands. */
   readonly savedSelections: readonly SavedSelection[];
+  /** LUTs, patterns and liquify fields that effects and fill layers refer to by id. Mutated through putAsset / removeAsset. */
+  readonly assets: ReadonlyMap<string, Asset>;
+  /** Shared light for "Use global light" layer styles. Default angle 120, altitude 30. Changed through setGlobalLight. */
+  readonly globalLight: Readonly<GlobalLight>;
 
   getNode(id: NodeId): AnyNode | undefined;
   parentOf(id: NodeId): GroupNode | undefined;
@@ -121,7 +126,7 @@ export interface CommandFactory {
   removeNodes(doc: DocumentLike, ids: NodeId[]): Command;
   /** Reorder / reparent. index refers to the new parent's children AFTER removal. */
   moveNode(doc: DocumentLike, id: NodeId, newParentId: NodeId | null, index: number): Command;
-  /** Shallow prop patch on any node (name, visible, locked, opacity, blend, x, y, text props, shape props, expanded, maskEnabled). Mergeable when `mergeKey` is given and equal. */
+  /** Shallow prop patch on any node (name, visible, locked, opacity, blend, x, y, text props, shape props, expanded, maskEnabled, clip, fillOpacity, and fill on fill nodes). Mergeable when `mergeKey` is given and equal. */
   setProps(doc: DocumentLike, id: NodeId, patch: Partial<AnyNode>, mergeKey?: string): Command;
   /** Replace a node's mask (null removes). */
   setMask(doc: DocumentLike, id: NodeId, mask: Mask | null): Command;
@@ -179,6 +184,24 @@ export interface CommandFactory {
   /** Grows the canvas so that no layer content is clipped. Returns null when nothing is outside. */
   revealAll(doc: DocumentLike): Command | null;
   setDocumentDpi(doc: DocumentLike, dpi: number): Command;
+
+  // live effects (0.3.0)
+  addEffect(doc: DocumentLike, nodeId: NodeId, effect: Effect, index?: number): Command;
+  removeEffect(doc: DocumentLike, nodeId: NodeId, effectId: string): Command;
+  moveEffect(doc: DocumentLike, nodeId: NodeId, effectId: string, index: number): Command;
+  /** Shallow merge into the effect (enabled, amount, params). Mergeable when mergeKey is given and equal, so a slider drag is one undo step. Works for an adjustment node's effect too. */
+  updateEffect(doc: DocumentLike, nodeId: NodeId, effectId: string, patch: Partial<Pick<Effect, 'enabled' | 'amount'>> & { params?: Record<string, EffectValue> }, mergeKey?: string): Command;
+  /** Replaces the whole stack (paste effects, apply preset). */
+  setEffects(doc: DocumentLike, nodeId: NodeId, effects: Effect[]): Command;
+  /** Bakes the layer's effects (and styles) into its pixels and empties the stack. Text and shape layers become raster. */
+  flattenEffects(doc: DocumentLike, nodeId: NodeId): Command;
+  /** Bakes an adjustment layer into the single raster layer directly below it. */
+  applyAdjustment(doc: DocumentLike, nodeId: NodeId): Command;
+  putAsset(doc: DocumentLike, asset: Asset): Command;
+  /** Refused (throws) while any effect or fill still refers to it. */
+  removeAsset(doc: DocumentLike, id: string): Command;
+  /** Foundation addition: the document's global light (angle and altitude in degrees). Mergeable, so a dial drag is one undo step. */
+  setGlobalLight(doc: DocumentLike, light: GlobalLight): Command;
 }
 
 /**
@@ -227,7 +250,57 @@ export interface CompositorLike {
   renderNode(doc: DocumentLike, id: NodeId): ImageData;
   /** Live preview for transform gestures: the node (or group, or 'root') is drawn through the matrix or warp instead of in place. null clears. Nothing in the document changes. Must look the same as the committed result for affine matrices within resampling tolerance. */
   setPreview(preview: null | { nodeId: NodeId; matrix?: Mat3; warp?: WarpGrid; interpolation?: Interpolation }): void;
+  /** Compare mode: 'off' = normal; 'noEffects' = every live effect, layer style and adjustment layer skipped (the picture before any of them). Applies at the next composite. */
+  setCompare(mode: 'off' | 'noEffects'): void;
+  /** One layer's result after its effects and styles, before mask/opacity/blend (thumbnails with effects, histogram of a layer). */
+  renderNodeWithEffects(doc: DocumentLike, id: NodeId): ImageData;
   dispose(): void;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Effect registry (0.3.0): what the UI reads to build effect controls
+// ---------------------------------------------------------------------------------------------
+
+export interface EffectParamSpec {
+  key: string;
+  label: string;                       // sentence case
+  kind: 'number' | 'angle' | 'bool' | 'select' | 'color' | 'gradient' | 'asset' | 'custom';
+  min?: number; max?: number; step?: number; unit?: string;
+  default: EffectValue;
+  options?: Array<[string, string]>;   // select: value, label
+  /** Tooltip: why you would move this control. Required. */
+  why: string;
+  /** Optional sub-heading inside the effect's panel. */
+  group?: string;
+  /** Foundation addition: a length in document pixels. resizeImage and transformNodes scale it with the content (number params only). */
+  scalesWithSize?: boolean;
+}
+
+export interface EffectDefinition {
+  type: string;
+  kind: EffectKind;
+  name: string;                        // 'Levels', 'Gaussian blur', 'Drop shadow'
+  /** Menu and search grouping: 'Tone' | 'Colour' | 'Blur' | 'Sharpen' | 'Noise' | 'Pixelate' | 'Stylise' | 'Distort' | 'Lens' | 'Layer style'. */
+  category: string;
+  /** One line for the search result and the tooltip: when to reach for it. */
+  summary: string;
+  params: EffectParamSpec[];
+  /** Custom editor the UI shows instead of (or above) the generated controls: 'curves' | 'levels' | 'hueSat' | 'colourBalance' | 'blackWhite' | 'channelMixer' | 'selectiveColour' | 'gradientMap' | 'liquify' | 'lut'. */
+  editor?: string;
+  /** Styles only: whether several instances may sit on one layer (drop shadow, stroke ...). */
+  multiple?: boolean;
+  /** Foundation addition: the amount a new instance starts with (default 1). Drop shadow uses 0.75 as Photoshop does. */
+  defaultAmount?: number;
+  /** Short text for the stack row from the current params, e.g. '12 px, 40%'. */
+  describe(params: Record<string, EffectValue>): string;
+}
+
+export interface LiquifyLike {
+  /** One brush dab; called for every pointer sample while the button is down. from is the previous point (push uses the movement). */
+  dab(tool: 'push' | 'bloat' | 'pucker' | 'twirlCw' | 'twirlCcw' | 'reconstruct' | 'smooth', at: Point, from: Point, size: number, pressure: number, density: number): void;
+  reset(): void;
+  /** Displacement field so far, to store as an asset and reference from a 'liquify' effect. */
+  toAsset(name: string): Asset;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -506,24 +579,48 @@ export interface EngineApi {
   // warp
   /** bend -100..100 */
   warpGridFor(bounds: Rect, preset: WarpPreset, bend: number): WarpGrid;
+
+  // live effects (0.3.0): registry
+  listEffects(): EffectDefinition[];
+  getEffect(type: string): EffectDefinition | undefined;
+  /** New effect with default params. */
+  createEffect(type: string): Effect;
+  // nodes
+  createAdjustmentNode(name: string, effectType: string): AdjustmentNode;
+  createFillNode(name: string, fill: FillDef): FillNode;
+  // gradients and patterns
+  defaultGradients(): Array<{ name: string; gradient: GradientDef }>;
+  builtinPatterns(): Array<{ name: string; image: ImageData }>;
+  /** Parses an Adobe/Resolve .cube LUT file (1D or 3D). Throws a readable Error on anything else. */
+  parseCubeLut(text: string, name: string): Asset;
+  // analysis
+  /** Histogram of the composite (nodeId omitted) or of one layer after its effects, inside the selection when there is one. */
+  histogram(compositor: CompositorLike, doc: DocumentLike, nodeId?: NodeId): { r: Uint32Array; g: Uint32Array; b: Uint32Array; l: Uint32Array; count: number };
+  /** Params for a levels / curves effect that performs the named auto correction on the given layer or composite (0.1 percent clip by default). */
+  autoParams(compositor: CompositorLike, doc: DocumentLike, kind: 'levels' | 'contrast' | 'colour' | 'enhance', nodeId?: NodeId): Effect[];
+  // liquify
+  createLiquify(doc: DocumentLike, nodeId: NodeId, existing?: Asset): LiquifyLike;
 }
 
 /** Framework-neutral serialized form. Blobs are PNG-encoded per raster node (lossless) plus masks. */
 export interface SerializedDocument {
   json: SerializedDocumentJson;
-  /** Keyed as in json: 'layer/<nodeId>' (RGBA PNG of the node's tile bounds), 'mask/<nodeId>' (grey PNG, document size), 'selection' (grey PNG), 'saved/<savedSelectionId>' (grey PNG, document size; format 2). */
+  /** Keyed as in json: 'layer/<nodeId>' (RGBA PNG of the node's tile bounds), 'mask/<nodeId>' (grey PNG, document size), 'selection' (grey PNG), 'saved/<savedSelectionId>' (grey PNG, document size; format 2), 'asset/<assetId>' (format 3: RGBA PNG for patterns; for LUTs and fields a little-endian uint32 header length, a JSON header, zero padding to 4 bytes, then raw little-endian Float32 data). */
   blobs: Record<string, Blob>;
 }
 
 /**
  * Format 1: 0.1.0 files and autosaves (no dpi, guides, saved selections or node matrices).
- * Format 2: 0.2.0 and later. Readers accept both and default what format 1 lacks
- * (dpi 72, no guides, no saved selections, identity matrices); anything higher is rejected.
+ * Format 2: 0.2.0 (dpi, guides, saved selections, matrices).
+ * Format 3: 0.3.0 and later (effects on every node, clip, fillOpacity, adjustment and fill nodes,
+ * assets, global light). Readers accept 1, 2 and 3 and default what older formats lack
+ * (dpi 72, no guides, no saved selections, identity matrices, no effects, clip false,
+ * fillOpacity 1, global light 120 / 30); anything higher is rejected.
  */
 export interface SerializedDocumentJson {
   app: string;          // APP_NAME
   version: string;      // APP_VERSION that wrote the file
-  format: 1 | 2;        // file format revision
+  format: 1 | 2 | 3;    // file format revision
   id: DocId;
   name: string;
   width: number;
@@ -539,14 +636,26 @@ export interface SerializedDocumentJson {
   guides?: Guide[];
   /** Format 2. Mask bytes live in blobs under 'saved/<id>'. Missing on read means none. */
   savedSelections?: Array<{ id: string; name: string }>;
+  /** Format 3. Data lives in blobs under 'asset/<id>'. Missing on read means none. */
+  assets?: SerializedAsset[];
+  /** Format 3. Missing on read means { angle: 120, altitude: 30 }. */
+  globalLight?: GlobalLight;
 }
+
+/** Asset metadata in document.json (format 3); the pixels or floats are the 'asset/<id>' blob. */
+export type SerializedAsset =
+  | { id: string; kind: 'lut'; name: string; size: number }
+  | { id: string; kind: 'pattern'; name: string; w: number; h: number }
+  | { id: string; kind: 'field'; name: string; w: number; h: number };
 
 /** Text and shape nodes carry `matrix` (format 2); format 1 files lack it and readers default it to identity. */
 export type SerializedNode =
   | (Omit<RasterNode, 'tiles' | 'mask'> & { mask: boolean; bounds: Rect | null })
   | (Omit<TextNode, 'mask'> & { mask: boolean })
   | (Omit<ShapeNode, 'mask'> & { mask: boolean })
-  | (Omit<GroupNode, 'children' | 'mask'> & { mask: boolean; children: SerializedNode[] });
+  | (Omit<GroupNode, 'children' | 'mask'> & { mask: boolean; children: SerializedNode[] })
+  | (Omit<AdjustmentNode, 'mask'> & { mask: boolean })
+  | (Omit<FillNode, 'mask'> & { mask: boolean });
 
 /** Functions '@/io' exports. */
 export interface IoApi {
@@ -556,7 +665,7 @@ export interface IoApi {
   classifyFiles(files: FileList | File[]): { images: File[]; projects: File[]; other: File[] };
   /** Renders the composite at scale and encodes. */
   exportImage(doc: DocumentLike, compositor: CompositorLike, opts: ExportOptions): Promise<ExportResult>;
-  /** What the user loses with this format, in display order: transparency (jpeg), text layers rasterised, shape layers rasterised, N layers flattened, masks baked, selection not saved, live effects flattened (always 0 in 0.1.0 and omitted). Empty for the project format. */
+  /** What the user loses with this format, in display order: transparency (jpeg), text layers rasterised, shape layers rasterised, N layers flattened, masks baked, N live effects flattened, N adjustment layers merged, selection not saved. Empty for the project format. */
   lossList(doc: DocumentLike, format: ExportFormat | 'photochop'): LossItem[];
   /** Rough encoded size in bytes for the status line ('about 1.2 MB'); may encode once at a smaller scale. */
   estimateSize(doc: DocumentLike, compositor: CompositorLike, opts: ExportOptions): Promise<number>;
@@ -577,7 +686,8 @@ export interface IoApi {
 
 // Re-export the types the UI needs most, so '@/engine' is the only import.
 export type {
-  AnyNode, BlendMode, ChangeEvent, DocId, DocumentMeta, GroupNode, Guide, Interpolation, Mask, Mat3,
+  AdjustmentNode, AnyNode, Asset, BlendMode, ChangeEvent, DocId, DocumentMeta, Effect, EffectKind, EffectValue,
+  FillDef, FillNode, GlobalLight, GradientDef, GradientStop, GroupNode, Guide, Interpolation, Mask, Mat3,
   NodeId, Point, RGBA, RasterNode, Rect, SavedSelection, Selection, ShapeNode, TextNode, TileStore,
   WarpGrid, WarpPreset,
 };

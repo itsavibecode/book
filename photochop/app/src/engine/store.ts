@@ -1,11 +1,10 @@
 // IndexedDB persistence. Database 'photochop' v1:
 //   documents : key = doc id        -> { meta: DocumentMeta, json: SerializedDocumentJson }
-//   blobs     : key = `${docId}/${blobKey}` -> Blob (PNG)
+//   blobs     : key = `${docId}/${blobKey}` -> Blob (PNG; float assets as octet-stream)
 //   settings  : key = string        -> any structured-cloneable value
 import type { DocumentLike, SerializedDocumentJson, StoreLike } from './contract';
 import type { DocId, DocumentMeta } from './types';
-import { deserializeParts, serializePartsAsync, type SerializeSkip } from './serialize';
-import { pngBlob } from './png';
+import { deserializeParts, partBlob, serializePartsAsync, type SerializeSkip } from './serialize';
 import { thumbnailDataUrl } from './thumb';
 
 const DB_NAME = 'photochop';
@@ -90,7 +89,7 @@ export async function saveDocumentWith(doc: DocumentLike, opts: SaveOptions = {}
       if (!keep.has(short)) blobs.delete(k);
     }
   };
-  for (const [k, bytes] of Object.entries(parts.files)) blobs.put(pngBlob(bytes), prefix + k);
+  for (const [k, bytes] of Object.entries(parts.files)) blobs.put(partBlob(bytes), prefix + k);
   const rec: DocRecord = { meta, json: parts.json };
   tx.objectStore('documents').put(rec, doc.id);
   await done(tx);

@@ -1,5 +1,5 @@
 // GLSL sources and program helpers for the WebGL2 compositor.
-import { GLSL_BLEND } from './blend';
+import { BLEND_DISSOLVE, GLSL_BLEND } from './blend';
 
 export const VS = `#version 300 es
 void main() {
@@ -7,6 +7,9 @@ void main() {
   gl_Position = vec4(p, 0.0, 1.0);
 }`;
 
+// Layer blend: src (straight, or premultiplied when u_premul = 1) through opacity, mask and an
+// optional clipping base (u_clip alpha times u_clipMask) into the backdrop, in mode u_mode.
+// Matches blendSurface / blendLayer in cpu-blend.ts.
 export const FS_BLEND = `#version 300 es
 precision highp float;
 precision highp int;
@@ -14,9 +17,16 @@ precision highp sampler2D;
 uniform sampler2D u_back;
 uniform sampler2D u_src;
 uniform sampler2D u_mask;
+uniform sampler2D u_clip;
+uniform sampler2D u_clipMask;
 uniform ivec2 u_srcOff;
 uniform ivec2 u_srcSize;
+uniform ivec2 u_clipOff;
+uniform ivec2 u_clipSize;
 uniform int u_hasMask;
+uniform int u_hasClip;
+uniform int u_hasClipMask;
+uniform int u_premul;
 uniform float u_opacity;
 uniform int u_mode;
 out vec4 o;
@@ -34,7 +44,75 @@ void main() {
     if (m == 0.0) { o = back; return; }
     sa *= m;
   }
-  o = blendPixel(back, src.rgb, sa, u_mode);
+  if (u_hasClip == 1) {
+    ivec2 cp = p - u_clipOff;
+    float k = (cp.x < 0 || cp.y < 0 || cp.x >= u_clipSize.x || cp.y >= u_clipSize.y) ? 0.0 : texelFetch(u_clip, cp, 0).a;
+    if (u_hasClipMask == 1) k *= texelFetch(u_clipMask, p, 0).r;
+    if (k == 0.0) { o = back; return; }
+    sa *= k;
+  }
+  vec3 c = u_premul == 1 ? min(src.rgb / src.a, vec3(1.0)) : src.rgb;
+  o = blendPixel(back, c, sa, u_mode, p);
+}`;
+
+// Adjustment layer: lerp(backdrop, blend(backdrop, adjusted), opacity x mask x clip) in
+// premultiplied terms. Matches blendAdjust in cpu-blend.ts.
+export const FS_ADJUST = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform sampler2D u_back;
+uniform sampler2D u_src;
+uniform sampler2D u_mask;
+uniform sampler2D u_clip;
+uniform sampler2D u_clipMask;
+uniform ivec2 u_clipOff;
+uniform ivec2 u_clipSize;
+uniform int u_hasMask;
+uniform int u_hasClip;
+uniform int u_hasClipMask;
+uniform int u_premul;
+uniform float u_opacity;
+uniform int u_mode;
+out vec4 o;
+${GLSL_BLEND}
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec4 back = texelFetch(u_back, p, 0);
+  float t = u_opacity;
+  if (u_hasMask == 1) t *= texelFetch(u_mask, p, 0).r;
+  if (u_hasClip == 1) {
+    ivec2 cp = p - u_clipOff;
+    float k = (cp.x < 0 || cp.y < 0 || cp.x >= u_clipSize.x || cp.y >= u_clipSize.y) ? 0.0 : texelFetch(u_clip, cp, 0).a;
+    if (u_hasClipMask == 1) k *= texelFetch(u_clipMask, p, 0).r;
+    t *= k;
+  }
+  if (t <= 0.0) { o = back; return; }
+  if (u_mode == ${BLEND_DISSOLVE}) t = float(dissolveHash(p) >> 8u) / 16777216.0 < t ? 1.0 : 0.0;
+  if (t <= 0.0) { o = back; return; }
+  vec4 s = texelFetch(u_src, p, 0);
+  float as = s.a;
+  vec3 sc = vec3(0.0);
+  if (as > 0.0) sc = u_premul == 1 ? min(s.rgb / as, vec3(1.0)) : s.rgb;
+  if (back.a > 0.0 && as > 0.0) sc = blendColor(u_mode, back.rgb, sc);
+  float ao = back.a + (as - back.a) * t;
+  if (ao <= 0.0) { o = vec4(0.0); return; }
+  float k0 = back.a * (1.0 - t), k1 = as * t;
+  o = vec4((back.rgb * k0 + sc * k1) / ao, ao);
+}`;
+
+// Copies a source texture placed at u_off (document space) into a document-sized target.
+export const FS_PLACE = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform sampler2D u_src;
+uniform ivec2 u_off;
+uniform ivec2 u_size;
+out vec4 o;
+void main() {
+  ivec2 sp = ivec2(gl_FragCoord.xy) - u_off;
+  o = (sp.x < 0 || sp.y < 0 || sp.x >= u_size.x || sp.y >= u_size.y) ? vec4(0.0) : texelFetch(u_src, sp, 0);
 }`;
 
 export const FS_COPY = `#version 300 es

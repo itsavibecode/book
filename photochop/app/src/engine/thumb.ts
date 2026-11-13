@@ -1,6 +1,6 @@
 // Small composite previews for the Recent grid and the .photochop thumbnail.
 import type { CompositorLike, DocumentLike } from './contract';
-import { compositeChildren, compositeDocument, createCpuContext, type Surface } from './compositor/cpu';
+import { compositeChildren, compositeDocument, createCpuContext, effectPadding, type Surface } from './compositor/cpu';
 import { blobToDataUrl, canCreateCanvas, canvasToBlob, createCanvas, get2d, makeImageData } from './util';
 
 export const THUMB_WIDTH = 160;
@@ -44,8 +44,10 @@ export async function thumbnailBlobSliced(doc: DocumentLike, maxW = THUMB_WIDTH)
   const cnt = new Float64Array(tw * th);
   const colOf = new Int32Array(W);
   for (let x = 0; x < W; x++) colOf[x] = Math.min(tw - 1, Math.floor((x * tw) / W));
-  const rows = Math.max(1, Math.floor(SLICE_PIXELS / W));
-  const ctx = createCpuContext();
+  const ctx = createCpuContext(undefined, doc);
+  // Layer effects are computed whole (and cached in ctx), so slicing is exact for them; an
+  // adjustment layer that reads a neighbourhood of its backdrop needs the whole picture at once.
+  const rows = effectPadding(doc, ctx).full ? H : Math.max(1, Math.floor(SLICE_PIXELS / W));
   const buf = new Uint8ClampedArray(W * rows * 4);
   for (let y0 = 0; y0 < H; y0 += rows) {
     // Yield before every slice, the first included: callers start this beside other synchronous work.

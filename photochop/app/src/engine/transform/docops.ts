@@ -129,7 +129,7 @@ function rasteriseVectors(): Command {
     do(d) {
       if (!swaps) {
         swaps = [];
-        const ctx = createCpuContext();
+        const ctx = createCpuContext(undefined, d);
         const walk = (g: GroupNode) => g.children.forEach((c, index) => {
           if (c.type === 'group') { walk(c); return; }
           if (c.type !== 'text' && c.type !== 'shape') return;

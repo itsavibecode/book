@@ -1,28 +1,65 @@
 // Commands that produce pixels: rasterise, merge down, flatten, clear.
+// With live effects (0.3.0): rasterise keeps the effect stack live on the new raster; merge down
+// and flatten bake every effect, style and fill opacity into the pixels (see bakeLook).
 import type { Command, DocumentLike } from './contract';
-import { TILE, type AnyNode, type GroupNode, type NodeId, type RasterNode } from './types';
+import { TILE, type AnyNode, type GroupNode, type NodeId, type RasterNode, type Rect } from './types';
 import { cloneMask, createRasterNode, newId, nodeDocBounds } from './document';
 import { createTileStore } from './tiles';
 import { beginRasterEdit } from './session';
 import { requireNode, restoreActive, setActive, snapshotActive, type ActiveState } from './command-util';
 import { blendIndex } from './compositor/blend';
 import {
-  blendSurface, compositeDocument, createCpuContext, drawNode, effectiveMask, renderContent, type Surface,
+  compositeDocument, createCpuContext, drawNode, effectiveMask, effectPadding, layerFx, renderContent, renderLook,
+  type CpuContext, type Surface,
 } from './compositor/cpu';
-import { makeImageData, rectOuter, rectUnion } from './util';
+import { cloneEffect } from './effects/registry';
+import { makeImageData, rectIntersect, rectOuter, rectUnion } from './util';
 
-/** Raster node that keeps the source node's layer props (name, visibility, opacity, blend, mask). */
-function rasterLike(src: AnyNode, id: NodeId): RasterNode {
+/** Raster node that keeps the source node's layer props (name, visibility, opacity, blend, mask, clip; effects when asked). */
+export function rasterLike(src: AnyNode, id: NodeId, keepEffects: boolean): RasterNode {
   const r = createRasterNode(src.name);
   return {
     ...r, id, name: src.name, visible: src.visible, locked: src.locked, opacity: src.opacity, blend: src.blend,
-    mask: cloneMask(src.mask), maskEnabled: src.maskEnabled,
+    mask: cloneMask(src.mask), maskEnabled: src.maskEnabled, clip: src.clip,
+    effects: keepEffects ? src.effects.map((e) => cloneEffect(e, true)) : [],
+    fillOpacity: keepEffects ? src.fillOpacity : 1,
   };
 }
 
 function writeSurface(node: RasterNode, s: Surface): void {
   node.tiles.write(makeImageData(s.w, s.h, s.data), s.x - Math.round(node.x), s.y - Math.round(node.y));
   node.tiles.prune();
+}
+
+/** True when the node draws differently from its raw content (effects, fill opacity). */
+function hasLook(n: AnyNode, ctx: CpuContext): boolean {
+  return n.fillOpacity !== 1 || layerFx(n, ctx, 1) !== null;
+}
+
+/**
+ * The node's content over `region` (document space, may reach off the canvas) with its effects,
+ * styles and fill opacity baked in. Effects are computed inside the document only, so off-canvas
+ * pixels keep their raw content (times fill opacity).
+ */
+export function bakeLook(d: DocumentLike, n: AnyNode, region: Rect, ctx: CpuContext): Surface {
+  const raw = n.type === 'raster'
+    ? { data: n.tiles.read({ x: region.x - Math.round(n.x), y: region.y - Math.round(n.y), w: region.w, h: region.h }).data, ...region }
+    : renderContent(n, region, ctx);
+  if (!hasLook(n, ctx)) return raw;
+  if (n.fillOpacity !== 1) for (let i = 3; i < raw.data.length; i += 4) raw.data[i] = raw.data[i] * n.fillOpacity;
+  const inDoc = rectIntersect(region, { x: 0, y: 0, w: d.width, h: d.height });
+  if (inDoc) {
+    const look = renderLook(d, n, inDoc, ctx);
+    for (let y = 0; y < inDoc.h; y++) {
+      const s = y * inDoc.w * 4;
+      raw.data.set(look.data.subarray(s, s + inDoc.w * 4), ((y + inDoc.y - region.y) * region.w + (inDoc.x - region.x)) * 4);
+    }
+  }
+  return raw;
+}
+
+function grow(r: Rect | null, by: number): Rect | null {
+  return r ? { x: r.x - by, y: r.y - by, w: r.w + 2 * by, h: r.h + 2 * by } : null;
 }
 
 /** Swaps one child for another in place, remapping the active layer; undo puts the original back. */
@@ -59,10 +96,12 @@ function replaceCommand(label: string, id: NodeId, build: (d: DocumentLike, node
 export function rasterizeNode(doc: DocumentLike, id: NodeId): Command {
   const node = requireNode(doc, id);
   if (node.type === 'raster') throw new Error('This layer is already a pixel layer');
+  if (node.type === 'adjustment') throw new Error('An adjustment layer has no pixels of its own; use Apply adjustment instead');
   return replaceCommand(node.type === 'text' ? 'Rasterise text' : 'Rasterise layer', id, (d, n) => {
-    const out = rasterLike(n, newId());
-    const ctx = createCpuContext();
-    if (n.type === 'group') {
+    // The effect stack stays live on the new raster (Photoshop keeps layer styles too).
+    const out = rasterLike(n, newId(), true);
+    const ctx = createCpuContext(undefined, d);
+    if (n.type === 'group' || n.type === 'fill') {
       const s = renderContent(n, { x: 0, y: 0, w: d.width, h: d.height }, ctx);
       writeSurface(out, s);
     } else if (n.type === 'text' || n.type === 'shape') {
@@ -80,30 +119,26 @@ export function mergeDown(doc: DocumentLike, id: NodeId): Command {
   const lower = parent.children[idx - 1];
   if (!lower) throw new Error('There is no layer below to merge into');
   if (lower.type === 'group') throw new Error('Merge down needs a layer below, not a group');
+  if (lower.type === 'adjustment') throw new Error('Merge down needs a pixel layer below, not an adjustment layer');
   let merged: RasterNode | null = null;
   let act: ActiveState | null = null;
-  const build = (): RasterNode => {
-    const ctx = createCpuContext();
-    const region = rectUnion(nodeDocBounds(lower), nodeDocBounds(upper));
+  const build = (d: DocumentLike): RasterNode => {
+    const ctx = createCpuContext(undefined, d);
+    const pad = effectPadding(d, ctx).pad;
+    const W = d.width, H = d.height;
+    const region = rectUnion(grow(nodeDocBounds(lower, W, H), pad), grow(nodeDocBounds(upper, W, H), pad));
+    // The lower layer keeps its id and props; its effects and fill opacity are baked in.
     const out: RasterNode = lower.type === 'raster'
-      ? { ...lower, tiles: createTileStore() }
-      : { ...rasterLike(lower, lower.id), x: 0, y: 0 };
+      ? { ...lower, tiles: createTileStore(), effects: [], fillOpacity: 1 }
+      : { ...rasterLike(lower, lower.id, false), x: 0, y: 0 };
     if (!region) return out;
     const r = rectOuter(region);
-    let dst: Surface;
-    if (lower.type === 'raster') {
-      const img = lower.tiles.read({ x: r.x - Math.round(lower.x), y: r.y - Math.round(lower.y), w: r.w, h: r.h });
-      dst = { data: img.data, ...r };
-    } else {
-      dst = renderContent(lower, r, ctx);
-    }
+    const dst = bakeLook(d, lower, r, ctx);
     if (upper.visible && upper.opacity > 0) {
-      if (upper.type === 'group') {
-        const s = renderContent(upper, r, ctx);
-        blendSurface(dst, s, r, upper.opacity, effectiveMask(upper), blendIndex(upper.blend));
-      } else {
-        drawNode(upper, dst, r, ctx, 1, upper.opacity, effectiveMask(upper), blendIndex(upper.blend));
-      }
+      // A clipped upper layer is limited to the lower layer's alpha after its effects.
+      const fx = upper.clip ? layerFx(lower, ctx, 1) : null;
+      const clip = upper.clip ? (fx ? { ...fx.content } : renderContent(lower, r, ctx)) : null;
+      drawNode(upper, dst, r, ctx, 1, upper.opacity, effectiveMask(upper), blendIndex(upper.blend), clip);
     }
     writeSurface(out, dst);
     return out;
@@ -113,7 +148,7 @@ export function mergeDown(doc: DocumentLike, id: NodeId): Command {
     do(d) {
       const p = d.parentOf(id) as GroupNode;
       const i = p.children.indexOf(upper);
-      if (!merged) merged = build();
+      if (!merged) merged = build(d);
       act = snapshotActive(d);
       p.children.splice(i - 1, 2, merged);
       d.emit({ kind: 'tree' });

@@ -19,6 +19,7 @@ export class AutoCompositor implements CompositorLike {
   private W = 1;
   private H = 1;
   private preview: Preview = null;
+  private compare: 'off' | 'noEffects' = 'off';
   private lastDoc: DocumentLike | null = null;
   /** Why the wrapper moved to the CPU (null while GL is in use). */
   fallbackReason: string | null = null;
@@ -52,6 +53,7 @@ export class AutoCompositor implements CompositorLike {
       this.cpu = new CpuCompositor(this.own ?? undefined);
       this.cpu.resize(this.W, this.H);
       this.cpu.setPreview(this.preview);
+      this.cpu.setCompare(this.compare);
     }
     return this.cpu;
   }
@@ -125,6 +127,16 @@ export class AutoCompositor implements CompositorLike {
 
   renderNode(doc: DocumentLike, id: NodeId): ImageData {
     return this.run((gl) => gl.renderNode(doc, id), (cpu) => cpu.renderNode(doc, id));
+  }
+
+  renderNodeWithEffects(doc: DocumentLike, id: NodeId): ImageData {
+    return this.run((gl) => gl.renderNodeWithEffects(doc, id), (cpu) => cpu.renderNodeWithEffects(doc, id));
+  }
+
+  setCompare(mode: 'off' | 'noEffects'): void {
+    this.compare = mode;
+    this.gl?.setCompare(mode);
+    this.cpu?.setCompare(mode);
   }
 
   setPreview(preview: Preview): void {

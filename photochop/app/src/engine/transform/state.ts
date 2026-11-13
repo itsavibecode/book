@@ -3,7 +3,8 @@
 // selections, guides) before and after, and undo/redo swap whole objects, so both are exact.
 import type { DocumentLike } from '../contract';
 import { Document } from '../document';
-import { TILE, type AnyNode, type Guide, type Interpolation, type Mask, type Mat3, type Rect, type SavedSelection, type Selection, type TileStore } from '../types';
+import { TILE, type AnyNode, type Effect, type Guide, type Interpolation, type Mask, type Mat3, type Rect, type SavedSelection, type Selection, type TileStore } from '../types';
+import { matrixScale, scaleEffect, scaleEffectLengths } from '../effects/scale';
 import { createTileStore } from '../tiles';
 import { selectionFromMask } from '../selection';
 import { mat3IsAffine } from './mat3';
@@ -18,6 +19,9 @@ export interface NodeSnap {
   mask: Mask | null;
   tiles?: TileStore;
   matrix?: Lin;
+  /** Effect stack (and an adjustment layer's effect); lengths scale with the content. */
+  effects: Effect[];
+  effect?: Effect;
 }
 
 export interface DocSnap {
@@ -35,7 +39,8 @@ export function asDocument(doc: DocumentLike): Document {
 }
 
 export function snapNode(n: AnyNode): NodeSnap {
-  const s: NodeSnap = { node: n, x: n.x, y: n.y, mask: n.mask };
+  const s: NodeSnap = { node: n, x: n.x, y: n.y, mask: n.mask, effects: n.effects };
+  if (n.type === 'adjustment') s.effect = n.effect;
   if (n.type === 'raster') s.tiles = n.tiles;
   if (n.type === 'text' || n.type === 'shape') s.matrix = [...n.matrix] as Lin;
   return s;
@@ -87,6 +92,8 @@ export function applyDoc(doc: DocumentLike, s: DocSnap): void {
     n.mask = ns.mask;
     if (n.type === 'raster' && ns.tiles) n.tiles = ns.tiles;
     if ((n.type === 'text' || n.type === 'shape') && ns.matrix) n.matrix = [...ns.matrix] as Lin;
+    n.effects = ns.effects;
+    if (n.type === 'adjustment' && ns.effect) n.effect = ns.effect;
   }
   if (resized || savedChanged) d.emit({ kind: 'document' });
   for (const ns of s.nodes) {
@@ -175,6 +182,10 @@ export function mapNode(n: AnyNode, m: Mat3, o: MapOptions): NodeSnap {
     composeLinear(ns, m);
   }
   if (n.mask) ns.mask = resampleMask(n.mask, m, o.outW, o.outH, o.interp);
+  // Pixel lengths in effects (blur radius, shadow distance ...) follow the content's size.
+  const k = matrixScale(m);
+  ns.effects = scaleEffectLengths(n.effects, k);
+  if (n.type === 'adjustment' && ns.effect) ns.effect = scaleEffect(ns.effect, k);
   return ns;
 }
 

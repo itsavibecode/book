@@ -2,7 +2,9 @@
 // commands (rasterise, merge down, flatten, clear) live in commands-raster.ts.
 import type { Command, CommandFactory, DocumentLike } from './contract';
 import type { AnyNode, GroupNode, Mask, NodeId, Selection } from './types';
-import { cloneMask, copyMatrix, createGroupNode, newId } from './document';
+import { cloneMask, copyFill, copyMatrix, createGroupNode, newId } from './document';
+import { cloneEffect, structuredCloneish } from './effects/registry';
+import { effectCommands } from './commands-effects';
 import { clearPixels, flattenDocument, mergeDown, rasterizeNode } from './commands-raster';
 import { selectionCommands } from './commands-selection';
 import { transformCommands } from './commands-transform';
@@ -25,21 +27,32 @@ function clampIndex(i: number, len: number): number {
   return Math.max(0, Math.min(len, Math.round(i)));
 }
 
+/** Deep copy with new ids (node, children and every effect), named 'X copy' unless rename is false. */
 export function cloneNode(n: AnyNode, rename = true): AnyNode {
   const name = rename ? `${n.name} copy` : n.name;
-  const common = { id: newId(), name, mask: cloneMask(n.mask), effects: [...n.effects] };
+  const common = { id: newId(), name, mask: cloneMask(n.mask), effects: n.effects.map((e) => cloneEffect(e)) };
   switch (n.type) {
     case 'raster': return { ...n, ...common, tiles: n.tiles.clone() };
     case 'text': return { ...n, ...common, color: [...n.color], matrix: copyMatrix(n.matrix) };
     case 'shape': return { ...n, ...common, fill: n.fill ? [...n.fill] : null, stroke: n.stroke ? [...n.stroke] : null, matrix: copyMatrix(n.matrix) };
     case 'group': return { ...n, ...common, children: n.children.map((c) => cloneNode(c, false)) };
+    case 'adjustment': return { ...n, ...common, effect: cloneEffect(n.effect) };
+    case 'fill': return { ...n, ...common, fill: copyFill(n.fill) };
   }
 }
 
-const SKIP_KEYS = new Set(['id', 'type', 'children', 'tiles', 'mask']);
+// Effects change only through the effect commands (exact undo, cache-friendly object swaps).
+const SKIP_KEYS = new Set(['id', 'type', 'children', 'tiles', 'mask', 'effects', 'effect']);
 
 function copyValue(v: unknown): unknown {
-  return Array.isArray(v) ? [...v] : v;
+  if (Array.isArray(v)) return [...v];
+  return v && typeof v === 'object' ? structuredCloneish(v) : v;
+}
+
+function clampProp(k: string, v: unknown): unknown {
+  if ((k === 'fillOpacity' || k === 'opacity') && typeof v === 'number') return Math.max(0, Math.min(1, v));
+  if (k === 'clip') return !!v;
+  return v;
 }
 
 function labelForPatch(keys: string[]): string {
@@ -52,6 +65,8 @@ function labelForPatch(keys: string[]): string {
       case 'blend': return 'Blend mode';
       case 'expanded': return 'Expand group';
       case 'maskEnabled': return 'Mask on or off';
+      case 'clip': return 'Clipping mask';
+      case 'fillOpacity': return 'Fill opacity';
     }
   }
   if (keys.every((k) => k === 'x' || k === 'y')) return 'Move layer';
@@ -61,18 +76,20 @@ function labelForPatch(keys: string[]): string {
 }
 
 class SetPropsCommand implements Command {
-  readonly label: string;
+  label: string;
   private before: Record<string, unknown> | null = null;
   private after: Record<string, unknown>;
 
   constructor(readonly nodeId: NodeId, patch: Record<string, unknown>, readonly mergeKey?: string) {
     this.after = {};
-    for (const [k, v] of Object.entries(patch)) if (!SKIP_KEYS.has(k) && v !== undefined) this.after[k] = copyValue(v);
+    for (const [k, v] of Object.entries(patch)) if (!SKIP_KEYS.has(k) && v !== undefined) this.after[k] = copyValue(clampProp(k, v));
     this.label = labelForPatch(Object.keys(this.after));
   }
 
   do(doc: DocumentLike): void {
-    const n = requireNode(doc, this.nodeId) as unknown as Record<string, unknown>;
+    const node = requireNode(doc, this.nodeId);
+    const n = node as unknown as Record<string, unknown>;
+    if (node.type === 'fill' && Object.keys(this.after).length === 1 && 'fill' in this.after) this.label = 'Fill layer';
     if (!this.before) {
       this.before = {};
       for (const k of Object.keys(this.after)) this.before[k] = copyValue(n[k]);
@@ -332,4 +349,6 @@ export const commands: CommandFactory = {
   // layer transforms, document operations (commands-transform.ts).
   ...selectionCommands,
   ...transformCommands,
+  // 0.3.0: live effects, adjustment layers, assets, global light (commands-effects.ts).
+  ...effectCommands,
 };

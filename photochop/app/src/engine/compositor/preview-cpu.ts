@@ -10,7 +10,7 @@ import type { AnyNode, BlendMode, GroupNode, Mask, Mat3, Rect } from '../types';
 import { mat3IsAffine } from '../transform/mat3';
 import { forEachTriangle, warpMesh } from '../transform/warp';
 import { createCanvas, get2d, makeImageData, rectIntersect, rectOuter, type Canvas, type Ctx2D } from '../util';
-import { compositeChildren, effectiveMask, renderContent, type CpuContext, type Surface } from './cpu';
+import { compositeChildren, effectiveMask, effectPadding, renderLook, type CpuContext, type Surface } from './cpu';
 
 type Preview = NonNullable<Parameters<CompositorLike['setPreview']>[0]>;
 
@@ -146,10 +146,12 @@ export class CpuPreview {
     if (!nb || this.hidden) return;
     // A transparent 2 px margin: Canvas2D clamps to the image edge when smoothing, the committed
     // resample fades to transparent. Content far outside the canvas is not needed for a preview.
-    const o = rectOuter(nb);
-    const region = rectIntersect({ x: o.x - 2, y: o.y - 2, w: o.w + 4, h: o.h + 4 }, { x: -W, y: -H, w: 3 * W, h: 3 * H });
+    // Live effects (a shadow, a blur) reach beyond the content: grow the picture by their reach.
+    const o = rectOuter(nb), m = 2 + Math.min(Math.ceil(effectPadding(doc, ctx).pad), W + H);
+    const region = rectIntersect({ x: o.x - m, y: o.y - m, w: o.w + 2 * m, h: o.h + 2 * m }, { x: -W, y: -H, w: 3 * W, h: 3 * H });
     if (!region) return;
-    const s = renderContent(node, region, ctx);
+    // The node's look with its live effects, so a transformed layer keeps its shadow and filters.
+    const s = renderLook(doc, node, region, ctx);
     const mask = effectiveMask(node);
     if (mask) {
       for (let y = 0; y < region.h; y++) {

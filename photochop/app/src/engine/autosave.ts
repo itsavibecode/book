@@ -2,7 +2,7 @@
 // that changed since the last successful write; clean ones keep their stored blob.
 import { AUTOSAVE_DEBOUNCE_MS } from '@/app/constants';
 import type { AutosaveLike, DocumentLike, SaveState } from './contract';
-import type { AnyNode, ChangeEvent, Mask, NodeId, SavedSelection, Selection, TileStore } from './types';
+import type { AnyNode, Asset, ChangeEvent, Mask, NodeId, SavedSelection, Selection, TileStore } from './types';
 import { readMeta, saveDocumentWith } from './store';
 
 /** Rebuilding the Recent-grid thumbnail needs a full CPU composite, so it is throttled. */
@@ -21,7 +21,11 @@ interface Written {
   selection: Selection | null | undefined;
   /** Saved selection objects as last written; a blob is rewritten only when its object changed. */
   saved: Map<string, SavedSelection>;
+  /** Asset objects as last written; putAsset replaces the object, so identity tells what changed. */
+  assets: Map<string, Asset>;
 }
+
+const emptyWritten = (): Written => ({ tiles: new Map(), masks: new Map(), selection: undefined, saved: new Map(), assets: new Map() });
 
 class Autosave implements AutosaveLike {
   private _state: SaveState = 'saved';
@@ -33,7 +37,7 @@ class Autosave implements AutosaveLike {
   private inflight: Promise<void> | null = null;
   private pending = false;
   private gen = 0;
-  private written: Written = { tiles: new Map(), masks: new Map(), selection: undefined, saved: new Map() };
+  private written: Written = emptyWritten();
   private dirtyLayers = new Set<NodeId>();
   private dirtyMasks = new Set<NodeId>();
   private selectionDirty = true;
@@ -59,7 +63,7 @@ class Autosave implements AutosaveLike {
   attach(doc: DocumentLike): void {
     this.detach();
     this.doc = doc;
-    this.written = { tiles: new Map(), masks: new Map(), selection: undefined, saved: new Map() };
+    this.written = emptyWritten();
     this.dirtyLayers.clear();
     this.dirtyMasks.clear();
     this.selectionDirty = true;
@@ -125,6 +129,7 @@ class Autosave implements AutosaveLike {
     });
     this.written.selection = doc.selection;
     for (const s of doc.savedSelections) this.written.saved.set(s.id, s);
+    for (const a of doc.assets.values()) this.written.assets.set(a.id, a);
     this.selectionDirty = false;
   }
 
@@ -173,6 +178,12 @@ class Autosave implements AutosaveLike {
       const w = this.written.saved.get(s.id);
       if (w === s && w.mask === s.mask) skipSaved.add(s.id);
     }
+    const assetsNow = new Map<string, Asset>();
+    const skipAssets = new Set<string>();
+    for (const a of doc.assets.values()) {
+      assetsNow.set(a.id, a);
+      if (this.written.assets.get(a.id) === a) skipAssets.add(a.id);
+    }
     const selectionNow = doc.selection;
     const skipSelection = !this.selectionDirty && this.written.selection === selectionNow;
     const dirtyLayers = new Set(this.dirtyLayers);
@@ -185,12 +196,12 @@ class Autosave implements AutosaveLike {
     const now = Date.now();
     const buildThumbnail = !this.thumb || now - this.thumbAt >= THUMB_INTERVAL_MS;
     const job = saveDocumentWith(doc, {
-      skip: { layers: skipLayers, masks: skipMasks, selection: skipSelection, saved: skipSaved },
+      skip: { layers: skipLayers, masks: skipMasks, selection: skipSelection, saved: skipSaved, assets: skipAssets },
       thumbnail: this.thumb,
       buildThumbnail,
     }).then((meta) => {
       if (doc !== this.doc) return;
-      this.written = { tiles: tilesNow, masks: masksNow, selection: selectionNow, saved: savedNow };
+      this.written = { tiles: tilesNow, masks: masksNow, selection: selectionNow, saved: savedNow, assets: assetsNow };
       if (buildThumbnail) {
         this.thumb = meta.thumbnail;
         this.thumbAt = now;
@@ -212,7 +223,7 @@ class Autosave implements AutosaveLike {
       for (const id of dirtyMasks) this.dirtyMasks.add(id);
       if (selectionWasDirty) this.selectionDirty = true;
       // Nothing from this attempt counts as written; force full blobs next time.
-      this.written = { tiles: new Map(), masks: new Map(), selection: undefined, saved: new Map() };
+      this.written = emptyWritten();
       this.pending = true;
       this.setState('error');
     });

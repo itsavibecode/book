@@ -23,7 +23,7 @@ export interface Guide { id: string; axis: 'h' | 'v'; pos: number }
 export interface WarpGrid { points: Point[] }
 export type WarpPreset = 'none' | 'arc' | 'arch' | 'bulge' | 'flag' | 'wave' | 'fisheye' | 'squeeze';
 
-/** The full Photoshop set. Only BLEND_MODES_IMPLEMENTED render in 0.1.0; others fall back to normal. */
+/** The full Photoshop set. Every mode renders on both compositors since 0.3.0. */
 export type BlendMode =
   | 'normal' | 'dissolve'
   | 'darken' | 'multiply' | 'color-burn' | 'linear-burn' | 'darker-color'
@@ -32,9 +32,14 @@ export type BlendMode =
   | 'difference' | 'exclusion' | 'subtract' | 'divide'
   | 'hue' | 'saturation' | 'color' | 'luminosity';
 
-/** Blend modes the 0.1.0 compositor implements on both GL and CPU. The UI offers only these. */
+/** Blend modes both compositors implement, in Photoshop's menu order (all 27 since 0.3.0). */
 export const BLEND_MODES_IMPLEMENTED: readonly BlendMode[] = [
-  'normal', 'darken', 'multiply', 'lighten', 'screen', 'overlay', 'soft-light', 'hard-light', 'difference', 'exclusion',
+  'normal', 'dissolve',
+  'darken', 'multiply', 'color-burn', 'linear-burn', 'darker-color',
+  'lighten', 'screen', 'color-dodge', 'linear-dodge', 'lighter-color',
+  'overlay', 'soft-light', 'hard-light', 'vivid-light', 'linear-light', 'pin-light', 'hard-mix',
+  'difference', 'exclusion', 'subtract', 'divide',
+  'hue', 'saturation', 'color', 'luminosity',
 ];
 
 export const BLEND_MODE_LABELS: Record<BlendMode, string> = {
@@ -46,7 +51,45 @@ export const BLEND_MODE_LABELS: Record<BlendMode, string> = {
   'hue': 'Hue', 'saturation': 'Saturation', 'color': 'Color', 'luminosity': 'Luminosity',
 };
 
-export type NodeType = 'raster' | 'text' | 'shape' | 'group';
+export type NodeType = 'raster' | 'text' | 'shape' | 'group' | 'adjustment' | 'fill';
+
+// ----- live effects (0.3.0) -----
+
+export type EffectKind = 'adjust' | 'filter' | 'style';
+
+/** One entry in a layer's effect stack, or the single effect of an adjustment layer. */
+export interface Effect {
+  id: string;
+  /** Registry key: 'levels', 'gaussianBlur', 'dropShadow', ... */
+  type: string;
+  enabled: boolean;
+  /** 0..1. Adjust and filter: mix of the effect's output with its input. Style: the style's own opacity. */
+  amount: number;
+  params: Record<string, EffectValue>;
+}
+
+export type EffectValue =
+  | number | boolean | string | RGBA | number[] | Point[]
+  | GradientDef | { asset: string } | { [key: string]: number };
+
+export interface GradientStop { pos: number; color: RGBA }          // pos 0..1
+export interface GradientDef {
+  type: 'linear' | 'radial' | 'angle' | 'reflected' | 'diamond';
+  stops: GradientStop[];
+  angle: number;       // degrees
+  scale: number;       // 0.1..1.5 of the layer bounds (document for fill layers)
+  reverse: boolean;
+  dither: boolean;
+}
+
+/** Binary data an effect or fill refers to by id; lives in the document and is serialised as a blob. */
+export type Asset =
+  | { id: string; kind: 'lut'; name: string; size: number; data: Float32Array }             // size^3 RGB triples, 0..1
+  | { id: string; kind: 'pattern'; name: string; image: ImageData }
+  | { id: string; kind: 'field'; name: string; w: number; h: number; data: Float32Array };  // liquify displacement, 2 floats per cell
+
+/** Document-wide light for angle-based layer styles ("Use global light"). Degrees. */
+export interface GlobalLight { angle: number; altitude: number }
 
 /**
  * A document-sized 8-bit coverage buffer (0 = hidden, 255 = fully shown).
@@ -83,8 +126,12 @@ export interface NodeBase {
   mask: Mask | null;
   /** When false the mask exists but is ignored (Shift-click on the mask thumbnail). */
   maskEnabled: boolean;
-  /** Reserved for 0.3.0 live effects. Always [] in 0.1.0; serialized so files stay forward-compatible. */
-  effects: unknown[];
+  /** Live effect stack, index 0 first (the UI shows index 0 at the top). Adjust and filter effects run in order; styles draw in Photoshop's fixed order. */
+  effects: Effect[];
+  /** Clipping mask: this layer is clipped to the alpha of the nearest layer below it that is not itself clipped. */
+  clip: boolean;
+  /** 0..1. Scales the layer's own pixels but not its layer styles (Photoshop's Fill). */
+  fillOpacity: number;
 }
 
 export interface RasterNode extends NodeBase {
@@ -143,7 +190,20 @@ export interface GroupNode extends NodeBase {
   expanded: boolean;
 }
 
-export type AnyNode = RasterNode | TextNode | ShapeNode | GroupNode;
+export interface AdjustmentNode extends NodeBase {
+  type: 'adjustment';
+  /** Applied to the composite of everything below it in its group (or to the clipping base when clip is true), through the node's mask, opacity and blend mode. Must be an 'adjust' or 'filter' effect. */
+  effect: Effect;
+}
+
+export type FillDef =
+  | { kind: 'solid'; color: RGBA }
+  | { kind: 'gradient'; gradient: GradientDef }
+  | { kind: 'pattern'; asset: string; scale: number; angle: number };
+
+export interface FillNode extends NodeBase { type: 'fill'; fill: FillDef }
+
+export type AnyNode = RasterNode | TextNode | ShapeNode | GroupNode | AdjustmentNode | FillNode;
 
 /**
  * Sparse tile storage for one raster node. Keys are `${tx},${ty}` with tx, ty integer tile
@@ -203,6 +263,6 @@ export type ChangeEvent =
   | { kind: 'node'; nodeId: NodeId }                        // props or mask of one node
   | { kind: 'tree' }                                        // add / remove / move / reparent
   | { kind: 'selection' }
-  | { kind: 'document' }                                    // name, size, dpi, saved selections
+  | { kind: 'document' }                                    // name, size, dpi, saved selections, assets, global light
   | { kind: 'active' }                                      // active or selected layer ids
   | { kind: 'guides' };                                     // ruler guides added, moved or removed

@@ -151,7 +151,7 @@ export function maskFromAlpha(doc: DocumentLike, id: NodeId): Mask {
     });
     return m;
   }
-  const s = renderContent(node, { x: 0, y: 0, w: doc.width, h: doc.height }, createCpuContext());
+  const s = renderContent(node, { x: 0, y: 0, w: doc.width, h: doc.height }, createCpuContext(undefined, doc));
   for (let i = 0, j = 3; i < m.data.length; i++, j += 4) m.data[i] = s.data[j];
   return m;
 }

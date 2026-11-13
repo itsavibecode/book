@@ -55,10 +55,10 @@ describe('document format', () => {
 
   it('rejects files from a newer format', async () => {
     const f = format1();
-    await expect(deserializeParts({ ...f.json, format: 3 as 2 }, f.blobs)).rejects.toThrow('newer version');
+    await expect(deserializeParts({ ...f.json, format: 4 as 3 }, f.blobs)).rejects.toThrow('newer version');
   });
 
-  it('format 2 round-trips dpi, guides, saved selections and matrices', async () => {
+  it('format 3 still round-trips the format 2 fields (dpi, guides, saved selections, matrices)', async () => {
     const doc = createDocument({ name: 'New', width: 80, height: 60, background: [10, 20, 30, 255] }) as Document;
     doc.dpi = 300;
     doc.guides.push({ id: 'g1', axis: 'v', pos: 12.5 }, { id: 'g2', axis: 'h', pos: 40 });
@@ -71,7 +71,7 @@ describe('document format', () => {
     r.tiles.write(makeImageData(2, 2, new Uint8ClampedArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])), 3, 3);
     doc.root.children.push(r);
     const parts = serializeParts(doc);
-    expect(parts.json.format).toBe(2);
+    expect(parts.json.format).toBe(3);
     expect(parts.keys).toContain('saved/sv1');
     const back = await deserializeParts(JSON.parse(JSON.stringify(parts.json)), parts.files) as DocumentLike;
     expect(back.dpi).toBe(300);
