@@ -25,12 +25,25 @@ npm install
 npm run dev        # local dev server
 npm test           # Vitest: unit (Node) + browser (Chromium) projects
 npm run build      # writes ../index.html, ../assets, ../photochop.html, ../sw.js
-npm run e2e        # Playwright smoke, offline and poster acceptance against a static server of the book repo
+npm run e2e        # Playwright: smoke, offline, poster, selection and transform specs against a static server of the book repo
 ```
 
 Releases bump `APP_VERSION` in `app/src/app/constants.ts` (the only place the version lives; the title, meta tag, About box and service-worker cache name read it), rebuild, and add an entry below. The name lives in `APP_NAME` in the same file plus the web manifest.
 
 ## Changelog
+
+### v0.2.0 - 2026-11-12 - Select and transform
+
+Why: 0.1.0 could only select boxes and ovals and move things. Real editing starts with choosing exactly which pixels you mean and then reshaping them, and the app this project measures itself against gets much of that wrong: its ellipse selects a rectangle, its perspective is a skew, its guides drift when you zoom, and cropping or rotating the canvas flattens every layer into one. This release does those jobs properly and keeps your layers.
+
+- **Selecting.** Freehand, polygonal and magnetic lasso, magic wand, quick selection, colour range, single row and column. Add, subtract and intersect with any of them. Feather, expand, contract, smooth, border, grow and similar, each with a live preview. Refine edge for hair and soft edges, with the result as a selection, a layer mask or a new masked layer. Save selections inside the document and load them later.
+- **Masks you can paint.** Brush, eraser and fill now work on a layer mask, so you can hide and reveal without erasing. Turn a selection into a mask and back.
+- **Copy and paste for pixels.** Copy, cut, paste in place, paste into a selection, and layer via copy or cut.
+- **Free transform.** Scale, rotate, skew, distort, perspective and warp with handles on the canvas and exact numbers in the bar. Text and shapes stay editable after scaling and rotating. With a selection, only the selected pixels move.
+- **Crop and canvas.** Crop with ratios and overlays, crop beyond the edge to add room, perspective crop, straighten by drawing a line, image size, canvas size, rotate, flip, trim and reveal all. None of them flattens the document.
+- **Rulers, guides and snapping.** Drag guides out of the rulers; they live in the document and stay put at any zoom. Layers snap to guides, the grid, the document and each other, with smart guides showing what lined up. A ruler tool measures distance and angle. Align and distribute work across several layers.
+- **Under the hood.** Big documents fall back to the CPU when they outgrow the graphics card instead of failing. Saving large documents no longer freezes the page. Layers can be reordered by touch. Home-screen installs respect the phone's notch and home bar. Faint text now meets contrast rules in both themes.
+- **Moved to later.** Undo history that survives a reload is now planned for 0.8.0 with snapshots.
 
 ### v0.1.0 - 2026-10-22 - Shell
 
