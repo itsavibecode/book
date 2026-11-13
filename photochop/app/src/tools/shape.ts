@@ -7,6 +7,7 @@ import { errorText } from '@/app/util';
 import { cssOf } from '@/app/colour';
 import { dragRect, roundRect } from './dragRect';
 import type { Tool } from './types';
+import { beginSnap, type Snapper } from '@/app/snap';
 
 function makeShapeTool(kind: 'rect' | 'ellipse'): Tool {
   let start: Point | null = null;
@@ -15,25 +16,31 @@ function makeShapeTool(kind: 'rect' | 'ellipse'): Tool {
   let centre = false;
   const rectNow = () => (start && now ? dragRect(start, now, constrain, centre) : null);
   let counter = 0;
+  let snap: Snapper | null = null;
 
   return {
     id: kind === 'rect' ? 'shapeRect' : 'shapeEllipse',
     cursor: 'crosshair',
-    onDown(_ctx, p) {
+    onDown(ctx, p) {
       if (p.button !== 0) return;
-      start = p.doc;
-      now = p.doc;
+      snap = beginSnap(ctx.tab, [], { snapLayers: false });
+      start = snap.point(p.doc, p.alt);
+      now = start;
     },
     onMove(ctx, p) {
       if (!start) return;
-      now = p.doc;
+      // The dragged corner snaps (Alt, which also draws from the centre, suspends it).
+      now = snap ? snap.point(p.doc, p.alt) : p.doc;
       constrain = p.shift;
       centre = p.alt;
+      const r = rectNow();
+      if (r && snap) snap.updateSmart(r);
       ctx.redrawOverlay();
     },
-    onUp(ctx, p) {
+    onUp(ctx) {
       if (!start) return;
-      now = p.doc;
+      snap?.end();
+      snap = null;
       const r = rectNow();
       start = null;
       now = null;
@@ -57,7 +64,7 @@ function makeShapeTool(kind: 'rect' | 'ellipse'): Tool {
         toast(errorText(e), 'error');
       }
     },
-    onCancel(ctx) { start = null; now = null; ctx.redrawOverlay(); },
+    onCancel(ctx) { start = null; now = null; snap?.end(); snap = null; ctx.redrawOverlay(); },
     renderOverlay(ctx, g) {
       const r = rectNow();
       if (!r) return;

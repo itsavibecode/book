@@ -37,6 +37,13 @@ export type CanvasMode = Pick<Tool, 'onDown' | 'onMove' | 'onUp' | 'onKey' | 'on
 };
 export const canvasMode = signal<CanvasMode | null>(null);
 
+/**
+ * Set by a tool just before it starts a canvas mode from inside onDown (the Move tool's transform
+ * handles): the viewport then hands the pointer that is already down to the new mode instead of
+ * cancelling the gesture.
+ */
+export const gestureHandoff = { on: false };
+
 /** A canvas mode that ignores pointer input (dialogs that only need the picture visible). */
 export const LOCKED_MODE: CanvasMode = { id: 'locked', cursor: 'default', onDown() {}, onMove() {}, onUp() {} };
 

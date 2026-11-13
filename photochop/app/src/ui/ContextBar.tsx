@@ -13,7 +13,6 @@ import { shortcutOf } from '@/app/commands';
 import { errorText } from '@/app/util';
 import { fit, zoom100 } from '@/app/view';
 import { fillSelectionNow } from '@/tools/fill';
-import { alignActive } from '@/tools/move';
 import { fontLabel, fontStack, TEXT_FONTS, TEXT_WEIGHTS, type PaintOptions, type ToolOptions } from '@/tools/options';
 import { memberOf, groupOf, memberKey } from '@/tools/registry';
 import type { AnyNode } from '@/engine';
@@ -24,6 +23,9 @@ import { MoreChip } from './MoreChip';
 import { LassoBar, MarqueeBar, QuickSelectBar, TransformSelectionBar, WandBar } from './context/SelectBars';
 import { maskPaintNode } from '@/app/selectionState';
 import { transformSel } from '@/app/transformSelection';
+import { freeTx } from '@/app/freeTransform';
+import { FreeTransformBar } from './context/TransformBars';
+import { CropBar, MoveBar, PerspectiveCropBar, RulerBar, StraightenBar } from './context/CropBars';
 
 /** Shown on paint tools while they change a layer mask rather than its pixels. */
 function MaskChip() {
@@ -65,27 +67,6 @@ function PaintBar({ k }: { k: 'brush' | 'eraser' }) {
           <Toggle label="Opacity" checked={o.pressureOpacity} onChange={(v) => setOpt(k, { pressureOpacity: v })} why="With a pen, pressing harder makes the stroke more solid" />
         </div>
       </MoreChip>
-    </>
-  );
-}
-
-function MoveBar() {
-  void docVersion.value;
-  const tab = activeTab.value;
-  const n = activeNode(tab);
-  const o = toolOptions.value.move;
-  const align = (how: Parameters<typeof alignActive>[1]) => { if (tab && n) alignActive({ doc: tab.doc, id: n.id }, how); };
-  return (
-    <>
-      <Toggle label="Auto-select layer" checked={o.autoSelect} onChange={(v) => setOpt('move', { autoSelect: v })} why="Click any object to pick its layer. Hold Ctrl for the same thing once" testid="auto-select" />
-      <Sep />
-      <span class="ctl-label">Align</span>
-      <IconButton icon="alignLeft" label="Align left" why="Moves the layer to the left edge of the document" disabled={!n} onClick={() => align('left')} small />
-      <IconButton icon="alignHCenter" label="Align centre" why="Centres the layer horizontally in the document" disabled={!n} onClick={() => align('hcenter')} small />
-      <IconButton icon="alignRight" label="Align right" why="Moves the layer to the right edge of the document" disabled={!n} onClick={() => align('right')} small />
-      <IconButton icon="alignTop" label="Align top" why="Moves the layer to the top edge of the document" disabled={!n} onClick={() => align('top')} small />
-      <IconButton icon="alignVMiddle" label="Align middle" why="Centres the layer vertically in the document" disabled={!n} onClick={() => align('vmiddle')} small />
-      <IconButton icon="alignBottom" label="Align bottom" why="Moves the layer to the bottom edge of the document" disabled={!n} onClick={() => align('bottom')} small />
     </>
   );
 }
@@ -233,10 +214,16 @@ export function ContextBar() {
     case 'hand': body = <ViewBar zoomMode={false} />; break;
     case 'zoom': body = <ViewBar zoomMode />; break;
     case 'eyedropper': body = <EyedropperBar />; break;
+    case 'crop': body = <CropBar />; break;
+    case 'perspectiveCrop': body = <PerspectiveCropBar />; break;
+    case 'straighten': body = <StraightenBar />; break;
+    case 'ruler': body = <RulerBar />; break;
     default: body = null;
   }
   const ts = transformSel.value;
+  const ft = freeTx.value;
   if (ts) body = <TransformSelectionBar />;
+  if (ft) body = <FreeTransformBar />;
   const ref = useRef<HTMLDivElement>(null);
   // Hints are optional: hide them whenever the bar would otherwise overflow (desktop never scrolls).
   useLayoutEffect(() => {
@@ -252,8 +239,10 @@ export function ContextBar() {
     return () => ro.disconnect();
   });
   return (
-    <div ref={ref} class="ctxbar no-scrollbar" role="toolbar" aria-label={ts ? 'Transform selection' : `${m.name} options`} data-testid="context-bar">
-      {ts
+    <div ref={ref} class="ctxbar no-scrollbar" role="toolbar" aria-label={ft ? 'Free transform' : ts ? 'Transform selection' : `${m.name} options`} data-testid="context-bar">
+      {ft
+        ? <b class="ctx-title" {...tip(ft.warp ? 'Warp' : 'Free transform', ft.warp ? 'Drag the grid points to bend the layer' : 'Drag a handle to scale, outside a corner to rotate, the target to move the reference point. Ctrl-drag a corner distorts, a side skews', 'Enter')}>{ft.warp ? 'Warp' : 'Transform'}</b>
+        : ts
         ? <b class="ctx-title" {...tip('Transform selection', 'Drag inside to move, a handle to scale, outside a corner to rotate. Only the outline changes', 'Enter')}>Transform selection</b>
         : <b class="ctx-title" {...tip(m.name, m.hint, memberKey(m, g))}>{m.name}</b>}
       {body}

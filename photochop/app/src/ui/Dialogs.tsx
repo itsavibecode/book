@@ -8,7 +8,9 @@ import { errorText, formatBytes } from '@/app/util';
 import { ExportSheet } from './ExportSheet';
 import { NewDocSheet } from './NewDocSheet';
 import { SelectionDialog } from './select/SelectionDialog';
-import { Button, Segmented, Toggle } from './primitives/controls';
+import { TxDialogHost } from './transform/TxDialogs';
+import { setAids, viewAids } from '@/app/guides';
+import { Button, NumberField, Segmented, Toggle } from './primitives/controls';
 import { Modal } from './primitives/Modal';
 import { tip } from './primitives/Tooltip';
 
@@ -77,6 +79,12 @@ function SettingsDialog({ top }: { top: boolean }) {
         </span>
         <span class="fg-label">Pixel grid</span>
         <Toggle label="Show pixel grid above 800%" checked={pixelGrid.value} onChange={(v) => { pixelGrid.value = v; }} why="Outlines each pixel when you zoom far in, for precise retouching" />
+        <span class="fg-label" {...tip('Grid', 'Spacing of the main grid lines in document pixels, and how many smaller cells each one holds. View > Grid shows it')}>Grid</span>
+        <span class="inline">
+          <NumberField label="Grid spacing" value={viewAids.value.gridSpacing} min={2} max={5000} unit="px" testid="grid-spacing" onChange={(v) => setAids({ gridSpacing: v })} />
+          <span class="muted">divided into</span>
+          <NumberField label="Grid subdivisions" value={viewAids.value.gridSubdiv} min={1} max={20} testid="grid-subdiv" onChange={(v) => setAids({ gridSubdiv: v })} />
+        </span>
         <span class="fg-label">Storage</span>
         <span><Button variant="small" onClick={() => void clearRecovery()}>Clear recovery data</Button></span>
         <span class="fg-label">Version</span>
@@ -124,6 +132,7 @@ export function ModalHost() {
           case 'settings': return <SettingsDialog key="settings" top={top} />;
           case 'about': return <AboutDialog key="about" top={top} />;
           case 'sel': return <SelectionDialog key={`sel-${m.which}`} which={m.which} top={top} />;
+          case 'tx': return <TxDialogHost key={`tx-${m.which}-${m.guideId ?? ''}`} which={m.which} top={top} guideId={m.guideId} />;
           case 'confirm': return <ConfirmDialog key={`confirm-${i}`} spec={m} top={top} />;
           default: return null;
         }

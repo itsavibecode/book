@@ -9,6 +9,7 @@ import {
   toolGroup, toolOptions, type ThemePref,
 } from './state';
 import { debounce, safeLocalGet, safeLocalSet } from './util';
+import { mergeAids, viewAids } from './guides';
 
 const THEME_KEY = 'photochop-theme';
 
@@ -60,6 +61,15 @@ export async function loadSettings(): Promise<void> {
     const saved = await store.getSetting<unknown>('toolOptions', null);
     toolOptions.value = mergeToolOptions(saved);
   } catch { /* keep defaults */ }
+  // Rulers, guides, grid and snapping switches (one object; unknown keys from older saves dropped).
+  try { viewAids.value = mergeAids(await store.getSetting<unknown>('viewAids', null)); } catch { /* keep defaults */ }
+  const saveAids = debounce(() => { store.setSetting('viewAids', viewAids.peek()).catch(() => {}); }, 400);
+  let firstAids = true;
+  effect(() => {
+    void viewAids.value;
+    if (firstAids) { firstAids = false; return; }
+    saveAids();
+  });
   const saveOpts = debounce(() => { store.setSetting('toolOptions', toolOptions.peek()).catch(() => {}); }, 400);
   let first = true;
   effect(() => {

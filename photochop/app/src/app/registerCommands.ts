@@ -4,6 +4,8 @@ import { VISIBLE_GROUPS, availableMembers } from '@/tools/registry';
 import { commitTextEdit } from '@/tools/text';
 import { defineCommands, type AppCommand } from './commands';
 import { registerSelectionCommands } from './registerSelection';
+import { registerTransformCommands } from './registerTransform';
+import { endSessions } from './sessions';
 import { closeDocument, saveProject } from './docs';
 import { openPicker } from './files';
 import * as L from './layerOps';
@@ -52,8 +54,9 @@ export function registerAllCommands(): void {
     { id: 'file.export', title: 'Export...', category: 'File', keys: ['Mod+E'], keywords: 'png jpeg webp save image download', enabled: hasDoc, run: () => { commitTextEdit(); openModal({ kind: 'export' }); } },
 
     // Edit
-    { id: 'edit.undo', title: 'Undo', category: 'Edit', keys: ['Mod+Z'], enabled: () => !!activeTab.value?.doc.history.canUndo, run: () => { commitTextEdit(); activeTab.peek()?.doc.history.undo(); } },
-    { id: 'edit.redo', title: 'Redo', category: 'Edit', keys: ['Mod+Shift+Z', 'Mod+Y'], enabled: () => !!activeTab.value?.doc.history.canRedo, run: () => { commitTextEdit(); activeTab.peek()?.doc.history.redo(); } },
+    // An open transform or crop is cancelled first (it edits outside the history until it applies).
+    { id: 'edit.undo', title: 'Undo', category: 'Edit', keys: ['Mod+Z'], enabled: () => !!activeTab.value?.doc.history.canUndo, run: () => { commitTextEdit(); if (!endSessions()) activeTab.peek()?.doc.history.undo(); } },
+    { id: 'edit.redo', title: 'Redo', category: 'Edit', keys: ['Mod+Shift+Z', 'Mod+Y'], enabled: () => !!activeTab.value?.doc.history.canRedo, run: () => { commitTextEdit(); if (!endSessions()) activeTab.peek()?.doc.history.redo(); } },
     { id: 'edit.deletePixels', title: 'Clear', category: 'Edit', keys: ['Delete', 'Backspace'], canvasOnly: true, keywords: 'delete selected pixels erase', enabled: hasActive, run: L.deleteSelectionPixels },
     { id: 'edit.swapColours', title: 'Swap colours', category: 'Edit', keys: ['X'], keywords: 'foreground background', run: () => { const f = foreground.peek(); foreground.value = background.peek(); background.value = f; } },
     { id: 'edit.defaultColours', title: 'Default colours', category: 'Edit', keys: ['D'], keywords: 'black white reset', run: () => { foreground.value = [0, 0, 0, 255]; background.value = [255, 255, 255, 255]; } },
@@ -118,9 +121,11 @@ export function registerAllCommands(): void {
     if (members.length > 1 && !ownKeys) {
       list.push({ id: `group.${g.id}`, title: g.name, category: 'Tools', keys: [g.key], hidden: true, run: () => selectGroup(g.id) });
     }
-    const cycleKeys = [g.key, ...members.map((m) => m.key).filter((k): k is string => !!k && k !== g.key)].map((k) => `Shift+${k}`);
+    // Members whose own key already has a modifier (the Ruler's Shift+I) are reached directly, not by cycling.
+    const cycleKeys = [g.key, ...members.map((m) => m.key).filter((k): k is string => !!k && k !== g.key && !k.includes('+'))].map((k) => `Shift+${k}`);
     list.push({ id: `cycle.${g.id}`, title: `Next ${g.name.toLowerCase()} tool`, category: 'Tools', keys: cycleKeys, hidden: true, run: () => cycleGroup(g.id) });
   }
   defineCommands(list);
   registerSelectionCommands();
+  registerTransformCommands();
 }

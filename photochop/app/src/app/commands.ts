@@ -23,6 +23,8 @@ export interface AppCommand {
   submenu?: string;
   /** Hidden from the palette (e.g. per-member cycling helpers). */
   hidden?: boolean;
+  /** On / off state for toggles (menus show a check mark). */
+  checked?(): boolean;
   run(): void | Promise<void>;
   enabled?(): boolean;
 }

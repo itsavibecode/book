@@ -1,5 +1,6 @@
 // The canvas area: two stacked canvases driven by ViewportController, the on-canvas text
-// editor, and the zoom pill.
+// editor, the floating finish chips and the zoom pill. Rulers sit along the top and left edges
+// of the stage when they are on (the viewport moves in by their width).
 import { useEffect, useRef } from 'preact/hooks';
 import { activeTab, compact, viewVersion } from '@/app/state';
 import { fit, zoom100, zoomLabel, zoomStep } from '@/app/view';
@@ -8,6 +9,7 @@ import { Icon } from './icons';
 import { tip } from './primitives/Tooltip';
 import { TextEditor } from './TextEditor';
 import { LassoChips } from './context/LassoChips';
+import { TransformChips } from './context/TransformChips';
 import { ViewportController } from './viewportController';
 
 export function Viewport() {
@@ -37,6 +39,7 @@ export function Viewport() {
       />
       <TextEditor />
       <LassoChips />
+      <TransformChips />
       {!compact.value && tab && <ZoomPill />}
     </div>
   );

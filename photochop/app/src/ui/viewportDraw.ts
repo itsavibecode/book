@@ -2,6 +2,7 @@
 // document and pixel grid and redraws only when something changed; the overlay canvas holds
 // marching ants, bounds, marquees and the brush ring and redraws every frame while animated.
 import type { DocTab } from '@/app/state';
+import { drawGrid } from './overlays/guidesDraw';
 
 const patterns = new Map<string, CanvasPattern>();
 
@@ -73,6 +74,7 @@ export function drawBase(g: CanvasRenderingContext2D, W: number, H: number, dpr:
     g.stroke();
     g.restore();
   }
+  drawGrid(g, tab, dpr, W, H);
   void dw; void dh;
 }
 

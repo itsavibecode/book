@@ -35,7 +35,7 @@ export interface ToolGroup {
 
 export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'move', name: 'Move', key: 'V', members: [
-    { id: 'move', name: 'Move', available: true, hint: 'Drag a layer around; arrow keys nudge it' },
+    { id: 'move', name: 'Move', available: true, hint: 'Drag a layer around, align several, drag guides; arrow keys nudge it' },
     { id: 'artboard', name: 'Artboard', available: false, hint: '' },
   ] },
   { id: 'select', name: 'Select', key: 'M', members: [
@@ -56,9 +56,9 @@ export const TOOL_GROUPS: ToolGroup[] = [
     { id: 'colourRange', name: 'Colour range', available: true, hint: 'Select every pixel of a colour across the whole picture, with soft edges' },
   ] },
   { id: 'crop', name: 'Crop', key: 'C', members: [
-    { id: 'crop', name: 'Crop', available: false, hint: '' },
-    { id: 'perspectiveCrop', name: 'Perspective crop', available: false, hint: '' },
-    { id: 'straighten', name: 'Straighten', available: false, hint: '' },
+    { id: 'crop', name: 'Crop', available: true, hint: 'Trim or extend the canvas to a box; drag outside a corner to turn it level' },
+    { id: 'perspectiveCrop', name: 'Perspective crop', available: true, hint: 'Flatten something shot at an angle, such as a sign or a page, into a straight rectangle' },
+    { id: 'straighten', name: 'Straighten', available: true, hint: 'Drag along a horizon or a wall; the picture turns level and is cropped to fit' },
   ] },
   { id: 'brush', name: 'Brush', key: 'B', members: [
     { id: 'brush', name: 'Brush', available: true, hint: 'Paint with the foreground colour' },
@@ -101,7 +101,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     { id: 'eyedropper', name: 'Eyedropper', key: 'I', available: true, hint: 'Pick a colour from the picture; Alt picks the background colour' },
     { id: 'rotateView', name: 'Rotate view', available: false, hint: '' },
     { id: 'sampler', name: 'Colour sampler', available: false, hint: '' },
-    { id: 'ruler', name: 'Ruler', available: false, hint: '' },
+    { id: 'ruler', name: 'Ruler', key: 'Shift+I', available: true, hint: 'Drag to measure a distance and an angle; it can straighten a layer by that angle' },
   ] },
 ];
 

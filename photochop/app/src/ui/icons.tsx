@@ -10,7 +10,8 @@ export type IconName =
   | 'info' | 'grid' | 'reset' | 'image' | 'file' | 'layers' | 'more'
   | 'alignLeft' | 'alignHCenter' | 'alignRight' | 'alignTop' | 'alignVMiddle' | 'alignBottom'
   | 'textLeft' | 'textCenter' | 'textRight' | 'italic' | 'sun' | 'moon' | 'network'
-  | 'selectRow' | 'selectColumn' | 'lassoPoly' | 'lassoMagnetic' | 'quickSelect' | 'colourRange' | 'eyedropperPlus' | 'eyedropperMinus';
+  | 'selectRow' | 'selectColumn' | 'lassoPoly' | 'lassoMagnetic' | 'quickSelect' | 'colourRange' | 'eyedropperPlus' | 'eyedropperMinus'
+  | 'link' | 'unlink' | 'distributeH' | 'distributeV' | 'perspectiveCrop' | 'straighten' | 'ruler';
 
 const P: Record<IconName, JSX.Element> = {
   move: <><path d="M12 3v18M3 12h18" /><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></>,
@@ -79,6 +80,13 @@ const P: Record<IconName, JSX.Element> = {
   colourRange: <><circle cx="9" cy="9" r="5" /><circle cx="15" cy="15" r="5" stroke-dasharray="2.5 2" /></>,
   eyedropperPlus: <><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L17 9l-2-2z" /><path d="M15 8 6 17l-1 3 3-1 9-9" /><path d="M18 15v6M15 18h6" /></>,
   eyedropperMinus: <><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L17 9l-2-2z" /><path d="M15 8 6 17l-1 3 3-1 9-9" /><path d="M15 18h6" /></>,
+  link: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
+  unlink: <><path d="M15.7 14 18.7 11a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M8.3 10 5.3 13a4 4 0 0 0 5.7 5.7l1-1" /><path d="M4 4l3 3M20 20l-3-3" /></>,
+  distributeH: <><path d="M4 3v18M20 3v18" /><rect x="9" y="7" width="6" height="10" rx="1" /></>,
+  distributeV: <><path d="M3 4h18M3 20h18" /><rect x="7" y="9" width="10" height="6" rx="1" /></>,
+  perspectiveCrop: <><path d="M7 5 17 4l3 16H4z" /><path d="M12 4.5v16M5.5 12.5h13" stroke-dasharray="2 2" /></>,
+  straighten: <><path d="M3 17 21 7" /><path d="M3 20h18" /><path d="M7 20a5 5 0 0 0-.8-2.9" /></>,
+  ruler: <><path d="M3 15 15 3l6 6L9 21z" /><path d="m7 11 2 2M10 8l2 2M13 5l2 2" /></>,
   network: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
 };
 
@@ -100,6 +108,7 @@ export function toolIcon(id: string): IconName {
     brush: 'brush', eraser: 'eraser', fill: 'fill', retouch: 'retouch', text: 'text', shape: 'shape', shapeRect: 'shape',
     shapeEllipse: 'shapeEllipse', pen: 'pen', selectRow: 'selectRow', selectColumn: 'selectColumn', lassoFree: 'lasso',
     lassoPoly: 'lassoPoly', lassoMagnetic: 'lassoMagnetic', wand: 'magic', quickSelect: 'quickSelect', colourRange: 'colourRange', view: 'hand', hand: 'hand', zoom: 'zoom', eyedropper: 'eyedropper',
+    perspectiveCrop: 'perspectiveCrop', straighten: 'straighten', ruler: 'ruler',
   };
   return map[id] ?? 'more';
 }

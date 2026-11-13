@@ -13,7 +13,11 @@ import { clamp } from '@/app/util';
 import { currentTool, onToolChange } from '@/tools';
 import type { Tool, ToolContext, ToolPointer } from '@/tools/types';
 import { drawBase, drawSelectionLayers } from './viewportDraw';
-import { canvasMode, maskView, previewSel } from '@/app/selectionState';
+import { canvasMode, gestureHandoff, maskView, previewSel } from '@/app/selectionState';
+import { guideDrag, hoverGuide, repaint, viewAids } from '@/app/guides';
+import { smartVersion } from '@/app/snap';
+import { runCommand } from '@/app/commands';
+import { drawGuides } from './overlays/guidesDraw';
 
 interface TouchState { pts: Map<number, Point>; startT: number; maxCount: number; moved: boolean; d0: number; mid0: Point; zoom0: number; anchor: Point }
 
@@ -48,6 +52,7 @@ export class ViewportController {
   private cursorOverride: string | null = null;
   private touch: TouchState | null = null;
   private lastMoveTool: Tool | undefined;
+  private sizeKey = '';
 
   mount(wrap: HTMLElement, base: HTMLCanvasElement, overlay: HTMLCanvasElement): void {
     this.wrap = wrap;
@@ -77,9 +82,16 @@ export class ViewportController {
     this.disposers.push(effect(() => {
       void previewSel.value; void maskView.value;
       const m = canvasMode.value;
-      if (m !== lastMode) { lastMode = m; this.cancelGesture(); }
+      if (m !== lastMode) {
+        lastMode = m;
+        // A tool that opened a mode from onDown hands it the pointer that is already down.
+        if (gestureHandoff.on) { gestureHandoff.on = false; this.lastMoveTool = (m as Tool | null) ?? currentTool(); } else this.cancelGesture();
+      }
       this.overlayDirty = true; this.updateCursor(); this.kick();
     }));
+    // Transform previews: composite again without a document change. Guides, grid, smart guides: redraw.
+    this.disposers.push(effect(() => { void repaint.value; this.compFull = true; this.baseDirty = this.overlayDirty = true; this.kick(); }));
+    this.disposers.push(effect(() => { void viewAids.value; void smartVersion.value; void guideDrag.value; void hoverGuide.value; this.baseDirty = this.overlayDirty = true; this.kick(); }));
 
     const o = overlay;
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
@@ -115,6 +127,7 @@ export class ViewportController {
     this.unsubDoc?.();
     this.unsubDoc = null;
     this.tab = tab;
+    this.sizeKey = tab ? `${tab.doc.width}x${tab.doc.height}` : '';
     this.compFull = true;
     this.baseDirty = this.overlayDirty = true;
     if (tab) {
@@ -127,8 +140,14 @@ export class ViewportController {
 
   private onDocEvent(ev: ChangeEvent): void {
     if (ev.kind === 'pixels') this.compRect = unionRect(this.compRect, ev.rect);
-    else if (ev.kind === 'selection' || ev.kind === 'active') { this.overlayDirty = true; this.kick(); return; }
+    else if (ev.kind === 'selection' || ev.kind === 'active' || ev.kind === 'guides') { this.overlayDirty = true; this.kick(); return; }
     else this.compFull = true;
+    // Canvas size, image size, rotate and crop change doc.width / height: refit (or keep the view sane).
+    const t = this.tab;
+    if (ev.kind === 'document' && t && `${t.doc.width}x${t.doc.height}` !== this.sizeKey) {
+      this.sizeKey = `${t.doc.width}x${t.doc.height}`;
+      setView(t, t.autoFit ? fitView(t) : clampPan(t, t.view));
+    }
     this.baseDirty = true;
     this.overlayDirty = true;
     this.kick();
@@ -187,6 +206,8 @@ export class ViewportController {
       g.clearRect(0, 0, this.overlay.width, this.overlay.height);
       this.phase = (this.phase + 0.35) % 8;
       this.animating = drawSelectionLayers(g, this.dpr, tab, this.phase, () => { this.overlayDirty = true; this.kick(); });
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      try { drawGuides(g, tab, this.cssW, this.cssH); } catch { /* guides are cosmetic */ }
       const ctx = this.ctx();
       const tool = this.tool();
       if (ctx && tool?.renderOverlay) {
@@ -331,8 +352,8 @@ export class ViewportController {
       if (t.pts.size === 0) {
         const quick = e.timeStamp - t.startT < 320 && !t.moved;
         this.touch = null;
-        if (quick && t.maxCount === 2) { this.cancelGesture(); activeTab.peek()?.doc.history.undo(); return; }
-        if (quick && t.maxCount === 3) { this.cancelGesture(); activeTab.peek()?.doc.history.redo(); return; }
+        if (quick && t.maxCount === 2) { this.cancelGesture(); runCommand('edit.undo'); return; }
+        if (quick && t.maxCount === 3) { this.cancelGesture(); runCommand('edit.redo'); return; }
         if (t.maxCount >= 2) return;
       } else if (t.maxCount >= 2) {
         return;

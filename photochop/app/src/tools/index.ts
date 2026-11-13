@@ -11,6 +11,10 @@ import { shapeEllipseTool, shapeRectTool } from './shape';
 import { commitTextEdit, textTool } from './text';
 import type { Tool } from './types';
 import { eyedropperTool, handTool, zoomTool } from './view';
+import { cropTool } from './crop';
+import { perspectiveCropTool } from './perspectiveCrop';
+import { straightenTool } from './straighten';
+import { rulerTool } from './ruler';
 
 export const TOOLS: Partial<Record<ToolId, Tool>> = {
   move: moveTool,
@@ -32,6 +36,10 @@ export const TOOLS: Partial<Record<ToolId, Tool>> = {
   hand: handTool,
   zoom: zoomTool,
   eyedropper: eyedropperTool,
+  crop: cropTool,
+  perspectiveCrop: perspectiveCropTool,
+  straighten: straightenTool,
+  ruler: rulerTool,
 };
 
 /** Listeners (the viewport) that must cancel in-progress gestures when the tool changes. */

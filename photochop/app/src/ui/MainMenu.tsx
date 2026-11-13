@@ -102,9 +102,11 @@ export function MainMenu({ anchor, onClose }: { anchor: DOMRect; onClose(): void
 
   const item = (c: AppCommand, parent?: string) => (
     <button
-      key={c.id} type="button" role="menuitem" class={`menu-item${parent ? ' mm-child' : ''}`} disabled={!isEnabled(c)} data-testid={`menu-${c.id}`}
+      key={c.id} type="button" role={c.checked ? 'menuitemcheckbox' : 'menuitem'} aria-checked={c.checked ? c.checked() : undefined}
+      class={`menu-item${parent ? ' mm-child' : ''}${c.checked ? ' has-check' : ''}`} disabled={!isEnabled(c)} data-testid={`menu-${c.id}`}
       data-parent={parent} onClick={() => { onClose(); runCommand(c.id); }}
     >
+      {c.checked && <span class="mm-check" aria-hidden="true">{c.checked() && <Icon name="check" size={16} />}</span>}
       <span>{c.title}</span>
       {shortcutOf(c.id) && <span class="k">{shortcutOf(c.id)}</span>}
     </button>

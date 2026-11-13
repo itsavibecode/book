@@ -24,3 +24,4 @@ photochop/app/dist-single/
 photochop/app/test-results/
 photochop/app/playwright-report/
 photochop/app/.vitest-attachments/
+photochop/app/tests/browser/__screenshots__/

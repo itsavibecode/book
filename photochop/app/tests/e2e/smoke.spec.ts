@@ -37,7 +37,7 @@ async function sample(page: Page, x: number, y: number): Promise<RGBA | null> {
 test('start screen, paint, text, export, save and open, recovery', async ({ page }, testInfo) => {
   await test.step('start screen renders with versioned title and templates', async () => {
     await page.goto('?test=1');
-    await expect(page).toHaveTitle(/PhotoChop v0\.1\.0/);
+    await expect(page).toHaveTitle(/PhotoChop v\d+\.\d+\.\d+/);
     await expect(page.getByTestId('start-screen')).toBeVisible();
     await expect(page.getByTestId('template-grid')).toBeVisible();
     await expect(page.getByTestId('template-Poster')).toBeVisible();

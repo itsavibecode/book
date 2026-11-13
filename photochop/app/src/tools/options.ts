@@ -17,8 +17,12 @@ export interface PaintOptions {
   pressureOpacity: boolean;
 }
 
+export type CropRatio = 'free' | 'original' | '1:1' | '4:3' | '3:2' | '16:9' | '9:16' | '5:4' | '2:3' | 'custom';
+export type CropOverlay = 'thirds' | 'grid' | 'diagonal' | 'golden' | 'none';
+
 export interface ToolOptions {
-  move: { autoSelect: boolean };
+  move: { autoSelect: boolean; showTransform: boolean };
+  crop: { ratio: CropRatio; customW: number; customH: number; overlay: CropOverlay; deletePixels: boolean };
   /** Shared by every selection tool: combine mode, feather on commit, anti-alias. */
   select: { mode: SelectMode; feather: number; antialias: boolean; style: MarqueeStyle; fixedW: number; fixedH: number };
   lasso: { width: number; contrast: number; frequency: number };
@@ -34,7 +38,8 @@ export interface ToolOptions {
 }
 
 export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
-  move: { autoSelect: false },
+  move: { autoSelect: false, showTransform: false },
+  crop: { ratio: 'free', customW: 4, customH: 3, overlay: 'thirds', deletePixels: false },
   select: { mode: 'replace', feather: 0, antialias: true, style: 'normal', fixedW: 64, fixedH: 64 },
   lasso: { width: 10, contrast: 10, frequency: 57 },
   wand: { tolerance: 32, contiguous: true, sampleAll: true },

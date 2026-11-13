@@ -1,0 +1,88 @@
+/* 0.2.0 transform side: rulers, reference-point grid, menu check marks, Image dialogs, bar
+   readouts, floating finish chips, and the safe-area insets for viewport-fit=cover. */
+
+/* Rulers along the top and left of the stage; the viewport and the rail move in by 20 px. */
+.stage.has-rulers .viewport { top: 20px; left: 20px; }
+.stage.has-rulers .rail { left: 32px; top: 32px; max-height: calc(100% - 44px); }
+.rulers { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.ruler, .ruler-corner { position: absolute; pointer-events: auto; background: var(--panel); display: block; }
+.ruler { touch-action: none; cursor: default; }
+.ruler-top { left: 20px; top: 0; right: 0; height: 20px; width: calc(100% - 20px); cursor: ns-resize; }
+.ruler-left { left: 0; top: 20px; bottom: 0; width: 20px; height: calc(100% - 20px); cursor: ew-resize; }
+.ruler-corner {
+  left: 0; top: 0; width: 20px; height: 20px; padding: 0; border: 0; border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+  touch-action: none; cursor: crosshair;
+  background-image: linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted));
+  background-size: 9px 1px, 1px 9px; background-position: 9px 13px, 13px 9px; background-repeat: no-repeat;
+}
+.ruler-corner:focus-visible { outline-offset: -2px; }
+
+/* Reference point / anchor grid: 3 x 3 small targets (44 px cells on touch). */
+.ref-grid { display: inline-grid; grid-template-columns: repeat(3, 22px); grid-auto-rows: 22px; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel2); }
+.ref-grid.big { grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; }
+.ref-grid button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 3px; background: transparent; }
+.ref-grid button span { width: 6px; height: 6px; border-radius: 1px; border: 1px solid var(--muted); }
+.ref-grid button:hover span { border-color: var(--fg); }
+.ref-grid button.on span { background: var(--acc-ink); border-color: var(--acc-ink); width: 8px; height: 8px; }
+
+/* Main menu check marks for toggles (rulers, grid, snap). */
+.mm-check { width: 16px; flex: none; color: var(--acc-ink); display: grid; place-items: center; }
+.menu-item.has-check { gap: 8px; }
+
+/* Context bar readouts (Ruler tool) and the stronger hint used when it is the only content. */
+.readout { color: var(--muted); flex: none; }
+.readout b { color: var(--fg); font-weight: 600; margin-left: 4px; }
+.hint-strong { color: var(--muted); flex: none; }
+
+/* Image size, Canvas size, Rotate, Trim, Guide dialogs. */
+.tx-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+.tx-form > .fg-label { color: var(--muted); }
+.tx-form > .seg, .tx-form > .numfield, .tx-form > select, .tx-form > .toggle, .tx-form > .ref-grid { justify-self: start; }
+.tx-why { margin: 12px 0 0 !important; color: var(--muted); font-size: var(--fs-sm); }
+.tx-facts { margin: 10px 0 0 !important; color: var(--fg); font-variant-numeric: tabular-nums; }
+.tx-warn { margin: 8px 0 0 !important; color: var(--fg); font-weight: 600; }
+.tx-warn::before { content: "Warning: "; }
+.modal .seg { flex-wrap: wrap; max-width: 100%; }
+@media (max-width: 420px) {
+  .tx-form { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tx-form > .fg-label:empty { display: none; }
+}
+
+/* Floating Cancel / Apply for transform and crop on phones (shares the lasso chip position). */
+.tx-chips .btn { min-width: 88px; }
+
+/* ---- Safe areas (index.html uses viewport-fit=cover and black-translucent) ---------------- */
+.editor { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.editor:not(.compact) { grid-template-rows: calc(var(--top-h) + env(safe-area-inset-top, 0px)) var(--ctx-h) minmax(0, 1fr) calc(var(--status-h) + env(safe-area-inset-bottom, 0px)); }
+.topbar { padding-top: env(safe-area-inset-top, 0px); }
+.statusbar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.editor.compact { grid-template-rows: calc(52px + env(safe-area-inset-top, 0px)) minmax(0, 1fr); }
+.editor.compact .topbar { height: calc(52px + env(safe-area-inset-top, 0px)); }
+.editor.compact .ctxbar {
+  left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(76px + var(--sheet-h, 56px) + 8px + env(safe-area-inset-bottom, 0px));
+}
+.dock {
+  padding-bottom: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+}
+.sheet { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.lasso-chips { bottom: calc(76px + var(--sheet-h, 56px) + 8px + 44px + 10px + env(safe-area-inset-bottom, 0px)); }
+.toasts { top: calc(12px + env(safe-area-inset-top, 0px)); }
+.colour-pop.compact { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.start { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.start-top { padding-top: env(safe-area-inset-top, 0px); height: calc(var(--top-h) + env(safe-area-inset-top, 0px)); }
+.main-menu { max-height: calc(100vh - 16px - env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 420px) {
+  .editor.compact .ctxbar { left: calc(6px + env(safe-area-inset-left, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); }
+  .dock { left: calc(6px + env(safe-area-inset-left, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); }
+}
+
+/* Compact sheets: toggles get a full 44 px row like the other controls. */
+html[data-layout="compact"] .modal-layer.m-bs .toggle { min-height: 44px; }
+
+/* Compact: a fully open layers sheet owns the screen, so the context pill and the floating
+   chip rows step aside; they come back at half or collapsed. */
+.editor.compact[data-sheet="full"] .ctxbar,
+.editor.compact[data-sheet="full"] .lasso-chips { display: none; }

@@ -15,6 +15,8 @@ import { StatusBar } from './StatusBar';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
 import { Viewport } from './Viewport';
+import { Rulers } from './Rulers';
+import { viewAids } from '@/app/guides';
 
 function Editor() {
   const isCompact = compact.value;
@@ -22,12 +24,13 @@ function Editor() {
   const sheetH = isCompact ? sheetHeight(sheetState.value, window.innerHeight) : 0;
   return (
     <div
-      class={`editor${isCompact ? ' compact' : ''}${showPanel ? '' : ' no-panel'}`} data-testid="editor"
+      class={`editor${isCompact ? ' compact' : ''}${showPanel ? '' : ' no-panel'}`} data-testid="editor" data-sheet={isCompact ? sheetState.value : undefined}
       style={isCompact ? { '--sheet-h': `${sheetH}px` } as Record<string, string> : undefined}
     >
       <TopBar />
       <ContextBar />
-      <div class="stage">
+      <div class={`stage${viewAids.value.rulers ? ' has-rulers' : ''}`}>
+        {viewAids.value.rulers && <Rulers />}
         <Viewport />
         {!isCompact && <ToolRail />}
       </div>

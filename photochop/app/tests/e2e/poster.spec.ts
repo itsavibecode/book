@@ -10,6 +10,7 @@ type RGBA = [number, number, number, number];
 type Hook = {
   activeDoc(): { activeId: string | null; nodeBounds(id: string): { x: number; y: number; w: number; h: number } | null } | null;
   samplePixel(x: number, y: number): RGBA | null;
+  readPixels(x: number, y: number, w: number, h: number): { x: number; y: number; w: number; h: number; data: number[] } | null;
   docToScreen(x: number, y: number): { x: number; y: number } | null;
   flush(): Promise<void>;
 };
@@ -123,14 +124,19 @@ test('the poster can be built, closed, recovered, saved, reopened and exported',
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-testid="layer-row"][data-layer-type="text"]')).toHaveCount(1);
     await pickColour(page, () => page.getByTestId('insp-text-colour').click(), 'ffffff');
+    // Same sampling grid as before (every 4th pixel of the text bounds), read with one composite.
     const white = await page.evaluate(() => {
-      const d = (window as unknown as { __photochop: Hook }).__photochop.activeDoc();
+      const hook = (window as unknown as { __photochop: Hook }).__photochop;
+      const d = hook.activeDoc();
       const b = d && d.activeId ? d.nodeBounds(d.activeId) : null;
       if (!b) return 0;
+      const r = hook.readPixels(b.x, b.y, b.w, b.h);
+      if (!r) return 0;
       let n = 0;
       for (let y = b.y; y < b.y + b.h; y += 4) for (let x = b.x; x < b.x + b.w; x += 4) {
-        const px = (window as unknown as { __photochop: Hook }).__photochop.samplePixel(x, y);
-        if (px && px[0] > 240 && px[1] > 240 && px[2] > 240) n++;
+        if (x < r.x || y < r.y || x >= r.x + r.w || y >= r.y + r.h) continue;
+        const i = ((y - r.y) * r.w + (x - r.x)) * 4;
+        if (r.data[i] > 240 && r.data[i + 1] > 240 && r.data[i + 2] > 240) n++;
       }
       return n;
     });

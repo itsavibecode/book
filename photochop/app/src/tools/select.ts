@@ -12,6 +12,7 @@ import { dragRect, roundRect, strokeMarquee } from './dragRect';
 import type { SelectMode } from './options';
 import { commitSelectionMask, gestureMode } from './selectCommon';
 import type { Tool, ToolContext, ToolPointer } from './types';
+import { beginSnap, type Snapper } from '@/app/snap';
 
 /** Integer shift of a mask (pixels moved off the document are dropped). */
 export function shiftMask(m: Mask, dx: number, dy: number): Mask {
@@ -60,6 +61,7 @@ function makeMarquee(kind: 'rect' | 'ellipse'): Tool {
   let moving: { from: Point; dx: number; dy: number } | null = null;
   let space: { down: boolean; last: Point | null } = { down: false, last: null };
   let keyHandlers: (() => void) | null = null;
+  let snap: Snapper | null = null;
 
   const rectNow = () => (start && now ? styledRect(start, now, constrain, centre) : null);
 
@@ -72,7 +74,7 @@ function makeMarquee(kind: 'rect' | 'ellipse'): Tool {
   };
   const stopSpace = () => { keyHandlers?.(); keyHandlers = null; space = { down: false, last: null }; };
 
-  const reset = () => { start = null; now = null; moving = null; antsTransform.m = null; stopSpace(); };
+  const reset = () => { start = null; now = null; moving = null; antsTransform.m = null; stopSpace(); snap?.end(); snap = null; };
 
   return {
     id: kind === 'rect' ? 'selectRect' : 'selectEllipse',
@@ -91,8 +93,9 @@ function makeMarquee(kind: 'rect' | 'ellipse'): Tool {
         ctx.setCursor('move');
         return;
       }
-      start = p.doc;
-      now = p.doc;
+      snap = beginSnap(ctx.tab, [], { snapLayers: false });
+      start = snap.point(p.doc, p.alt);
+      now = start;
       constrain = false;
       centre = false;
       listenSpace(ctx);
@@ -113,11 +116,13 @@ function makeMarquee(kind: 'rect' | 'ellipse'): Tool {
         }
         space.last = p.doc;
       }
-      now = p.doc;
+      now = snap && !space.down ? snap.point(p.doc, p.alt) : p.doc;
       if (!p.shift) shiftLatched = false;
       if (!p.alt) altLatched = false;
       constrain = p.shift && !shiftLatched;
       centre = p.alt && !altLatched;
+      const sr = rectNow();
+      if (sr && snap) snap.updateSmart(sr);
       ctx.redrawOverlay();
     },
     onUp(ctx: ToolContext, p: ToolPointer) {
@@ -136,7 +141,7 @@ function makeMarquee(kind: 'rect' | 'ellipse'): Tool {
         return;
       }
       if (!start) return;
-      now = p.doc;
+      void p;
       const r = rectNow();
       const fixed = toolOptions.peek().select.style === 'size';
       reset();

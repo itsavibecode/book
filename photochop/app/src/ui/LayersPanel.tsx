@@ -1,6 +1,6 @@
 // Layers panel: toolbar, filter, the layer tree with multi-select, drag to reorder / reparent,
 // and a context menu for everything else.
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { commands as cmds, type AnyNode, type NodeId } from '@/engine';
 import { shortcutOf } from '@/app/commands';
 import { selectLayer, setActiveNode } from '@/app/docs';
@@ -11,7 +11,6 @@ import { IconButton } from './primitives/controls';
 import { PopupMenu, type MenuEntry } from './primitives/PopupMenu';
 import { LayerRow } from './LayerRow';
 
-const DRAG_TYPE = 'application/x-photochop-layer';
 
 interface Row { node: AnyNode; depth: number }
 
@@ -41,14 +40,24 @@ export function LayersPanel() {
   const [filter, setFilter] = useState('');
   const [drag, setDrag] = useState<{ id: NodeId; over: NodeId | null; pos: 'above' | 'below' | 'into' | null } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; id: NodeId } | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const press = useRef<null | { id: NodeId; x: number; y: number; touch: boolean; timer: ReturnType<typeof setTimeout> | null; started: boolean; long: boolean; off(): void }>(null);
+  const dragRef = useRef(drag);
+  dragRef.current = drag;
+  // While a touch drag runs, stop the list from scrolling under the finger.
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const tm = (e: TouchEvent) => { if (press.current?.started) e.preventDefault(); };
+    el.addEventListener('touchmove', tm, { passive: false });
+    return () => el.removeEventListener('touchmove', tm);
+  }, [tab]);
   if (!tab) return null;
   const doc = tab.doc;
   const rows = visibleRows(tab, filter);
   const active = L.activeNode(tab);
 
-  const onDrop = (target: AnyNode, pos: 'above' | 'below' | 'into') => {
-    if (!drag) return;
-    const id = drag.id;
+  const onDrop = (id: NodeId, target: AnyNode, pos: 'above' | 'below' | 'into') => {
     if (id === target.id || isDescendant(tab, target.id, id)) return;
     const src = doc.getNode(id);
     if (!src) return;
@@ -61,6 +70,63 @@ export function LayersPanel() {
     try {
       doc.history.push(cmds.moveNode(doc, id, parentId, index));
     } catch (e) { toast(errorText(e), 'error'); }
+  };
+
+  /** Row under a client point and where in it (above / below / into a group). */
+  const overAt = (x: number, y: number): { node: AnyNode; pos: 'above' | 'below' | 'into' } | null => {
+    const el = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>('.layer-row');
+    const id = el?.dataset.nodeId;
+    const node = id ? doc.getNode(id) : undefined;
+    if (!el || !node) return null;
+    const r = el.getBoundingClientRect();
+    const f = (y - r.top) / r.height;
+    return { node, pos: node.type === 'group' && f > 0.28 && f < 0.72 ? 'into' : f < 0.5 ? 'above' : 'below' };
+  };
+
+  // Reordering: a mouse drag starts after 4 px; on touch a long press starts it (lifting without
+  // moving opens the row menu instead), so a plain swipe still scrolls the list.
+  const onPress = (node: AnyNode, e: PointerEvent) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button, input')) return;
+    press.current?.off();
+    const touch = e.pointerType !== 'mouse';
+    const p = { id: node.id, x: e.clientX, y: e.clientY, touch, timer: null as ReturnType<typeof setTimeout> | null, started: false, long: false, off: () => {} };
+    const begin = () => { p.started = true; setDrag({ id: node.id, over: null, pos: null }); };
+    if (touch) p.timer = setTimeout(() => { p.long = true; begin(); try { navigator.vibrate?.(8); } catch { /* optional */ } }, 450);
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const dist = Math.hypot(ev.clientX - p.x, ev.clientY - p.y);
+      if (!p.started) {
+        if (!touch && dist > 4) begin();
+        else if (touch && dist > 8) { finish(); return; }
+        if (!p.started) return;
+      }
+      const o = overAt(ev.clientX, ev.clientY);
+      const cur = dragRef.current;
+      if (o && o.node.id !== p.id && (cur?.over !== o.node.id || cur?.pos !== o.pos)) setDrag({ id: p.id, over: o.node.id, pos: o.pos });
+    };
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const wasLong = p.long && Math.hypot(ev.clientX - p.x, ev.clientY - p.y) < 8;
+      const cur = dragRef.current;
+      const started = p.started;
+      finish();
+      if (wasLong) { setMenu({ x: ev.clientX, y: ev.clientY, id: p.id }); if (!doc.selectedIds.includes(p.id)) selectLayer(tab, p.id); return; }
+      if (started && cur?.over && cur.pos) { const t = doc.getNode(cur.over); if (t) onDrop(p.id, t, cur.pos); }
+    };
+    const finish = () => {
+      if (p.timer) clearTimeout(p.timer);
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', cancel, true);
+      if (press.current === p) press.current = null;
+      setDrag(null);
+    };
+    const cancel = (ev: PointerEvent) => { if (ev.pointerId === e.pointerId) finish(); };
+    p.off = finish;
+    press.current = p;
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', cancel, true);
   };
 
   const menuFor = (n: AnyNode): MenuEntry[] => [
@@ -94,7 +160,7 @@ export function LayersPanel() {
         <input class="field" type="search" placeholder="Filter layers" aria-label="Filter layers" value={filter} onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)} />
       </div>
       <div
-        class="layer-list" role="tree" aria-label="Layer stack" aria-multiselectable="true"
+        ref={list} class={`layer-list${drag ? ' reordering' : ''}`} role="tree" aria-label="Layer stack" aria-multiselectable="true"
         onClick={(e) => { if (e.target === e.currentTarget) setActiveNode(tab, null); }}
         onKeyDown={(e) => {
           if ((e.key === 'Delete' || e.key === 'Backspace') && (e.target as HTMLElement).classList.contains('layer-row')) { e.preventDefault(); L.deleteLayers(); }
@@ -106,23 +172,8 @@ export function LayersPanel() {
             key={node.id} tab={tab} node={node} depth={depth} active={node.id === doc.activeId} selected={doc.selectedIds.includes(node.id)}
             dropHint={drag && drag.over === node.id ? drag.pos : null}
             onSelect={(e) => selectLayer(tab, node.id, e.shiftKey ? 'range' : e.ctrlKey || e.metaKey ? 'toggle' : 'replace')}
-            onMenu={(e) => { if (!doc.selectedIds.includes(node.id) || doc.activeId !== node.id) selectLayer(tab, node.id); setMenu({ x: e.clientX, y: e.clientY, id: node.id }); }}
-            onDragStart={(e) => {
-              e.dataTransfer?.setData(DRAG_TYPE, node.id);
-              if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-              setDrag({ id: node.id, over: null, pos: null });
-            }}
-            onDragOver={(e) => {
-              if (!drag || !e.dataTransfer?.types.includes(DRAG_TYPE)) return;
-              e.preventDefault();
-              e.dataTransfer.dropEffect = 'move';
-              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-              const y = (e.clientY - r.top) / r.height;
-              const pos = node.type === 'group' && y > 0.28 && y < 0.72 ? 'into' : y < 0.5 ? 'above' : 'below';
-              if (drag.over !== node.id || drag.pos !== pos) setDrag({ ...drag, over: node.id, pos });
-            }}
-            onDrop={(e) => { e.preventDefault(); if (drag?.pos) onDrop(node, drag.pos); setDrag(null); }}
-            onDragEnd={() => setDrag(null)}
+            onMenu={(e) => { if (press.current?.touch) return; /* touch long-press is ours: menu on lift, drag on move */ if (!doc.selectedIds.includes(node.id) || doc.activeId !== node.id) selectLayer(tab, node.id); setMenu({ x: e.clientX, y: e.clientY, id: node.id }); }}
+            onPress={(e) => onPress(node, e)}
           />
         ))}
       </div>

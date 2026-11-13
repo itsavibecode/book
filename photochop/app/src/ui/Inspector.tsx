@@ -1,10 +1,9 @@
 // Inspector: properties of the active layer (or of the document when nothing is active).
 // Every change is a setProps command with a mergeKey, so scrubbing a slider is one undo step.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { BLEND_MODES_IMPLEMENTED, BLEND_MODE_LABELS, TILE, type AnyNode, type BlendMode, type DocumentLike, type RasterNode, type RGBA, type ShapeNode, type TextNode } from '@/engine';
+import { BLEND_MODES_IMPLEMENTED, BLEND_MODE_LABELS, type AnyNode, type BlendMode, type DocumentLike, type RasterNode, type RGBA, type ShapeNode, type TextNode } from '@/engine';
 import { activeNode, renameDocument, setLayerProps } from '@/app/layerOps';
-import { activeTab, docVersion, gestureActive, surround, type DocTab, type SurroundKind } from '@/app/state';
+import { activeTab, docVersion, surround, type DocTab, type SurroundKind } from '@/app/state';
 import { fontLabel, fontStack, TEXT_FONTS, TEXT_WEIGHTS } from '@/tools/options';
 import { Icon } from './icons';
 import { NumberField, Segmented, Select, Slider, Toggle } from './primitives/controls';
@@ -20,44 +19,20 @@ function Row({ label, why, children }: { label: string; why?: string; children: 
   );
 }
 
-/** Size of the painted pixels of a raster layer, clipped to the document (not the 256 px tile grid). */
-function contentBounds(doc: DocumentLike, n: RasterNode): { w: number; h: number } | null {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const T = TILE;
-  n.tiles.forEach((buf, tx, ty) => {
-    const ox = tx * T + n.x, oy = ty * T + n.y;
-    // Skip tiles that cannot widen the current box or lie outside the document.
-    if (ox >= doc.width || oy >= doc.height || ox + T <= 0 || oy + T <= 0) return;
-    if (ox >= x0 && oy >= y0 && ox + T <= x1 && oy + T <= y1) return;
-    for (let y = 0; y < T; y++) {
-      const dy = oy + y;
-      if (dy < 0 || dy >= doc.height) continue;
-      const row = y * T * 4;
-      for (let x = 0; x < T; x++) {
-        if (buf[row + x * 4 + 3] === 0) continue;
-        const dx = ox + x;
-        if (dx < 0 || dx >= doc.width) continue;
-        if (dx < x0) x0 = dx;
-        if (dx + 1 > x1) x1 = dx + 1;
-        if (dy < y0) y0 = dy;
-        if (dy + 1 > y1) y1 = dy + 1;
-      }
-    }
-  });
-  return x1 > x0 ? { w: x1 - x0, h: y1 - y0 } : null;
+/** Size of the painted pixels of a raster layer, clipped to the document (engine contentBounds, cached per tile store). */
+function contentSize(doc: DocumentLike, n: RasterNode): { w: number; h: number } | null {
+  const b = doc.contentBounds(n.id);
+  if (!b) return null;
+  const x0 = Math.max(0, b.x), y0 = Math.max(0, b.y), x1 = Math.min(doc.width, b.x + b.w), y1 = Math.min(doc.height, b.y + b.h);
+  return x1 > x0 && y1 > y0 ? { w: x1 - x0, h: y1 - y0 } : null;
 }
 
-/** Content size readout, recomputed shortly after edits settle (never during a stroke). */
+/** Content size readout. contentBounds is cached per tile store, so reading it on every render is cheap. */
 function RasterSize({ tab, n }: { tab: DocTab; n: RasterNode }) {
-  const v = docVersion.value;
-  const busy = gestureActive.value;
-  const [size, setSize] = useState<{ w: number; h: number } | null | undefined>(undefined);
-  useEffect(() => {
-    if (busy) return;
-    const t = setTimeout(() => { try { setSize(contentBounds(tab.doc, n)); } catch { setSize(null); } }, 200);
-    return () => clearTimeout(t);
-  }, [n.id, v, busy]);
-  return <span class="tabular" data-testid="raster-size">{size === undefined ? '...' : size ? `${size.w} x ${size.h} px` : 'Empty'}</span>;
+  void docVersion.value;
+  let size: { w: number; h: number } | null = null;
+  try { size = contentSize(tab.doc, n); } catch { size = null; }
+  return <span class="tabular" data-testid="raster-size">{size ? `${size.w} x ${size.h} px` : 'Empty'}</span>;
 }
 
 function TextProps({ tab, n }: { tab: DocTab; n: TextNode }) {

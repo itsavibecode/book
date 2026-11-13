@@ -2,6 +2,7 @@
 //   window.__photochop.activeDoc()        -> the active DocumentLike (or null)
 //   window.__photochop.activeTab()        -> the active DocTab (doc, compositor, autosave, view)
 //   window.__photochop.samplePixel(x, y)  -> RGBA of the composite at a document point
+//   window.__photochop.readPixels(x, y, w, h) -> { x, y, w, h, data } RGBA bytes after one composite
 //   window.__photochop.docToScreen(x, y)  -> client coordinates of a document point
 //   window.__photochop.flush()            -> resolves when every autosave has written
 //   window.__photochop.run(id)            -> runs a registry command (menu / palette entry)
@@ -25,6 +26,17 @@ export function installTestHook(): void {
       if (!t) return null;
       t.compositor.composite(t.doc);
       return samplePixel(t.compositor, t.doc, { x, y });
+    },
+    /** RGBA bytes of a document rect after ONE composite (row-major, 4 bytes per pixel), clipped to the document. */
+    readPixels: (x: number, y: number, w: number, h: number) => {
+      const t = activeTab.peek();
+      if (!t) return null;
+      const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+      const x1 = Math.min(t.doc.width, Math.ceil(x + w)), y1 = Math.min(t.doc.height, Math.ceil(y + h));
+      if (x1 <= x0 || y1 <= y0) return null;
+      t.compositor.composite(t.doc);
+      const img = t.compositor.readImageData({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+      return { x: x0, y: y0, w: img.width, h: img.height, data: Array.from(img.data) };
     },
     docToScreen: (x: number, y: number) => {
       const t = activeTab.peek();

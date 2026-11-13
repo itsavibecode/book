@@ -40,17 +40,14 @@ export interface RowProps {
   dropHint: 'above' | 'below' | 'into' | null;
   onSelect(e: MouseEvent): void;
   onMenu(e: MouseEvent): void;
-  onDragStart(e: DragEvent): void;
-  onDragOver(e: DragEvent): void;
-  onDrop(e: DragEvent): void;
-  onDragEnd(): void;
+  /** Pointer-based reordering (mouse drag, or long-press then drag on touch); handled by the panel. */
+  onPress(e: PointerEvent): void;
 }
 
 export function LayerRow(p: RowProps) {
   const { tab, node, depth } = p;
   const [editing, setEditing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const longPress = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (renameRequest.value === node.id) { renameRequest.value = null; setEditing(true); }
@@ -78,19 +75,12 @@ export function LayerRow(p: RowProps) {
       class={`layer-row${p.active ? ' active' : ''}${p.selected ? ' selected' : ''}${!node.visible ? ' hidden-layer' : ''}${p.dropHint ? ` drop-${p.dropHint}` : ''}`}
       style={{ paddingLeft: `${8 + depth * 16}px` }} role="treeitem" aria-selected={p.selected} aria-level={depth + 1}
       aria-expanded={isGroup ? (node as { expanded: boolean }).expanded : undefined} aria-label={`${node.name}, ${typeLabel}`}
-      data-testid="layer-row" data-layer-type={node.type} data-layer-name={node.name}
-      draggable={!editing} tabIndex={-1}
+      data-testid="layer-row" data-layer-type={node.type} data-layer-name={node.name} data-node-id={node.id}
+      tabIndex={-1}
       onClick={(e) => p.onSelect(e)}
       onContextMenu={(e) => { e.preventDefault(); p.onMenu(e); }}
       onDblClick={(e) => { if ((e.target as HTMLElement).closest('.layer-name')) setEditing(true); }}
-      onDragStart={p.onDragStart} onDragOver={p.onDragOver} onDrop={p.onDrop} onDragEnd={p.onDragEnd}
-      onPointerDown={(e) => {
-        if (e.pointerType !== 'touch') return;
-        const ev = e;
-        longPress.current = setTimeout(() => p.onMenu(ev as unknown as MouseEvent), 550);
-      }}
-      onPointerUp={() => { if (longPress.current) clearTimeout(longPress.current); }}
-      onPointerCancel={() => { if (longPress.current) clearTimeout(longPress.current); }}
+      onPointerDown={(e) => { if (!editing) p.onPress(e); }}
     >
       <button
         type="button" class="row-ib" aria-label={node.visible ? `Hide ${node.name}` : `Show ${node.name}`} aria-pressed={node.visible}
