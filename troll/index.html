@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.1.5" />
-<title>Baited v0.1.5: Troll video maker | BookHockeys</title>
+<meta name="version" content="0.1.6" />
+<title>Baited v0.1.6: Troll video maker | BookHockeys</title>
 
 <meta name="description" content="Make a troll video in your browser. Drop in an image or clip as the bait, pick a sound or a clip to cut to, set a length, and get an 854x480 MP4. Nothing is uploaded. The whole render runs locally with ffmpeg.wasm." />
 <meta name="theme-color" content="#17191c" />
@@ -378,7 +378,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     </svg>
     <span class="name">Baited</span>
   </div>
-  <span class="ver">v0.1.5</span>
+  <span class="ver">v0.1.6</span>
 </header>
 
 <main>
@@ -471,6 +471,11 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
         </div>
         <p class="help hidden" id="boostNote">Volume boost applies to sound presets only. A clip preset keeps its own audio.</p>
         <div class="switchrow">
+          <button class="sw" type="button" id="loopSwitch" role="switch" aria-checked="false" aria-labelledby="loopLabel"><span class="knob"></span></button>
+          <span class="swlbl" id="loopLabel">Loop the bait to fill the duration<button type="button" class="tip" data-tip="Off, a video bait plays once and the finished video is only as long as the bait. On, the bait repeats silently until the Duration you set is up, with the preset sound over it. Only applies to a video bait with a sound preset.">?</button></span>
+        </div>
+        <p class="help hidden" id="loopNote"></p>
+        <div class="switchrow">
           <button class="sw" type="button" id="wmSwitch" role="switch" aria-checked="false" aria-labelledby="wmLabel"><span class="knob"></span></button>
           <span class="swlbl" id="wmLabel">Burn in the Baited mark<button type="button" class="tip" data-tip="Off by default. Turn it on to stamp a small baited badge into the bottom-right corner of the finished video, from frame 10 onward.">?</button></span>
         </div>
@@ -495,7 +500,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
 
 <footer class="site-foot">
   <div>Troll video maker</div>
-  <div class="tiny">Baited v0.1.5</div>
+  <div class="tiny">Baited v0.1.6</div>
   <button class="cookie-reset" id="cookieReset" type="button">Cookie settings</button>
 </footer>
 
@@ -521,7 +526,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
   /* ─────────────────────────────────────────────────────────────
      Config
      ───────────────────────────────────────────────────────────── */
-  var APP = { name: 'Baited', tagline: 'Troll video maker', version: '0.1.5' };
+  var APP = { name: 'Baited', tagline: 'Troll video maker', version: '0.1.6' };
 
   // ffmpeg core, pinned. Hosted on R2 (see PLAN 5.2) because the wasm is 32 MB.
   var CORE_BASE = 'https://pub-516bf519bcaf4ebba2d1e3006fafce78.r2.dev/ffmpeg/0.12.10';
@@ -582,6 +587,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     presetHelp: $('presetHelp'),
     durationInput: $('durationInput'), durationLock: $('durationLock'),
     boostSwitch: $('boostSwitch'), boostNote: $('boostNote'),
+    loopSwitch: $('loopSwitch'), loopNote: $('loopNote'),
     wmSwitch: $('wmSwitch'),
     createBtn: $('createBtn'),
     result: $('result'), resultVideo: $('resultVideo'), downloadBtn: $('downloadBtn'),
@@ -811,6 +817,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     el.uploadBtnLabel.textContent = 'Change File';
     show(el.runError, false);
     renderBaitPreview();
+    syncLoopSwitch();
     syncCreateButton();
   }
 
@@ -830,6 +837,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     el.uploadBtnLabel.textContent = 'Upload File';
     show(el.runError, false);
     renderBaitPreview();
+    syncLoopSwitch();
     syncCreateButton();
   }
 
@@ -839,6 +847,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     el.fileInput.value = '';
     show(el.baitPreview, false);
     el.baitThumb.innerHTML = '';
+    syncLoopSwitch();
     syncCreateButton();
   }
 
@@ -982,6 +991,26 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
       : 'Fixed to the clip: ' + secs.toFixed(1) + 's. Clips play whole instead of looping.';
   }
 
+  // The loop switch only means something for a video bait under a sound preset:
+  // a still image already holds for the whole duration, and a clip preset throws
+  // the bait away after 5 frames.
+  function loopApplies() {
+    return !!(state.bait && state.bait.kind === 'video' && effectivePresetKind() === 'audio');
+  }
+
+  function syncLoopSwitch() {
+    var applies = loopApplies();
+    el.loopSwitch.disabled = !applies;
+    var msg = '';
+    if (!applies && state.bait && state.bait.kind === 'image') {
+      msg = 'Looping is for a video bait. A still image already holds for the whole duration.';
+    } else if (!applies && effectivePresetKind() === 'video') {
+      msg = 'Looping is for sound presets. A clip preset replaces the bait after 5 frames.';
+    }
+    el.loopNote.textContent = msg;
+    show(el.loopNote, !!msg);
+  }
+
   function syncPresetUI() {
     var p = currentPreset();
     var custom = p.kind === 'custom';
@@ -991,6 +1020,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     var boostApplies = kind !== 'video';
     el.boostSwitch.disabled = !boostApplies;
     show(el.boostNote, !boostApplies);
+    syncLoopSwitch();
     applyDurationLock();
     syncCreateButton();
   }
@@ -1030,14 +1060,20 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
           '-c:a', 'aac', '-b:a', '96k', '-af', 'volume=' + o.volume,
           '-shortest', '-movflags', '+faststart', o.out);
       } else {
-        a = ['-i', o.baitName, '-stream_loop', '-1', '-i', o.presetName];
+        // Looping the bait means input 0 repeats too, so -t decides the length
+        // instead of the bait running out. Copying the video stream is only safe
+        // when it is already h264 in an mp4 and we are not looping it.
+        a = [];
+        if (o.loop) a.push('-stream_loop', '-1');
+        a.push('-i', o.baitName, '-stream_loop', '-1', '-i', o.presetName);
         if (wm) a.push('-i', 'watermark.png', '-filter_complex', '[0:v]' + SCALE + '[bg];[bg][2:v]' + WM_FILTER);
         a.push('-t', String(o.duration));
-        if (wm) a.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-r', '24');
+        if (wm || o.loop || o.reencode) a.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-r', '24');
         else a.push('-c:v', 'copy');
         a.push('-af', 'aloop=loop=-1:size=2e+09,volume=' + o.volume + ',aformat=sample_rates=48000:channel_layouts=stereo',
-          '-c:a', 'aac', '-b:a', '96k', '-map', '0:v:0', '-map', '1:a:0',
-          '-shortest', '-movflags', '+faststart', o.out);
+          '-c:a', 'aac', '-b:a', '96k', '-map', '0:v:0', '-map', '1:a:0');
+        if (!o.loop) a.push('-shortest');
+        a.push('-movflags', '+faststart', o.out);
       }
       return a;
     }
@@ -1105,6 +1141,24 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
           '-movflags', '+faststart', 'out.mp4']
       },
       {
+        name: 'video bait + audio preset, LOOPED (ours, not in PLAN 1.4)',
+        got: buildArgs({ baitKind: 'video', presetKind: 'audio', baitName: 'input.mp4', presetName: 'audio.mp3', duration: 12, volume: 2, watermark: false, loop: true, out: 'out.mp4' }),
+        want: ['-stream_loop', '-1', '-i', 'input.mp4', '-stream_loop', '-1', '-i', 'audio.mp3',
+          '-t', '12', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-r', '24',
+          '-af', 'aloop=loop=-1:size=2e+09,volume=2,aformat=sample_rates=48000:channel_layouts=stereo',
+          '-c:a', 'aac', '-b:a', '96k', '-map', '0:v:0', '-map', '1:a:0',
+          '-movflags', '+faststart', 'out.mp4']
+      },
+      {
+        name: 'webm bait + audio preset, re-encoded (ours, not in PLAN 1.4)',
+        got: buildArgs({ baitKind: 'video', presetKind: 'audio', baitName: 'input.webm', presetName: 'audio.mp3', duration: 12, volume: 2, watermark: false, reencode: true, out: 'out.mp4' }),
+        want: ['-i', 'input.webm', '-stream_loop', '-1', '-i', 'audio.mp3',
+          '-t', '12', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p', '-r', '24',
+          '-af', 'aloop=loop=-1:size=2e+09,volume=2,aformat=sample_rates=48000:channel_layouts=stereo',
+          '-c:a', 'aac', '-b:a', '96k', '-map', '0:v:0', '-map', '1:a:0', '-shortest',
+          '-movflags', '+faststart', 'out.mp4']
+      },
+      {
         name: 'image bait + video preset, watermark',
         got: buildArgs({ baitKind: 'image', presetKind: 'video', baitName: 'input.jpg', presetName: 'troll.mp4', duration: 12, volume: 2, watermark: true, out: 'out.mp4' }),
         want: ['-loop', '1', '-t', I, '-i', 'input.jpg', '-i', 'troll.mp4', '-i', 'watermark.png',
@@ -1139,7 +1193,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
         console.log('[' + APP.name + ' self-test] pass: ' + c.name + '\n  ' + c.got.join(' '));
       }
     });
-    if (verbose) console.log('[' + APP.name + ' self-test] ' + (cases.length - failed) + '/' + cases.length + ' recipes match PLAN 1.4');
+    if (verbose) console.log('[' + APP.name + ' self-test] ' + (cases.length - failed) + '/' + cases.length + ' recipes match their references (6 from PLAN 1.4, 2 ours)');
     return failed === 0;
   }
   window.baitedSelfTest = function () { return selfTest(true); };
@@ -1208,6 +1262,10 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     var presetName = (presetKind === 'audio' ? 'audio.' : 'troll.') + presetExt;
     var useWatermark = el.wmSwitch.getAttribute('aria-checked') === 'true';
     var volume = (presetKind !== 'video' && el.boostSwitch.getAttribute('aria-checked') === 'true') ? 3 : 2;
+    var loopBait = loopApplies() && el.loopSwitch.getAttribute('aria-checked') === 'true';
+    // VP8/VP9 cannot be copied into an mp4, so anything that is not already an
+    // mp4-family container gets re-encoded instead of stream-copied.
+    var reencode = ['mp4', 'm4v', 'mov'].indexOf(state.bait.ext) === -1;
     var written = [];
 
     state.processing = true;
@@ -1232,7 +1290,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
         baitKind: state.bait.kind, presetKind: presetKind,
         baitName: baitName, presetName: presetName,
         duration: duration, volume: volume,
-        watermark: useWatermark, out: 'out.mp4'
+        watermark: useWatermark, loop: loopBait, reencode: reencode, out: 'out.mp4'
       });
       console.log('[' + APP.name + '] ffmpeg ' + args.join(' '));
 
@@ -1252,7 +1310,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
       try {
         if (window.gtag) window.gtag('event', 'baited_render', {
           preset: preset.id, bait: state.bait.kind, mode: presetKind,
-          seconds: duration, watermark: useWatermark, version: APP.version
+          seconds: duration, watermark: useWatermark, looped: loopBait, version: APP.version
         });
       } catch (e) {}
       el.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1385,6 +1443,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
   }
   wireSwitch(el.boostSwitch, function (on) { writePrefs({ boost: on }); });
   wireSwitch(el.wmSwitch, function (on) { writePrefs({ watermark: on }); });
+  wireSwitch(el.loopSwitch, function (on) { writePrefs({ loopBait: on }); });
 
   el.createBtn.addEventListener('click', createVideo);
   el.cancelBtn.addEventListener('click', cancelRender);
@@ -1428,6 +1487,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
 
     if (prefs.boost) el.boostSwitch.setAttribute('aria-checked', 'true');
     if (prefs.watermark) el.wmSwitch.setAttribute('aria-checked', 'true');
+    if (prefs.loopBait) el.loopSwitch.setAttribute('aria-checked', 'true');
 
     syncPresetUI();
     syncCreateButton();
