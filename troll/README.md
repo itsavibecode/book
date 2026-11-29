@@ -11,6 +11,7 @@ Two ways a video can come out, decided by what you attach as the preset:
 | Preset is | What you get | Duration |
 |---|---|---|
 | **audio** | The bait holds (a still image, or your clip with its own sound stripped) while the sound loops for the whole duration. | Yours to set; the sound loops to fill it |
+| **audio + Loop the bait** | As above, but a video bait repeats silently until the duration is up instead of ending early. | Yours to set; both bait and sound loop to fill it |
 | **video** | The bait shows for exactly **5 frames** (0.2083 s at 24 fps), then hard-cuts to the clip, which supplies the audio. | Fixed to the clip's own length |
 
 Duration behaves differently in the two modes because the media does. A sound can be
@@ -143,6 +144,22 @@ art and all the code are ours.
 ---
 
 ## Changelog
+
+### v0.1.6 — 2026-11-29
+
+A video bait used to end the whole render early. Now there is a switch for it.
+
+- **"Loop the bait to fill the duration"**, off by default so the shipped recipes are
+  untouched. On, a video bait repeats silently until Duration is up with the preset
+  sound over it. Measured: a 3 s bait asked for 20 s gives 2.99 s off, 20.00 s on.
+  The switch disables itself, with a reason, for an image bait or a clip preset,
+  where looping means nothing.
+- **Fixed: a `.webm` bait with a sound preset failed outright.** That path stream-copied
+  the video, and VP8/VP9 cannot be copied into an mp4, so it exited 1 with "the bait or
+  the sound may be in a format it cannot read" — on a format the page advertises.
+  Anything that is not an mp4-family container is now re-encoded.
+- The self-check carries two more reference arrays for these paths, so it is now 8:
+  the six from PLAN 1.4 unchanged, plus looped and re-encoded.
 
 ### v0.1.5 — 2026-11-06
 
