@@ -9,7 +9,7 @@
 // `registerEditor` or `registerPicker` at module level. `./index.ts` loads every such file with
 // import.meta.glob, so nothing else has to be edited.
 import type { ComponentType } from 'preact';
-import type { Asset, Effect, EffectDefinition, EffectValue, GradientDef, NodeId } from '@/engine';
+import type { Asset, Command, Effect, EffectDefinition, EffectValue, GradientDef, NodeId } from '@/engine';
 import type { DocTab } from '@/app/state';
 
 /** What every effect editor receives. */
@@ -82,6 +82,11 @@ export interface AssetPickerProps {
   onChange(assetId: string): void;
   onClose(): void;
   label: string;
+  /**
+   * Builds the command that points the param at an asset id without running it, so a picker that
+   * creates an asset can push putAsset and the change as ONE undo step (cmds.batch).
+   */
+  setVia?(assetId: string): Command | null;
 }
 
 const gradientPickers: Array<ComponentType<GradientPickerProps>> = [];

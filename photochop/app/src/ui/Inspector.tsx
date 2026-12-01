@@ -10,7 +10,7 @@ import { AdjustmentProps, FillProps } from './effects/LayerKinds';
 import { activeTab, docVersion, surround, type DocTab, type SurroundKind } from '@/app/state';
 import { fontLabel, fontStack, TEXT_FONTS, TEXT_WEIGHTS } from '@/tools/options';
 import { Icon } from './icons';
-import { NumberField, Segmented, Select, Slider, Toggle } from './primitives/controls';
+import { NumberField, Segmented, Select, Toggle } from './primitives/controls';
 import { tip } from './primitives/Tooltip';
 import { ColourChip } from './ContextBar';
 
@@ -139,16 +139,12 @@ export function Inspector() {
   const set = (patch: Partial<AnyNode>, key: string) => setLayerProps(tab, n.id, patch, `insp:${key}:${n.id}`);
   const typeLabel = n.type === 'raster' ? 'Pixels' : n.type === 'text' ? 'Text' : n.type === 'shape' ? (n.shape === 'rect' ? 'Rectangle' : 'Ellipse')
     : n.type === 'adjustment' ? 'Adjustment layer' : n.type === 'fill' ? 'Fill layer' : 'Group';
-  const opacity = Math.round(n.opacity * 100);
+  // Blend, Opacity and Fill live only in the Layers panel strip (also inside the compact sheet).
   return (
     <div class="insp" data-testid="inspector">
       <div class="ph"><h2 class="ph-title insp-name" title={n.name}>{n.name}</h2><span class="spacer" /><span class="caption">{typeLabel}</span></div>
       {n.type === 'adjustment' && <AdjustmentProps tab={tab} n={n} />}
       {n.type === 'fill' && <FillProps tab={tab} n={n} />}
-      <Row label="Opacity" why="How see-through the whole layer is, styles included. The Layers panel has the same field beside Fill">
-        <Slider value={opacity} min={0} max={100} label="Opacity" width={96} onInput={(v) => set({ opacity: v / 100 }, 'opacity')} testid="opacity-slider" />
-        <NumberField value={opacity} min={0} max={100} unit="%" label="Opacity value" onChange={(v) => set({ opacity: v / 100 }, 'opacity')} />
-      </Row>
       <Row label="Lock" why="Protects the layer from painting, moving and deleting">
         <Toggle label={n.locked ? 'Locked' : 'Unlocked'} checked={n.locked} onChange={(v) => set({ locked: v }, 'locked')} />
       </Row>

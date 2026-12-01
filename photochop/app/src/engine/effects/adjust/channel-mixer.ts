@@ -22,6 +22,8 @@ function specs(out: (typeof MIXER_OUTPUTS)[number]): EffectParamSpec[] {
     const isConst = src === 'Constant';
     return {
       key, label: isConst ? 'Constant' : src, kind: 'number', min: -200, max: 200, step: 1, unit: '%', default: DEFAULTS[key] ?? 0, group,
+      // Monochrome uses the grey row for all three outputs; otherwise the grey row is unused.
+      showWhen: { key: 'monochrome', is: out === 'grey' },
       why: isConst
         ? `Adds a flat amount to the ${out} output everywhere: positive lifts its shadows, negative darkens the whole channel.`
         : `How much of the input ${src.toLowerCase()} feeds the ${out} output. Keep a row's total near 100% to hold brightness steady.`,

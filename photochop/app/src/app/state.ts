@@ -119,6 +119,8 @@ export type ModalSpec =
   | { kind: 'watermark' }
   | { kind: 'sel'; which: SelDialog }
   | { kind: 'tx'; which: TxDialog; guideId?: string }
+  /** Liquify workspace on a layer; effectId null = Apply adds a new liquify effect. */
+  | { kind: 'liquify'; tabKey: number; nodeId: NodeId; effectId: string | null }
   | {
       kind: 'confirm'; title: string; body: string; confirmLabel: string; cancelLabel?: string;
       danger?: boolean; resolve: (ok: boolean) => void;

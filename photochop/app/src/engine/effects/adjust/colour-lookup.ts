@@ -21,7 +21,7 @@ export const colourLookup: EffectModule = {
     summary: 'Applies a film or grading look from a .cube LUT file.',
     editor: 'lut',
     params: [
-      { key: 'lut', label: 'Lookup table', kind: 'asset', default: { asset: '' }, why: 'Load a .cube file from a grading tool or camera maker; the look applies to every colour. Lower the effect amount to blend it with the original.' },
+      { key: 'lut', label: 'Lookup table', kind: 'asset', assetKind: 'lut', default: { asset: '' }, why: 'Load a .cube file from a grading tool or camera maker; the look applies to every colour. Lower the effect amount to blend it with the original.' },
     ],
     describe: (p) => (assetId(p) ? 'LUT' : 'No LUT chosen'),
   },

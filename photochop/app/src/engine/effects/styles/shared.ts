@@ -20,7 +20,7 @@ export function colourParam(def: RGBA, why: string, key = 'color', label = 'Colo
 export function lightParams(group = 'Light'): EffectParamSpec[] {
   return [
     { key: 'useGlobalLight', label: 'Use global light', kind: 'bool', default: true, group, why: 'Keeps every shadow, bevel and inner shadow in the document lit from the same side.' },
-    { key: 'angle', label: 'Angle', kind: 'angle', min: -180, max: 180, step: 1, unit: 'deg', default: 120, group, why: 'Where the light comes from. Used when global light is off.' },
+    { key: 'angle', label: 'Angle', kind: 'angle', min: -180, max: 180, step: 1, unit: 'deg', default: 120, group, showWhen: { key: 'useGlobalLight', is: false }, why: 'Where the light comes from. Used when global light is off.' },
   ];
 }
 
@@ -33,8 +33,8 @@ export const BLACK_TO_WHITE: GradientDef = {
 export function fillParams(colour: RGBA, gradient: GradientDef, colourWhy: string): EffectParamSpec[] {
   return [
     { key: 'fillType', label: 'Fill', kind: 'select', options: [['colour', 'Colour'], ['gradient', 'Gradient']], default: 'colour', why: 'A gradient changes colour with distance from the edge (or across the layer for a stroke).' },
-    colourParam(colour, colourWhy),
-    { key: 'gradient', label: 'Gradient', kind: 'gradient', default: gradient, why: 'Used when Fill is Gradient. Transparent ends fade the effect out smoothly.' },
+    { ...colourParam(colour, colourWhy), showWhen: { key: 'fillType', is: 'colour' } },
+    { key: 'gradient', label: 'Gradient', kind: 'gradient', default: gradient, showWhen: { key: 'fillType', is: 'gradient' }, why: 'Used when Fill is Gradient. Transparent ends fade the effect out smoothly.' },
   ];
 }
 

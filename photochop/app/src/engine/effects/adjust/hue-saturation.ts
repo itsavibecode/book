@@ -18,10 +18,12 @@ interface S {
 
 function triple(prefix: string, group: string, whose: string): EffectParamSpec[] {
   const k = (s: string) => (prefix ? prefix + s : s.toLowerCase());
+  // Colourise replaces every hue, so the shifts do nothing while it is on.
+  const showWhen = { key: 'colourise', is: false };
   return [
-    { key: k('Hue'), label: 'Hue', kind: 'angle', min: -180, max: 180, step: 1, unit: '°', default: 0, group, why: `Rotates the colour of ${whose} around the colour wheel: turn a sky teal, or fix a skin tone that leans too red.` },
-    { key: k('Saturation'), label: 'Saturation', kind: 'number', min: -100, max: 100, step: 1, default: 0, group, why: `Raise it to make ${whose} more intense; lower it to calm them down (-100 makes them grey).` },
-    { key: k('Lightness'), label: 'Lightness', kind: 'number', min: -100, max: 100, step: 1, default: 0, group, why: `Brightens ${whose} towards white or darkens them towards black, for example to deepen a blue sky.` },
+    { key: k('Hue'), label: 'Hue', kind: 'angle', min: -180, max: 180, step: 1, unit: '°', default: 0, group, showWhen, why: `Rotates the colour of ${whose} around the colour wheel: turn a sky teal, or fix a skin tone that leans too red.` },
+    { key: k('Saturation'), label: 'Saturation', kind: 'number', min: -100, max: 100, step: 1, default: 0, group, showWhen, why: `Raise it to make ${whose} more intense; lower it to calm them down (-100 makes them grey).` },
+    { key: k('Lightness'), label: 'Lightness', kind: 'number', min: -100, max: 100, step: 1, default: 0, group, showWhen, why: `Brightens ${whose} towards white or darkens them towards black, for example to deepen a blue sky.` },
   ];
 }
 
@@ -44,9 +46,9 @@ export const hueSaturation: EffectModule = {
       ...triple('', 'Master', 'every colour'),
       ...RANGE_KEYS.flatMap((r, i) => triple(r, RANGE_LABELS[i], `the ${r}`)),
       { key: 'colourise', label: 'Colourise', kind: 'bool', default: false, group: 'Colourise', why: 'Turn on to tint the whole picture one colour (like a toned print); the range sliders are then ignored.' },
-      { key: 'colouriseHue', label: 'Hue', kind: 'angle', min: 0, max: 360, step: 1, unit: '°', default: 0, group: 'Colourise', why: 'The tint colour: 30 for sepia browns, 200 for cool blues.' },
-      { key: 'colouriseSaturation', label: 'Saturation', kind: 'number', min: 0, max: 100, step: 1, default: 25, group: 'Colourise', why: 'How strong the tint is; low values give a subtle toned black and white.' },
-      { key: 'colouriseLightness', label: 'Lightness', kind: 'number', min: -100, max: 100, step: 1, default: 0, group: 'Colourise', why: 'Brightens or darkens the tinted picture.' },
+      { key: 'colouriseHue', label: 'Hue', kind: 'angle', min: 0, max: 360, step: 1, unit: '°', default: 0, group: 'Colourise', showWhen: { key: 'colourise', is: true }, why: 'The tint colour: 30 for sepia browns, 200 for cool blues.' },
+      { key: 'colouriseSaturation', label: 'Saturation', kind: 'number', min: 0, max: 100, step: 1, default: 25, group: 'Colourise', showWhen: { key: 'colourise', is: true }, why: 'How strong the tint is; low values give a subtle toned black and white.' },
+      { key: 'colouriseLightness', label: 'Lightness', kind: 'number', min: -100, max: 100, step: 1, default: 0, group: 'Colourise', showWhen: { key: 'colourise', is: true }, why: 'Brightens or darkens the tinted picture.' },
     ],
     describe(p) {
       if (bool(p, 'colourise')) return `Colourise ${num(p, 'colouriseHue')}°, ${num(p, 'colouriseSaturation', 25)}`;

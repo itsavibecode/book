@@ -38,7 +38,8 @@ export function registerEffectCommands(): void {
   const filters = F.definitions(['filter']).filter(usable);
   for (const cat of [...FILTER_ORDER, ...new Set(filters.map((d) => d.category).filter((c) => !FILTER_ORDER.includes(c)))]) {
     for (const d of filters.filter((x) => x.category === cat).sort((a, b) => a.name.localeCompare(b.name))) {
-      list.push({ id: `filter.${d.type}`, submenu: cat, title: d.name, category: 'Filter', keywords: `filter ${cat} ${d.summary}`, enabled: hasLayer, run: () => F.filterFromMenu(d.type) });
+      // Liquify opens its workspace first, so its entry ends in an ellipsis.
+      list.push({ id: `filter.${d.type}`, submenu: cat, title: d.editor === 'liquify' ? `${d.name}...` : d.name, category: 'Filter', keywords: `filter ${cat} ${d.summary}`, enabled: hasLayer, run: () => F.filterFromMenu(d.type) });
     }
   }
 

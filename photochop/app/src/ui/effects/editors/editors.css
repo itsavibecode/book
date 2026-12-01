@@ -1,0 +1,132 @@
+/* Custom effect editors (0.3.0): curves, levels, colour ranges, gradients, patterns, lookup
+   tables, liquify. Graphite tokens only. The accent marks the selected point, stop or handle. */
+
+.ed { display: flex; flex-direction: column; gap: 8px; padding: 4px 4px 2px; min-width: 0; }
+.ed-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ed-bar .seg { flex-wrap: wrap; }
+.ed-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ed-lbl { color: var(--muted); }
+.ed-note { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; }
+.ed-ib { flex: none; position: relative; }
+/* The eyedropper's target colour, as a corner chip on the button. */
+.ed-ib .ed-swatch { position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; margin: 0; border-radius: 2px; }
+.ed-ib.on { color: var(--acc-ink); box-shadow: inset 0 0 0 1px var(--acc); }
+.ed select.field { max-width: 100%; min-width: 0; }
+
+/* ---- graphs (curves, levels) ---- */
+.ed-graph-wrap { width: 100%; max-width: 300px; }
+.ed-graph { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; user-select: none; overflow: visible; cursor: crosshair; }
+.ed-graph-bg { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.ed-hist { fill: var(--line-strong); opacity: 0.55; }
+.ed-grid { stroke: var(--line); stroke-width: 0.75; fill: none; }
+.ed-diag { stroke: var(--line-strong); stroke-width: 0.75; stroke-dasharray: 3 3; fill: none; }
+.ed-curve { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ed-pt { cursor: grab; outline: none; }
+.ed-pt-hit { fill: transparent; }
+.ed-pt-dot { fill: var(--panel); stroke: var(--fg); stroke-width: 1.75; }
+.ed-pt.on .ed-pt-dot { fill: var(--acc); stroke: var(--acc); }
+.ed-pt:focus-visible .ed-pt-dot { stroke: var(--acc); stroke-width: 3; }
+.ed-pt.ghost { opacity: 0.25; }
+
+/* ---- levels ---- */
+.lv-plot { position: relative; width: 100%; max-width: 300px; }
+.lv-hist { display: block; width: calc(100% - 14px); margin: 0 7px; height: 96px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.lv-track { position: relative; height: 22px; margin: 0 7px; touch-action: none; }
+.lv-ramp { height: 10px; margin: 0 7px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, #000, #fff); }
+.lv-h {
+  position: absolute; top: 0; width: 28px; height: 22px; margin-left: -14px; padding: 0; border: 0; background: transparent; cursor: ew-resize; touch-action: none;
+  display: grid; place-items: start center;
+}
+.lv-h::before { content: ""; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid var(--lv-fill, #000); filter: drop-shadow(0 0 0.5px var(--fg)) drop-shadow(0 0 0.5px var(--fg)); }
+.lv-h.black { --lv-fill: #000; }
+.lv-h.grey { --lv-fill: #808080; }
+.lv-h.white { --lv-fill: #fff; }
+.lv-h:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; border-radius: 3px; }
+.lv-h.on::after { content: ""; position: absolute; bottom: 0; left: 8px; right: 8px; height: 2px; background: var(--acc); border-radius: 1px; }
+.lv-nums { display: grid; grid-template-columns: max-content repeat(3, max-content); gap: 6px 8px; align-items: center; }
+
+/* ---- colour editors (hue and saturation, balance, mixer, selective) ---- */
+.hs-strip { position: relative; height: 28px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); }
+.hs-strip > div { height: 50%; }
+.hs-band { position: absolute; top: 0; bottom: 0; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); pointer-events: none; }
+.cb-row { display: grid; grid-template-columns: 52px minmax(48px, 1fr) 44px max-content; align-items: center; gap: 6px; min-height: 32px; padding: 0 4px; }
+.cb-row .end { color: var(--muted); font-size: var(--fs-sm); min-width: 0; overflow-wrap: anywhere; }
+.cb-row .end.r { text-align: left; }
+.ed-tabs { display: flex; flex-wrap: wrap; }
+.ed-tabs > button { display: inline-flex; align-items: center; }
+.ed-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: 0 0 0 1px var(--line); vertical-align: -1px; margin-right: 6px; }
+.ed-total { font-size: var(--fs-sm); color: var(--muted); }
+.ed-total.warn { color: var(--warn, var(--fg)); }
+
+/* ---- gradient editor ---- */
+.ge { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* The bar and the stop row share a side margin of half a stop, so a stop at 0 or 100% stays inside. */
+.ge-bar, .ge-stops { margin-left: 12px; margin-right: 12px; }
+.ge-bar { position: relative; height: 28px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; cursor: copy; touch-action: none; }
+.ge-bar > span { position: absolute; inset: 0; }
+.ge-stops { position: relative; height: 26px; margin-top: -6px; touch-action: none; }
+.ge-stop {
+  position: absolute; top: 0; width: 24px; height: 26px; margin-left: -12px; padding: 0; border: 0; background: transparent; cursor: ew-resize; touch-action: none;
+  display: grid; place-items: end center;
+}
+.ge-stop > span { display: block; width: 16px; height: 16px; border-radius: 3px; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line-strong); }
+.ge-stop.on > span { box-shadow: 0 0 0 2px var(--acc); }
+.ge-stop:focus-visible > span { outline: 2px solid var(--acc); outline-offset: 2px; }
+.ge-stop.ghost { opacity: 0.3; }
+.ge-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; color: var(--muted); }
+.ge-grid > .numfield, .ge-grid > select { justify-self: start; }
+.ge-grid > select { min-width: 140px; max-width: 100%; }
+.ge-grid > .inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ge-acts { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---- pattern and lookup lists ---- */
+.lut-list { display: flex; flex-direction: column; gap: 2px; }
+.lut-item { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lut-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--fg); text-align: left; }
+.lut-pick:hover { background: var(--panel3); }
+.lut-pick[aria-checked="true"] { background: var(--acc-soft); }
+.lut-pick > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lut-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.lut-pick[aria-checked="true"] .lut-dot { box-shadow: inset 0 0 0 3px var(--acc); }
+
+/* ---- liquify workspace (full-screen sheet) ---- */
+.modal-layer[data-testid="liquify-layer"] {
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  place-items: stretch;
+}
+.modal[data-testid="liquify"] { width: 100% !important; height: 100%; max-height: none; }
+.modal[data-testid="liquify"] .modal-body { flex: 1; min-height: 0; padding: 0 12px 0 16px; overflow: hidden; display: flex; }
+.lq-body { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 16px; }
+.lq-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
+.lq-side .fx-param { padding: 0; grid-template-columns: 64px minmax(0, 1fr); }
+.lq-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.lq-tools > button { justify-content: center; min-height: 32px; }
+/* Seven tools in two columns: the last one spans the row rather than sitting alone at half width. */
+.lq-tools > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lq-stage { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.lq-pic { position: relative; }
+.lq-view, .lq-over { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lq-view { image-rendering: auto; }
+.lq-over { cursor: none; touch-action: none; outline: none; }
+.lq-over:focus-visible { box-shadow: 0 0 0 2px var(--acc); }
+@media (max-width: 819px), (pointer: coarse) {
+  .lq-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+  .lq-stage { order: -1; min-height: 200px; }
+  .lq-side { max-height: 38vh; }
+  .lq-tools > button { min-height: 44px; }
+  .lq-side .fx-slider { height: 44px; }
+  .lq-side .toggle { min-height: 44px; }
+  .modal[data-testid="liquify"] .modal-foot .btn { min-height: 44px; }
+}
+
+/* ---- compact: 44 px targets ---- */
+.editor.compact .ed .ib.sm, html[data-layout="compact"] .ge .ib.sm { width: 44px; height: 44px; }
+.editor.compact .lv-track { height: 44px; }
+.editor.compact .lv-h { width: 44px; height: 44px; margin-left: -22px; }
+.editor.compact .cb-row { min-height: 44px; }
+html[data-layout="compact"] .ge-stops { height: 44px; }
+html[data-layout="compact"] .ge-bar, html[data-layout="compact"] .ge-stops { margin-left: 22px; margin-right: 22px; }
+html[data-layout="compact"] .ge-stop { width: 44px; height: 44px; margin-left: -22px; }
+html[data-layout="compact"] .ge-bar { height: 36px; }
+html[data-layout="compact"] .lut-pick { min-height: 44px; }
+.editor.compact .ed-pt-hit { r: 22; }

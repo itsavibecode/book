@@ -139,7 +139,7 @@ export function AssetChip({ tab, kind, value, onChange, label, testid, setVia }:
       </button>
       {at && (
         <Popover anchor={at} onClose={close} label={label} width={Picker ? 360 : 280} testid="asset-pop">
-          {Picker ? <Picker tab={tab} kind={kind} value={value} onChange={(id) => { onChange(id); }} onClose={close} label={label} /> : kind === 'pattern' ? (
+          {Picker ? <Picker tab={tab} kind={kind} value={value} onChange={(id) => { onChange(id); }} onClose={close} label={label} setVia={setVia} /> : kind === 'pattern' ? (
             <>
               <div class="fx-pop-title">Patterns</div>
               <div class="fx-swatches" role="listbox" aria-label="Patterns">

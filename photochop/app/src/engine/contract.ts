@@ -30,7 +30,7 @@ import type {
 // Split for size; every name below is part of the contract and exported from here.
 export type {
   BrushParams, BrushStrokeLike, ColorRangeOptions, EffectDefinition, EffectParamSpec, LiquifyLike,
-  MagneticLassoLike, MaskEditSession, QuickSelectLike, RefineOptions, StrokePoint, WandOptions,
+  MagneticLassoLike, MaskEditSession, ParamScalar, QuickSelectLike, RefineOptions, StrokePoint, WandOptions,
 } from './contract-tools';
 export type {
   AutosaveLike, ExportFormat, ExportOptions, ExportResult, ImportedImage, IoApi, LossItem, SaveState,

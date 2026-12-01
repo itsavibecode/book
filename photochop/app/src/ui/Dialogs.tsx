@@ -9,6 +9,7 @@ import { ExportSheet } from './ExportSheet';
 import { NewDocSheet } from './NewDocSheet';
 import { PresetsSheet } from './effects/PresetsSheet';
 import { WatermarkSheet } from './effects/WatermarkSheet';
+import { LiquifySheet } from './effects/editors/LiquifySheet';
 import { SelectionDialog } from './select/SelectionDialog';
 import { TxDialogHost } from './transform/TxDialogs';
 import { setAids, viewAids } from '@/app/guides';
@@ -137,6 +138,7 @@ export function ModalHost() {
           case 'watermark': return <WatermarkSheet key="watermark" top={top} />;
           case 'sel': return <SelectionDialog key={`sel-${m.which}`} which={m.which} top={top} />;
           case 'tx': return <TxDialogHost key={`tx-${m.which}-${m.guideId ?? ''}`} which={m.which} top={top} guideId={m.guideId} />;
+          case 'liquify': return <LiquifySheet key={`liquify-${m.tabKey}-${m.nodeId}`} top={top} tabKey={m.tabKey} nodeId={m.nodeId} effectId={m.effectId} />;
           case 'confirm': return <ConfirmDialog key={`confirm-${i}`} spec={m} top={top} />;
           default: return null;
         }

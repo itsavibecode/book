@@ -51,7 +51,7 @@ export const patternOverlay: EffectModule = {
     summary: 'Tiles a pattern over the layer: paper grain, fabric, stripes or any texture you add.',
     params: [
       modeParam('normal', 'Normal shows the pattern as it is; Multiply or Overlay add its texture to the layer\'s own colours.'),
-      { key: 'pattern', label: 'Pattern', kind: 'asset', default: { asset: '' }, why: 'The tile to repeat. Add your own from any image, or pick a built-in one.' },
+      { key: 'pattern', label: 'Pattern', kind: 'asset', assetKind: 'pattern', default: { asset: '' }, why: 'The tile to repeat. Add your own from any image, or pick a built-in one.' },
       { key: 'scale', label: 'Scale', kind: 'number', min: 1, max: 1000, step: 1, unit: '%', default: 100, scalesWithSize: true, why: 'Size of each tile. At 100 percent one tile pixel is one image pixel, the sharpest setting.' },
       { key: 'angle', label: 'Angle', kind: 'angle', min: -180, max: 180, step: 1, unit: 'deg', default: 0, why: 'Turns the pattern, for diagonal stripes or a weave that does not line up with the canvas edges.' },
     ],

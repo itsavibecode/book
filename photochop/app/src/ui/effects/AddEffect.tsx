@@ -19,7 +19,8 @@ export function usable(def: EffectDefinition): boolean {
 }
 
 export function effectChoices(mode: AddMode): EffectDefinition[] {
-  const list = definitions(mode === 'style' ? ['style'] : ['adjust', 'filter']).filter(usable);
+  // Liquify paints a layer's own pixels, so it cannot be an adjustment layer.
+  const list = definitions(mode === 'style' ? ['style'] : ['adjust', 'filter']).filter((d) => usable(d) && !(mode === 'adjustmentLayer' && d.editor === 'liquify'));
   const rank = (c: string) => { const i = ORDER.indexOf(c); return i < 0 ? ORDER.length : i; };
   return list.sort((a, b) => rank(a.category) - rank(b.category) || a.name.localeCompare(b.name));
 }

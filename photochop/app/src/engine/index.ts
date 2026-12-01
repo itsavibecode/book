@@ -98,6 +98,8 @@ export const copyPixels: EngineApi['copyPixels'] = copyPx;
 export const listEffects: EngineApi['listEffects'] = fx.listEffects;
 export const getEffect: EngineApi['getEffect'] = fx.getEffect;
 export const createEffect: EngineApi['createEffect'] = fx.createEffect;
+/** 0.3.0 follow-up: whether a param's control applies (its showWhen condition holds). */
+export const paramApplies = fx.paramApplies;
 export const createAdjustmentNode: EngineApi['createAdjustmentNode'] = documentMod.createAdjustmentNode;
 export const createFillNode: EngineApi['createFillNode'] = documentMod.createFillNode;
 export const defaultGradients: EngineApi['defaultGradients'] = () => fx.defaultGradients();

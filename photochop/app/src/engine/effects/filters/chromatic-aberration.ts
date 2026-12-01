@@ -47,7 +47,7 @@ export const chromaticAberration: EffectModule = {
     params: [
       { key: 'amount', label: 'Amount', kind: 'number', min: -30, max: 30, step: 0.5, unit: 'px', default: 4, scalesWithSize: true, why: 'How far red and blue separate (at the corners for radial). Negative swaps which side gets red.' },
       { key: 'mode', label: 'Direction', kind: 'select', default: 'lateral', options: [['lateral', 'Along an angle'], ['radial', 'From the centre']], why: 'Along an angle shifts the whole layer one way, like a glitch; from the centre grows towards the corners, like a real lens.' },
-      { key: 'angle', label: 'Angle', kind: 'angle', min: -180, max: 180, step: 1, unit: '°', default: 0, why: 'Direction of the split when shifting along an angle. 0 separates left and right.' },
+      { key: 'angle', label: 'Angle', kind: 'angle', min: -180, max: 180, step: 1, unit: '°', default: 0, showWhen: { key: 'mode', is: 'lateral' }, why: 'Direction of the split when shifting along an angle. 0 separates left and right.' },
     ],
     describe: (p) => `${fmt(num(p, 'amount'))} px, ${p.mode === 'radial' ? 'radial' : `${fmt(num(p, 'angle'))}°`}`,
   },

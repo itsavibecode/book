@@ -39,6 +39,12 @@ function registerOne(mod: EffectModule): void {
     if (keys.has(p.key)) throw new Error(`Effect '${t}' has two params called '${p.key}'`);
     keys.add(p.key);
     if (!p.why) throw new Error(`Effect '${t}' param '${p.key}' needs a why tooltip`);
+    if (p.kind === 'asset' && !p.assetKind) throw new Error(`Effect '${t}' asset param '${p.key}' needs an assetKind`);
+  }
+  for (const p of mod.def.params) {
+    if (p.showWhen && (!keys.has(p.showWhen.key) || p.showWhen.key === p.key)) {
+      throw new Error(`Effect '${t}' param '${p.key}' shows when '${p.showWhen.key}', which is not another param`);
+    }
   }
   defs.set(t, mod.def);
   impls.set(t, mod.impl);
@@ -98,6 +104,19 @@ export function structuredCloneish<T>(v: T): T {
     return o as T;
   }
   return v;
+}
+
+/**
+ * Whether a param's control applies with these params (its showWhen condition, if any, holds).
+ * A missing controlling param counts as its default.
+ */
+export function paramApplies(def: EffectDefinition, spec: EffectParamSpec, params: Record<string, EffectValue>): boolean {
+  const w = spec.showWhen;
+  if (!w) return true;
+  const ctl = def.params.find((p) => p.key === w.key);
+  const v = params[w.key] ?? ctl?.default;
+  const list: readonly unknown[] = Array.isArray(w.is) ? w.is : [w.is];
+  return list.includes(v);
 }
 
 export function createEffect(type: string): Effect {

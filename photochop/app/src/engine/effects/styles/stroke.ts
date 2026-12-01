@@ -104,7 +104,7 @@ export const stroke: EffectModule = {
       { key: 'position', label: 'Position', kind: 'select', options: [['outside', 'Outside'], ['inside', 'Inside'], ['centre', 'Centre']], default: 'outside', group: 'Structure', why: 'Outside keeps every pixel of the layer visible; Inside keeps the outline within the layer\'s edge; Centre straddles it.' },
       modeParam('normal', 'Normal paints the outline flat; other modes let the layer or backdrop show through it.'),
       ...fillParams([255, 0, 0, 255], BLACK_TO_WHITE, 'Outline colour. Pick a colour that contrasts with what sits behind the layer.'),
-      { key: 'alignWithLayer', label: 'Align with layer', kind: 'bool', default: true, why: 'For a gradient outline: on fits the gradient to the layer, off spans the canvas.' },
+      { key: 'alignWithLayer', label: 'Align with layer', kind: 'bool', default: true, showWhen: { key: 'fillType', is: 'gradient' }, why: 'For a gradient outline: on fits the gradient to the layer, off spans the canvas.' },
     ],
     describe: (p) => `${Math.round(num(p, 'size', 3))} px, ${POS_LABEL[(typeof p.position === 'string' && p.position in POS_LABEL ? p.position : 'outside') as Position]}`,
   },

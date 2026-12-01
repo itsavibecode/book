@@ -52,7 +52,10 @@ function addEffect(doc: DocumentLike, nodeId: NodeId, effect: Effect, index?: nu
   if (def?.kind === 'style' && !def.multiple && node.effects.some((e) => e.type === effect.type)) {
     throw new Error(`This layer already has a ${def.name.toLowerCase()}`);
   }
-  const copy = cloneEffect(effect, true);
+  // Keeps the given id (createEffect makes a unique one), so the caller knows what it added. Only
+  // an id already on this node (a duplicate of one of its own effects) gets a fresh one.
+  const clash = node.effects.some((e) => e.id === effect.id) || (node.type === 'adjustment' && node.effect.id === effect.id);
+  const copy = cloneEffect(effect, !clash);
   return stackCommand(`Add ${def ? def.name.toLowerCase() : 'effect'}`, nodeId, (list) => {
     const at = index === undefined ? list.length : Math.max(0, Math.min(list.length, Math.round(index)));
     list.splice(at, 0, copy);

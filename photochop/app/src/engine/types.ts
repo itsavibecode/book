@@ -42,13 +42,14 @@ export const BLEND_MODES_IMPLEMENTED: readonly BlendMode[] = [
   'hue', 'saturation', 'color', 'luminosity',
 ];
 
+/** What the UI shows for each mode: British spelling, sentence case. The single source for every blend list. */
 export const BLEND_MODE_LABELS: Record<BlendMode, string> = {
   'normal': 'Normal', 'dissolve': 'Dissolve',
-  'darken': 'Darken', 'multiply': 'Multiply', 'color-burn': 'Color burn', 'linear-burn': 'Linear burn', 'darker-color': 'Darker color',
-  'lighten': 'Lighten', 'screen': 'Screen', 'color-dodge': 'Color dodge', 'linear-dodge': 'Linear dodge (add)', 'lighter-color': 'Lighter color',
+  'darken': 'Darken', 'multiply': 'Multiply', 'color-burn': 'Colour burn', 'linear-burn': 'Linear burn', 'darker-color': 'Darker colour',
+  'lighten': 'Lighten', 'screen': 'Screen', 'color-dodge': 'Colour dodge', 'linear-dodge': 'Linear dodge (add)', 'lighter-color': 'Lighter colour',
   'overlay': 'Overlay', 'soft-light': 'Soft light', 'hard-light': 'Hard light', 'vivid-light': 'Vivid light', 'linear-light': 'Linear light', 'pin-light': 'Pin light', 'hard-mix': 'Hard mix',
   'difference': 'Difference', 'exclusion': 'Exclusion', 'subtract': 'Subtract', 'divide': 'Divide',
-  'hue': 'Hue', 'saturation': 'Saturation', 'color': 'Color', 'luminosity': 'Luminosity',
+  'hue': 'Hue', 'saturation': 'Saturation', 'color': 'Colour', 'luminosity': 'Luminosity',
 };
 
 export type NodeType = 'raster' | 'text' | 'shape' | 'group' | 'adjustment' | 'fill';

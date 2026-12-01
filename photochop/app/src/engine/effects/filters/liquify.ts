@@ -58,7 +58,7 @@ export const liquify: EffectModule = {
     summary: 'Push, bloat, pucker and twirl parts of the layer by hand; stays re-editable.',
     params: [
       {
-        key: 'field', label: 'Displacement', kind: 'asset', default: { asset: '' },
+        key: 'field', label: 'Displacement', kind: 'asset', assetKind: 'field', default: { asset: '' },
         why: 'The brush strokes made in the Liquify workspace. Open the workspace again to keep editing them.',
       },
     ],

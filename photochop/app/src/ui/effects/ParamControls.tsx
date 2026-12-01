@@ -3,7 +3,7 @@
 // A slider drag is one undo step (one merge key per gesture) and runs with interactive quality.
 import type { CSSProperties } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { commands as cmds, type Effect, type EffectDefinition, type EffectParamSpec, type EffectValue, type GradientDef, type NodeId, type RGBA } from '@/engine';
+import { commands as cmds, paramApplies, type Effect, type EffectDefinition, type EffectParamSpec, type EffectValue, type GradientDef, type NodeId, type RGBA } from '@/engine';
 import { cssOf } from '@/app/colour';
 import { newMergeKey } from '@/app/effectOps';
 import type { DocTab } from '@/app/state';
@@ -41,17 +41,10 @@ function decimalsOf(step: number | undefined): number {
   return Math.min(3, Math.max(1, Math.ceil(-Math.log10(step) - 1e-9)));
 }
 
-function assetKindOf(spec: EffectParamSpec): AssetKind | null {
-  const k = spec.key.toLowerCase();
-  if (k.includes('lut') || k.includes('cube')) return 'lut';
-  if (k.includes('pattern')) return 'pattern';
-  return null;
-}
-
 /** Whether a param gets a generated control (custom points and liquify fields need an editor). */
 export function generatable(spec: EffectParamSpec): boolean {
   if (spec.kind === 'custom') return false;
-  if (spec.kind === 'asset') return assetKindOf(spec) !== null;
+  if (spec.kind === 'asset') return spec.assetKind === 'lut' || spec.assetKind === 'pattern';
   return true;
 }
 
@@ -110,7 +103,7 @@ function Param({ spec, p }: { spec: EffectParamSpec; p: ParamProps }) {
       ctl = <GradientChip tab={p.tab} value={v as GradientDef} label={`${spec.label} of ${p.def.name}`} beginDrag={p.drag.begin} endDrag={p.drag.end} onChange={(g, k) => set(g, k)} testid={tid} />;
       break;
     case 'asset': {
-      const kind = assetKindOf(spec)!;
+      const kind = spec.assetKind as AssetKind;
       const id = (v as { asset?: string })?.asset ?? '';
       ctl = (
         <AssetChip
@@ -124,16 +117,19 @@ function Param({ spec, p }: { spec: EffectParamSpec; p: ParamProps }) {
       return null;
   }
   return (
-    <div class="fx-param">
+    <div class="fx-param" data-param={spec.key}>
       <span class="fx-param-label" {...tip(spec.label, spec.why, undefined, 'left')}>{spec.label}</span>
       <span class="fx-param-ctl">{ctl}</span>
     </div>
   );
 }
 
-/** Params in spec order, split into their `group`s. With several groups only the first starts open. */
+/**
+ * Params in spec order, split into their `group`s. With several groups only the first starts open.
+ * A param whose showWhen condition is false (Stroke's gradient while Fill is Colour) is left out.
+ */
 export function GeneratedControls({ p, only, skip }: { p: ParamProps; only?: string[]; skip?: string[] }) {
-  const specs = p.def.params.filter((s) => generatable(s) && (!only || only.includes(s.key)) && !skip?.includes(s.key));
+  const specs = p.def.params.filter((s) => generatable(s) && (!only || only.includes(s.key)) && !skip?.includes(s.key) && paramApplies(p.def, s, p.effect.params));
   const groups: Array<{ name: string; specs: EffectParamSpec[] }> = [];
   for (const s of specs) {
     const name = s.group ?? '';

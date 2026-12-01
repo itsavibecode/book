@@ -10,7 +10,7 @@ import {
 import { setActiveNode } from './docs';
 import { repaint } from './guides';
 import { activeNode, addNodeHere } from './layerOps';
-import { activeTab, compact, foreground, sheetState, toast, type DocTab } from './state';
+import { activeTab, compact, foreground, openModal, sheetState, toast, type DocTab } from './state';
 import { errorText } from './util';
 
 /** The effect whose controls are open in the Inspector (one at a time). */
@@ -59,16 +59,26 @@ export function addEffect(tab: DocTab, nodeId: NodeId, type: string, params?: Re
   const n = doc.getNode(nodeId);
   const def = getEffect(type);
   if (!n || !def) return null;
+  // Liquify has nothing to show until it is painted: open the workspace; Apply adds the effect.
+  if (def.editor === 'liquify' && !params) { openLiquify(tab, nodeId, null); return null; }
   let e: Effect;
   try { e = createEffect(type); } catch (err) { toast(errorText(err), 'error'); return null; }
   if (params) e.params = { ...e.params, ...params };
   // New effects go to the end of the list, which the UI shows at the bottom of their section,
   // so they run last (adjust and filter) and the existing look is kept as the input.
-  const before = new Set(n.effects.map((x) => x.id));
+  // addEffect keeps the id createEffect made, so the new row can be opened straight away.
   if (!run(() => doc.history.push(cmds.addEffect(doc, nodeId, e)))) return null;
-  const added = doc.getNode(nodeId)?.effects.find((x) => !before.has(x.id));
-  if (added) { openEffectId.value = added.id; revealInspector(); }
-  return added?.id ?? null;
+  openEffectId.value = e.id;
+  revealInspector();
+  return e.id;
+}
+
+/** Opens the Liquify workspace for a layer (effectId null: a new liquify effect on Apply). */
+export function openLiquify(tab: DocTab, nodeId: NodeId, effectId: string | null): void {
+  const n = tab.doc.getNode(nodeId);
+  if (!n) return;
+  if (n.type === 'adjustment') { toast('Liquify works on a layer\'s own pixels; select a pixel, text, shape or fill layer'); return; }
+  openModal({ kind: 'liquify', tabKey: tab.key, nodeId, effectId });
 }
 
 export function removeEffect(tab: DocTab, nodeId: NodeId, effectId: string): void {
@@ -82,7 +92,7 @@ export function duplicateEffect(tab: DocTab, nodeId: NodeId, effectId: string): 
   const e = n ? findEffect(n, effectId) : undefined;
   if (!n || !e) return;
   const at = n.effects.findIndex((x) => x.id === effectId);
-  run(() => tab.doc.history.push(cmds.addEffect(tab.doc, nodeId, { ...e, params: structuredClone(e.params) }, at < 0 ? 0 : at)));
+  run(() => tab.doc.history.push(cmds.addEffect(tab.doc, nodeId, { ...e, id: newId(), params: structuredClone(e.params) }, at < 0 ? 0 : at)));
 }
 
 /** Back to the defaults of a new effect (amount included), as one step. */
@@ -145,16 +155,15 @@ export function copyEffects(id?: NodeId): void {
   toast(`Copied ${list.length} ${list.length === 1 ? 'effect' : 'effects'}`);
 }
 
-/** Pastes the copied effects after the layer's own (Photoshop replaces styles; we keep both, so nothing is lost silently). */
+/** Replaces the layer's whole stack with the copied effects (setEffects), as one undo step. */
 export function pasteEffects(id?: NodeId): void {
   const tab = tabOrToast();
   const n = id && tab ? tab.doc.getNode(id) : activeNode(tab);
   const clip = fxClipboard.peek();
   if (!tab || !n) return;
   if (!clip?.length) { toast('Copy effects from a layer first'); return; }
-  const single = new Set(clip.filter((e) => getEffect(e.type)?.kind === 'style' && !getEffect(e.type)?.multiple).map((e) => e.type));
-  const kept = n.effects.filter((e) => !single.has(e.type));
-  run(() => tab.doc.history.push(cmds.setEffects(tab.doc, n.id, [...kept, ...cloneList(clip)])));
+  const list = cloneList(clip).map((e) => ({ ...e, id: newId() }));
+  run(() => tab.doc.history.push(cmds.setEffects(tab.doc, n.id, list)));
 }
 
 export function clearEffects(id?: NodeId): void {
@@ -267,10 +276,9 @@ export function autoCorrect(kind: keyof typeof AUTO_NAMES): void {
   let list: Effect[];
   try { list = autoParams(tab.compositor, tab.doc, kind, n.id); } catch (e) { toast(errorText(e), 'error'); return; }
   if (!list.length) { toast('This layer already uses the full range; nothing to correct'); return; }
-  const before = new Set(n.effects.map((e) => e.id));
   if (run(() => tab.doc.history.push(cmds.batch(AUTO_NAMES[kind], list.map((e) => cmds.addEffect(tab.doc, n.id, e)))))) {
-    const added = tab.doc.getNode(n.id)?.effects.find((e) => !before.has(e.id));
-    if (added) { openEffectId.value = added.id; revealInspector(); }
+    openEffectId.value = list[0].id;
+    revealInspector();
   }
 }
 

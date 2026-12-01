@@ -72,6 +72,20 @@ describe('effect commands undo exactly', () => {
     expect(MERGE_WINDOW_MS).toBeGreaterThan(0);
   });
 
+  it('addEffect keeps the id it is given; only a clash on the same layer gets a new one', () => {
+    const { doc, layer } = setup();
+    const inv = createEffect('invert');
+    doc.history.push(commands.addEffect(doc, layer.id, inv));
+    expect(layer.effects[0].id).toBe(inv.id);
+    expect(layer.effects[0]).not.toBe(inv);
+    doc.history.push(commands.addEffect(doc, layer.id, { ...inv }));
+    expect(layer.effects).toHaveLength(2);
+    expect(layer.effects[1].id).not.toBe(inv.id);
+    doc.history.undo();
+    doc.history.redo();
+    expect(layer.effects[0].id).toBe(inv.id);
+  });
+
   it("updateEffect edits an adjustment layer's own effect", () => {
     const { doc } = setup();
     const adj = createAdjustmentNode('Blur', 'gaussianBlur');

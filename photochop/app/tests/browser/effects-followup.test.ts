@@ -56,7 +56,7 @@ function localMod(type: string, withKey: boolean): EffectModule {
 }
 
 const needsLut: EffectModule = {
-  def: { type: 'fuNeedsLut', kind: 'adjust', name: 'Needs LUT', category: 'Colour', summary: 't', describe: () => '', params: [{ key: 'lut', label: 'L', kind: 'asset', default: { asset: '' }, why: 'test param' }] },
+  def: { type: 'fuNeedsLut', kind: 'adjust', name: 'Needs LUT', category: 'Colour', summary: 't', describe: () => '', params: [{ key: 'lut', label: 'L', kind: 'asset', assetKind: 'lut', default: { asset: '' }, why: 'test param' }] },
   impl: {
     kind: 'adjust',
     prepare: (p) => (p.lut as { asset: string }).asset,

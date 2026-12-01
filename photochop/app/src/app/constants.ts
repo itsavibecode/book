@@ -1,7 +1,7 @@
 // The one place the name and version live. Everything that displays either reads from here
 // (title, meta app-version, About, status bar, README is updated by hand at release).
 export const APP_NAME = 'PhotoChop';
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 export const APP_BASE = '/photochop/';
 export const APP_URL = 'https://bookhockeys.com/photochop/';
 export const APP_TAGLINE = 'Layers, masks and live effects. Nothing leaves your device.';

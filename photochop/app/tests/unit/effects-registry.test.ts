@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createAdjustmentNode, createEffect, getEffect, listEffects } from '@/engine';
+import { BLEND_MODE_LABELS, createAdjustmentNode, createEffect, getEffect, listEffects, paramApplies } from '@/engine';
 import { registerEffect, unregisterEffect, validateEffect, validateEffects } from '@/engine/effects/registry';
 import { planStack } from '@/engine/effects/stack';
 import { EffectCache } from '@/engine/effects/cache';
@@ -66,6 +66,47 @@ describe('effect registry', () => {
     registerEffect(testAdjust('tDup'));
     expect(() => registerEffect(testAdjust('tDup'))).toThrow('registered twice');
     expect(() => registerEffect(testAdjust('tWhy', { params: [{ key: 'k', label: 'K', kind: 'number', default: 1, why: '' }] }))).toThrow('why');
+  });
+
+  it('asset params name their asset kind; showWhen must point at another param', () => {
+    for (const d of listEffects()) {
+      for (const p of d.params) {
+        if (p.kind === 'asset') expect(['lut', 'pattern', 'field'], `${d.type}.${p.key}`).toContain(p.assetKind);
+        if (p.showWhen) expect(d.params.some((q) => q.key === p.showWhen!.key && q.key !== p.key), `${d.type}.${p.key}`).toBe(true);
+      }
+    }
+    expect(getEffect('colourLookup')!.params[0].assetKind).toBe('lut');
+    expect(getEffect('patternOverlay')!.params.find((p) => p.key === 'pattern')!.assetKind).toBe('pattern');
+    expect(getEffect('liquify')!.params[0].assetKind).toBe('field');
+    expect(() => registerEffect(testAdjust('tWhy', { params: [{ key: 'a', label: 'A', kind: 'asset', default: { asset: '' }, why: 'a long enough reason' }] }))).toThrow('assetKind');
+    expect(() => registerEffect(testAdjust('tA', { params: [{ key: 'a', label: 'A', kind: 'number', default: 1, why: 'a long enough reason', showWhen: { key: 'nope', is: 1 } }] }))).toThrow('not another param');
+  });
+
+  it('paramApplies follows showWhen, using the default when the controlling param is missing', () => {
+    const stroke = getEffect('stroke')!;
+    const spec = (d: typeof stroke, k: string) => d.params.find((p) => p.key === k)!;
+    expect(paramApplies(stroke, spec(stroke, 'color'), {})).toBe(true);
+    expect(paramApplies(stroke, spec(stroke, 'gradient'), {})).toBe(false);
+    expect(paramApplies(stroke, spec(stroke, 'gradient'), { fillType: 'gradient' })).toBe(true);
+    expect(paramApplies(stroke, spec(stroke, 'color'), { fillType: 'gradient' })).toBe(false);
+    expect(paramApplies(stroke, spec(stroke, 'size'), { fillType: 'gradient' })).toBe(true);
+    const pf = getEffect('photoFilter')!;
+    expect(paramApplies(pf, spec(pf, 'colour'), { filter: 'custom' })).toBe(true);
+    expect(paramApplies(pf, spec(pf, 'colour'), { filter: 'warming85' })).toBe(false);
+    const mix = getEffect('channelMixer')!;
+    expect(paramApplies(mix, spec(mix, 'greyRed'), { monochrome: true })).toBe(true);
+    expect(paramApplies(mix, spec(mix, 'redRed'), { monochrome: true })).toBe(false);
+    const bevel = getEffect('bevel')!;
+    expect(paramApplies(bevel, spec(bevel, 'angle'), {})).toBe(false);
+    expect(paramApplies(bevel, spec(bevel, 'altitude'), { useGlobalLight: false })).toBe(true);
+  });
+
+  it('blend mode labels are British, sentence case, and shared with the style selects', () => {
+    expect(BLEND_MODE_LABELS['color-burn']).toBe('Colour burn');
+    expect(BLEND_MODE_LABELS.color).toBe('Colour');
+    for (const l of Object.values(BLEND_MODE_LABELS)) expect(l).not.toMatch(/color|Color/);
+    const mode = getEffect('dropShadow')!.params.find((p) => p.key === 'mode')!;
+    expect(mode.options!.find(([v]) => v === 'darker-color')![1]).toBe('Darker colour');
   });
 
   it('adjustment layers take adjust and filter effects only', () => {

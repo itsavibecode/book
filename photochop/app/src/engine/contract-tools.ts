@@ -120,7 +120,18 @@ export interface EffectParamSpec {
   group?: string;
   /** Foundation addition: a length in document pixels. resizeImage and transformNodes scale it with the content (number params only). */
   scalesWithSize?: boolean;
+  /**
+   * 0.3.0: the control only matters while param `key` has one of `is` (its default counts when
+   * the param is missing), e.g. Stroke's gradient only when Fill is 'gradient'. The UI hides it
+   * otherwise. The value is still stored and kept.
+   */
+  showWhen?: { key: string; is: ParamScalar | readonly ParamScalar[] };
+  /** 0.3.0, kind 'asset' only (required there): which kind of asset the id must point at. */
+  assetKind?: 'lut' | 'pattern' | 'field';
 }
+
+/** A select, toggle or number value a showWhen condition compares with. */
+export type ParamScalar = string | number | boolean;
 
 export interface EffectDefinition {
   type: string;

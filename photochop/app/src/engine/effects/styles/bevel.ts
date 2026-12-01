@@ -179,7 +179,7 @@ export const bevel: EffectModule = {
       { key: 'size', label: 'Size', kind: 'number', min: 0, max: 250, step: 1, unit: 'px', default: 5, scalesWithSize: true, group: 'Structure', why: 'Width of the sloped edge.' },
       { key: 'soften', label: 'Soften', kind: 'number', min: 0, max: 16, step: 1, unit: 'px', default: 0, scalesWithSize: true, group: 'Structure', why: 'Blurs the surface to remove facets and ridges, for a softer, moulded look.' },
       ...lightParams('Shading'),
-      { key: 'altitude', label: 'Altitude', kind: 'number', min: 0, max: 90, step: 1, unit: 'deg', default: 30, group: 'Shading', why: 'Height of the light above the surface: low light gives strong contrast, high light flattens it. Used when global light is off.' },
+      { key: 'altitude', label: 'Altitude', kind: 'number', min: 0, max: 90, step: 1, unit: 'deg', default: 30, group: 'Shading', showWhen: { key: 'useGlobalLight', is: false }, why: 'Height of the light above the surface: low light gives strong contrast, high light flattens it. Used when global light is off.' },
       { key: 'highlightMode', label: 'Highlight mode', kind: 'select', options: BLEND_OPTIONS, default: 'screen', group: 'Shading', why: 'How the highlight mixes in. Screen only lightens.' },
       colourParam([255, 255, 255, 255], 'Colour of the lit slopes. A warm tint suggests sunlight.', 'highlightColor', 'Highlight colour', 'Shading'),
       { key: 'highlightOpacity', label: 'Highlight opacity', kind: 'number', min: 0, max: 100, step: 1, unit: '%', default: 75, group: 'Shading', why: 'Strength of the highlight on its own, without changing the shadow.' },

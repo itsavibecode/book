@@ -1,6 +1,6 @@
 // Blend mode select with all 27 modes in Photoshop's groups, plus the Layers panel strip that
 // holds it with Opacity and Fill.
-import { BLEND_MODES_IMPLEMENTED, type AnyNode, type BlendMode } from '@/engine';
+import { BLEND_MODE_LABELS, BLEND_MODES_IMPLEMENTED, type AnyNode, type BlendMode } from '@/engine';
 import { setLayerProps } from '@/app/layerOps';
 import { docVersion, type DocTab } from '@/app/state';
 import { NumberField } from '../primitives/controls';
@@ -14,15 +14,6 @@ export const BLEND_GROUPS: Array<{ name: string; modes: BlendMode[] }> = [
   { name: 'Compare', modes: ['difference', 'exclusion', 'subtract', 'divide'] },
   { name: 'Colour', modes: ['hue', 'saturation', 'color', 'luminosity'] },
 ];
-
-export const BLEND_LABELS: Record<BlendMode, string> = {
-  normal: 'Normal', dissolve: 'Dissolve',
-  darken: 'Darken', multiply: 'Multiply', 'color-burn': 'Colour burn', 'linear-burn': 'Linear burn', 'darker-color': 'Darker colour',
-  lighten: 'Lighten', screen: 'Screen', 'color-dodge': 'Colour dodge', 'linear-dodge': 'Linear dodge (add)', 'lighter-color': 'Lighter colour',
-  overlay: 'Overlay', 'soft-light': 'Soft light', 'hard-light': 'Hard light', 'vivid-light': 'Vivid light', 'linear-light': 'Linear light', 'pin-light': 'Pin light', 'hard-mix': 'Hard mix',
-  difference: 'Difference', exclusion: 'Exclusion', subtract: 'Subtract', divide: 'Divide',
-  hue: 'Hue', saturation: 'Saturation', color: 'Colour', luminosity: 'Luminosity',
-};
 
 export function BlendSelect({ value, onChange, label = 'Blend mode', why, width, testid }: {
   value: BlendMode; onChange(m: BlendMode): void; label?: string; why?: string; width?: number; testid?: string;
@@ -38,7 +29,7 @@ export function BlendSelect({ value, onChange, label = 'Blend mode', why, width,
     >
       {BLEND_GROUPS.map((g) => (
         <optgroup key={g.name} label={g.name}>
-          {g.modes.filter((m) => BLEND_MODES_IMPLEMENTED.includes(m)).map((m) => <option key={m} value={m}>{BLEND_LABELS[m]}</option>)}
+          {g.modes.filter((m) => BLEND_MODES_IMPLEMENTED.includes(m)).map((m) => <option key={m} value={m}>{BLEND_MODE_LABELS[m]}</option>)}
         </optgroup>
       ))}
     </select>

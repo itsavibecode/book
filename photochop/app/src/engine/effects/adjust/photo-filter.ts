@@ -29,7 +29,7 @@ export const photoFilter: EffectModule = {
     summary: 'Warms or cools the whole picture like a coloured filter on the lens.',
     params: [
       { key: 'filter', label: 'Filter', kind: 'select', options: OPTIONS, default: 'warming85', why: 'Warming fixes a blue daylight or shade cast; Cooling fixes orange indoor light; the others are moods. Custom uses the colour below.' },
-      { key: 'colour', label: 'Colour', kind: 'color', default: [236, 138, 0, 255], why: 'Only used with Custom colour: pick the tint you want to wash over the picture.' },
+      { key: 'colour', label: 'Colour', kind: 'color', default: [236, 138, 0, 255], showWhen: { key: 'filter', is: 'custom' }, why: 'Only used with Custom colour: pick the tint you want to wash over the picture.' },
       { key: 'density', label: 'Density', kind: 'number', min: 0, max: 100, step: 1, unit: '%', default: 25, why: 'How strong the filter is: a little corrects a cast, a lot makes an obvious colour mood.' },
       { key: 'preserveLuminosity', label: 'Preserve luminosity', kind: 'bool', default: true, why: 'Keep it on so the filter only changes colour; turn it off to let the filter darken the picture as a real gel would.' },
     ],
