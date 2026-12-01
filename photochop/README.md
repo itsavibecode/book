@@ -25,12 +25,28 @@ npm install
 npm run dev        # local dev server
 npm test           # Vitest: unit (Node) + browser (Chromium) projects
 npm run build      # writes ../index.html, ../assets, ../photochop.html, ../sw.js
-npm run e2e        # Playwright: smoke, offline, poster, selection and transform specs against a static server of the book repo
+npm run e2e        # Playwright: smoke, offline, poster, selection, transform, effects and editors specs against a static server of the book repo
 ```
 
 Releases bump `APP_VERSION` in `app/src/app/constants.ts` (the only place the version lives; the title, meta tag, About box and service-worker cache name read it), rebuild, and add an entry below. The name lives in `APP_NAME` in the same file plus the web manifest.
 
 ## Changelog
+
+### v0.3.0 - 2026-11-30 - Live effects
+
+Why: In most editors a filter is a one-way door: once you apply it, the original pixels are gone. This release makes every adjustment, filter and layer style a live effect that sits on the layer. Switch it off, change it next week, drag it into a different order, or copy it to another layer. Nothing is baked in until you choose Flatten.
+
+- **Effects.** 26 adjustments (levels, curves, hue and saturation, colour balance, black and white, colour lookup tables and more), 30 filters (blur, sharpen, noise, pixelate, stylise, distort and liquify) and 10 layer styles (shadows, glows, stroke, overlays, bevel, satin).
+- **Layers.** Adjustment layers and fill layers (solid, gradient, pattern), clipping masks, fill opacity, and all 27 blend modes.
+- **Tools around them.** A histogram, four auto corrections that each add an editable effect, photo presets you can save and share, a watermark tool, and a Before button to compare.
+- **Editors.** Dedicated editors for curves, levels, colour ranges, gradients and liquify.
+- **Known limits.**
+  - Speed has not been measured on real graphics hardware yet; every timing so far comes from a software renderer.
+  - The split compare view lags while you drag: its "before" side catches up once you let go.
+  - Reduce noise is not included.
+  - There is no control yet for the document's shared light angle; turn off "Use global light" on a style to set its own angle.
+  - The Curves and Levels histograms and eyedroppers read the layer before any of its effects, and the Liquify workspace shows the layer's own pixels, so effects earlier in the same stack are not taken into account there.
+  - Bevel has no contour or texture options, and stroke has no pattern fill.
 
 ### v0.2.0 - 2026-11-12 - Select and transform
 
