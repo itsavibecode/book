@@ -9,6 +9,7 @@ import {
 } from '@/app/state';
 import { Icon } from './icons';
 import { MainMenu } from './MainMenu';
+import { BeforeButton } from './effects/Compare';
 import { PopupMenu } from './primitives/PopupMenu';
 import { tip } from './primitives/Tooltip';
 
@@ -127,6 +128,7 @@ export function TopBar() {
       <div class="acts">
         <button type="button" class="ib" aria-label={undoLabel} disabled={!h?.canUndo} data-testid="undo" onClick={() => runCommand('edit.undo')} {...tip(undoLabel, undefined, shortcutOf('edit.undo'))}><Icon name="undo" /></button>
         <button type="button" class="ib" aria-label={redoLabel} disabled={!h?.canRedo} data-testid="redo" onClick={() => runCommand('edit.redo')} {...tip(redoLabel, undefined, shortcutOf('edit.redo'))}><Icon name="redo" /></button>
+        <BeforeButton />
         {!isCompact && <OnDeviceBadge />}
         <button
           type="button" class={isCompact ? 'ib' : 'btn ghost menu-btn'} aria-label="Menu" aria-haspopup="menu" data-testid="menu-button"

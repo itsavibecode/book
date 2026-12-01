@@ -10,6 +10,9 @@ import { errorText } from '@/app/util';
 import { IconButton } from './primitives/controls';
 import { PopupMenu, type MenuEntry } from './primitives/PopupMenu';
 import { LayerRow } from './LayerRow';
+import * as F from '@/app/effectOps';
+import { AddEffectPopover } from './effects/AddEffect';
+import { LayerBlendStrip } from './effects/BlendSelect';
 
 
 interface Row { node: AnyNode; depth: number }
@@ -40,6 +43,9 @@ export function LayersPanel() {
   const [filter, setFilter] = useState('');
   const [drag, setDrag] = useState<{ id: NodeId; over: NodeId | null; pos: 'above' | 'below' | 'into' | null } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; id: NodeId } | null>(null);
+  const [addAt, setAddAt] = useState<DOMRect | null>(null);
+  const [adjAt, setAdjAt] = useState<DOMRect | null>(null);
+  const suppressClick = useRef(false);
   const list = useRef<HTMLDivElement>(null);
   const press = useRef<null | { id: NodeId; x: number; y: number; touch: boolean; timer: ReturnType<typeof setTimeout> | null; started: boolean; long: boolean; off(): void }>(null);
   const dragRef = useRef(drag);
@@ -87,6 +93,23 @@ export function LayersPanel() {
   // moving opens the row menu instead), so a plain swipe still scrolls the list.
   const onPress = (node: AnyNode, e: PointerEvent) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button, input')) return;
+    // Alt-click on the line between two layers clips the upper one to the lower one (Photoshop).
+    if (e.altKey && !(e.target as HTMLElement).closest('.mask-wrap, .thumb-wrap')) {
+      const el = (e.currentTarget as HTMLElement | null) ?? (e.target as HTMLElement).closest<HTMLElement>('.layer-row');
+      const r = el?.getBoundingClientRect();
+      if (r) {
+        const f = (e.clientY - r.top) / r.height;
+        const i = rows.findIndex((x) => x.node.id === node.id);
+        const upper = f < 0.35 ? rows[i - 1]?.node : f > 0.65 ? node : null;
+        const lower = f < 0.35 ? node : rows[i + 1]?.node;
+        if (upper && lower && doc.parentOf(upper.id) === doc.parentOf(lower.id)) {
+          e.preventDefault();
+          suppressClick.current = true;
+          F.toggleClip(upper.id);
+          return;
+        }
+      }
+    }
     press.current?.off();
     const touch = e.pointerType !== 'mouse';
     const p = { id: node.id, x: e.clientX, y: e.clientY, touch, timer: null as ReturnType<typeof setTimeout> | null, started: false, long: false, off: () => {} };
@@ -133,8 +156,16 @@ export function LayersPanel() {
     { label: 'Rename', shortcut: shortcutOf('layer.rename'), run: () => { renameRequest.value = n.id; } },
     { label: 'Duplicate', shortcut: shortcutOf('layer.duplicate'), run: L.duplicateLayer },
     { label: 'Group', shortcut: shortcutOf('layer.group'), run: L.newGroup },
-    { label: 'Merge down', shortcut: shortcutOf('layer.mergeDown'), disabled: n.type === 'group', run: L.mergeDown },
-    { label: 'Rasterise', disabled: n.type === 'raster', run: () => L.rasterizeLayer(n.id) },
+    { label: 'Merge down', shortcut: shortcutOf('layer.mergeDown'), disabled: n.type === 'group' || n.type === 'adjustment', run: L.mergeDown },
+    { label: 'Rasterise', disabled: n.type === 'raster' || n.type === 'adjustment', run: () => L.rasterizeLayer(n.id) },
+    { kind: 'sep' },
+    { label: n.clip ? 'Release clipping mask' : 'Create clipping mask', shortcut: shortcutOf('layer.clip'), run: () => F.toggleClip(n.id), testid: 'menu-clip' },
+    { label: 'Copy effects', disabled: !n.effects.length, run: () => F.copyEffects(n.id), testid: 'menu-copy-fx' },
+    { label: 'Paste effects', disabled: !F.fxClipboard.value?.length, run: () => F.pasteEffects(n.id), testid: 'menu-paste-fx' },
+    { label: 'Clear effects', disabled: !n.effects.length, run: () => F.clearEffects(n.id), testid: 'menu-clear-fx' },
+    n.type === 'adjustment'
+      ? { label: 'Apply adjustment layer', run: F.applyAdjustmentLayer }
+      : { label: 'Flatten effects', disabled: !n.effects.length, run: F.flattenEffects },
     { kind: 'sep' },
     n.mask ? { label: n.maskEnabled ? 'Turn mask off' : 'Turn mask on', run: L.toggleMask } : { label: 'Add mask', run: () => L.addMask(false) },
     ...(n.mask ? [{ label: 'Delete mask', run: L.deleteMask } as MenuEntry] : doc.selection ? [{ label: 'Add mask from selection', run: () => L.addMask(true) } as MenuEntry] : []),
@@ -151,11 +182,12 @@ export function LayersPanel() {
       <div class="ph">
         <h2 class="ph-title">Layers</h2>
         <span class="spacer" />
-        <IconButton icon="plus" label="New layer" why="An empty pixel layer above the selected one, so painting never touches what is below" kbd={shortcutOf('layer.new')} small testid="add-layer" onClick={() => L.newLayer()} />
+        <IconButton icon="plus" label="Add" why="A new pixel layer, group, mask, adjustment layer or fill layer" small testid="add-layer" onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setAddAt(r); }} />
         <IconButton icon="folder" label="New group" why="Groups keep related layers together; with layers selected, they go into the group" kbd={shortcutOf('layer.group')} small onClick={L.newGroup} />
         <IconButton icon="mask" label={doc.selection ? 'Add mask from selection' : 'Add mask'} why="A mask hides parts of the layer without erasing them; paint can bring them back" small disabled={!active || !!active?.mask} onClick={() => L.addMask(!!doc.selection)} />
         <IconButton icon="trash" label="Delete layer" why="Removes the selected layers. Undo brings them back" small disabled={!active} onClick={L.deleteLayers} />
       </div>
+      {active && <LayerBlendStrip tab={tab} n={active} />}
       <div class="layer-filter">
         <input class="field" type="search" placeholder="Filter layers" aria-label="Filter layers" value={filter} onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)} />
       </div>
@@ -171,7 +203,7 @@ export function LayersPanel() {
           <LayerRow
             key={node.id} tab={tab} node={node} depth={depth} active={node.id === doc.activeId} selected={doc.selectedIds.includes(node.id)}
             dropHint={drag && drag.over === node.id ? drag.pos : null}
-            onSelect={(e) => selectLayer(tab, node.id, e.shiftKey ? 'range' : e.ctrlKey || e.metaKey ? 'toggle' : 'replace')}
+            onSelect={(e) => { if (suppressClick.current) { suppressClick.current = false; return; } selectLayer(tab, node.id, e.shiftKey ? 'range' : e.ctrlKey || e.metaKey ? 'toggle' : 'replace'); }}
             onMenu={(e) => { if (press.current?.touch) return; /* touch long-press is ours: menu on lift, drag on move */ if (!doc.selectedIds.includes(node.id) || doc.activeId !== node.id) selectLayer(tab, node.id); setMenu({ x: e.clientX, y: e.clientY, id: node.id }); }}
             onPress={(e) => onPress(node, e)}
           />
@@ -181,6 +213,23 @@ export function LayersPanel() {
         const n = doc.getNode(menu.id);
         return n ? <PopupMenu x={menu.x} y={menu.y} label={`${n.name} actions`} entries={menuFor(n)} onClose={() => setMenu(null)} /> : null;
       })()}
+      {addAt && (
+        <PopupMenu
+          x={addAt.left} y={addAt.bottom + 4} label="Add" minWidth={220} onClose={() => setAddAt(null)}
+          entries={[
+            { label: 'Layer', shortcut: shortcutOf('layer.new'), run: () => { L.newLayer(); }, testid: 'add-pixel-layer' },
+            { label: 'Group', shortcut: shortcutOf('layer.group'), run: L.newGroup },
+            { label: doc.selection ? 'Mask from selection' : 'Mask', disabled: !active || !!active.mask, run: () => L.addMask(!!doc.selection) },
+            { kind: 'sep' },
+            { label: 'Adjustment layer...', run: () => setAdjAt(addAt), testid: 'add-adjustment-layer' },
+            { kind: 'label', label: 'Fill layer' },
+            { label: 'Solid colour', run: () => F.addFillLayer('solid'), testid: 'add-fill-solid' },
+            { label: 'Gradient', run: () => F.addFillLayer('gradient'), testid: 'add-fill-gradient' },
+            { label: 'Pattern', run: () => F.addFillLayer('pattern'), testid: 'add-fill-pattern' },
+          ]}
+        />
+      )}
+      {adjAt && <AddEffectPopover anchor={adjAt} mode="adjustmentLayer" onClose={() => setAdjAt(null)} onPick={F.addAdjustmentLayer} />}
     </section>
   );
 }

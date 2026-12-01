@@ -11,7 +11,8 @@ export type IconName =
   | 'alignLeft' | 'alignHCenter' | 'alignRight' | 'alignTop' | 'alignVMiddle' | 'alignBottom'
   | 'textLeft' | 'textCenter' | 'textRight' | 'italic' | 'sun' | 'moon' | 'network'
   | 'selectRow' | 'selectColumn' | 'lassoPoly' | 'lassoMagnetic' | 'quickSelect' | 'colourRange' | 'eyedropperPlus' | 'eyedropperMinus'
-  | 'link' | 'unlink' | 'distributeH' | 'distributeV' | 'perspectiveCrop' | 'straighten' | 'ruler';
+  | 'link' | 'unlink' | 'distributeH' | 'distributeV' | 'perspectiveCrop' | 'straighten' | 'ruler'
+  | 'adjust' | 'clip' | 'compare';
 
 const P: Record<IconName, JSX.Element> = {
   move: <><path d="M12 3v18M3 12h18" /><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></>,
@@ -86,6 +87,9 @@ const P: Record<IconName, JSX.Element> = {
   distributeV: <><path d="M3 4h18M3 20h18" /><rect x="7" y="9" width="10" height="6" rx="1" /></>,
   perspectiveCrop: <><path d="M7 5 17 4l3 16H4z" /><path d="M12 4.5v16M5.5 12.5h13" stroke-dasharray="2 2" /></>,
   straighten: <><path d="M3 17 21 7" /><path d="M3 20h18" /><path d="M7 20a5 5 0 0 0-.8-2.9" /></>,
+  adjust: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></>,
+  clip: <><path d="M7 4v8a4 4 0 0 0 4 4h8" /><path d="m16 13 3 3-3 3" /></>,
+  compare: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M12 2.5v19" /><path d="M12 4.5h6.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H12z" fill="currentColor" opacity=".35" stroke="none" /></>,
   ruler: <><path d="M3 15 15 3l6 6L9 21z" /><path d="m7 11 2 2M10 8l2 2M13 5l2 2" /></>,
   network: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
 };

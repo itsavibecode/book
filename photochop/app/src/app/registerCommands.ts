@@ -5,6 +5,7 @@ import { commitTextEdit } from '@/tools/text';
 import { defineCommands, type AppCommand } from './commands';
 import { registerSelectionCommands } from './registerSelection';
 import { registerTransformCommands } from './registerTransform';
+import { registerEffectCommands } from './registerEffects';
 import { endSessions } from './sessions';
 import { closeDocument, saveProject } from './docs';
 import { openPicker } from './files';
@@ -128,4 +129,5 @@ export function registerAllCommands(): void {
   defineCommands(list);
   registerSelectionCommands();
   registerTransformCommands();
+  registerEffectCommands();
 }

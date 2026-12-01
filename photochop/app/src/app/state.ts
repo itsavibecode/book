@@ -92,7 +92,9 @@ export const sheetState = signal<SheetState>('collapsed');
  */
 export type ColourTarget =
   | { which: 'fg' | 'bg' | 'strokeOption'; anchor?: AnchorRect }
-  | { which: 'node'; nodeId: NodeId; prop: 'fill' | 'stroke' | 'color'; anchor?: AnchorRect };
+  | { which: 'node'; nodeId: NodeId; prop: 'fill' | 'stroke' | 'color'; anchor?: AnchorRect }
+  /** Any other colour (effect params, fill layers): `get` reads the live value, `set` pushes one mergeable step per popover visit. */
+  | { which: 'custom'; key: string; title: string; get(): RGBA | null; set(c: RGBA, mergeKey: string): void; anchor?: AnchorRect };
 export interface AnchorRect { left: number; top: number; right: number; bottom: number }
 export const colourPopover = signal<ColourTarget | null>(null);
 /** Document-space pointer position for the status bar, null when outside. */
@@ -113,6 +115,8 @@ export type ModalSpec =
   | { kind: 'settings' }
   | { kind: 'about' }
   | { kind: 'network' }
+  | { kind: 'presets' }
+  | { kind: 'watermark' }
   | { kind: 'sel'; which: SelDialog }
   | { kind: 'tx'; which: TxDialog; guideId?: string }
   | {

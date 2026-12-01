@@ -9,6 +9,7 @@ import './ui/start.css';
 import './ui/modal.css';
 import './ui/compact.css';
 import './ui/transform/transform.css';
+import './ui/effects/effects.css';
 import { bootAsync, bootSync } from './app/boot';
 import { App } from './ui/App';
 

@@ -1,8 +1,12 @@
 // Inspector: properties of the active layer (or of the document when nothing is active).
 // Every change is a setProps command with a mergeKey, so scrubbing a slider is one undo step.
 import type { ComponentChildren } from 'preact';
-import { BLEND_MODES_IMPLEMENTED, BLEND_MODE_LABELS, type AnyNode, type BlendMode, type DocumentLike, type RasterNode, type RGBA, type ShapeNode, type TextNode } from '@/engine';
+import type { AnyNode, DocumentLike, RasterNode, RGBA, ShapeNode, TextNode } from '@/engine';
+import { toggleClip } from '@/app/effectOps';
 import { activeNode, renameDocument, setLayerProps } from '@/app/layerOps';
+import { EffectStack } from './effects/EffectStack';
+import { HistogramBlock } from './effects/Histogram';
+import { AdjustmentProps, FillProps } from './effects/LayerKinds';
 import { activeTab, docVersion, surround, type DocTab, type SurroundKind } from '@/app/state';
 import { fontLabel, fontStack, TEXT_FONTS, TEXT_WEIGHTS } from '@/tools/options';
 import { Icon } from './icons';
@@ -121,6 +125,7 @@ function DocumentProps({ tab }: { tab: DocTab }) {
           </label>
         )}
       </Row>
+      <HistogramBlock tab={tab} nodeId={null} />
     </div>
   );
 }
@@ -132,21 +137,23 @@ export function Inspector() {
   const n = activeNode(tab);
   if (!n) return <DocumentProps tab={tab} />;
   const set = (patch: Partial<AnyNode>, key: string) => setLayerProps(tab, n.id, patch, `insp:${key}:${n.id}`);
-  const typeLabel = n.type === 'raster' ? 'Pixels' : n.type === 'text' ? 'Text' : n.type === 'shape' ? (n.shape === 'rect' ? 'Rectangle' : 'Ellipse') : 'Group';
+  const typeLabel = n.type === 'raster' ? 'Pixels' : n.type === 'text' ? 'Text' : n.type === 'shape' ? (n.shape === 'rect' ? 'Rectangle' : 'Ellipse')
+    : n.type === 'adjustment' ? 'Adjustment layer' : n.type === 'fill' ? 'Fill layer' : 'Group';
   const opacity = Math.round(n.opacity * 100);
   return (
     <div class="insp" data-testid="inspector">
       <div class="ph"><h2 class="ph-title insp-name" title={n.name}>{n.name}</h2><span class="spacer" /><span class="caption">{typeLabel}</span></div>
-      <Row label="Opacity" why="How see-through the whole layer is, without changing its pixels">
+      {n.type === 'adjustment' && <AdjustmentProps tab={tab} n={n} />}
+      {n.type === 'fill' && <FillProps tab={tab} n={n} />}
+      <Row label="Opacity" why="How see-through the whole layer is, styles included. The Layers panel has the same field beside Fill">
         <Slider value={opacity} min={0} max={100} label="Opacity" width={96} onInput={(v) => set({ opacity: v / 100 }, 'opacity')} testid="opacity-slider" />
         <NumberField value={opacity} min={0} max={100} unit="%" label="Opacity value" onChange={(v) => set({ opacity: v / 100 }, 'opacity')} />
       </Row>
-      <Row label="Blend" why="How this layer mixes with the layers below it">
-        <Select<BlendMode> label="Blend mode" value={BLEND_MODES_IMPLEMENTED.includes(n.blend) ? n.blend : 'normal'} width={150}
-          options={BLEND_MODES_IMPLEMENTED.map((m) => [m, BLEND_MODE_LABELS[m]])} onChange={(m) => set({ blend: m }, 'blend')} />
-      </Row>
       <Row label="Lock" why="Protects the layer from painting, moving and deleting">
         <Toggle label={n.locked ? 'Locked' : 'Unlocked'} checked={n.locked} onChange={(v) => set({ locked: v }, 'locked')} />
+      </Row>
+      <Row label="Clip" why="Shows this layer only where the layer below it has pixels, like a picture inside a shape">
+        <Toggle label={n.clip ? 'Clipped to below' : 'Off'} checked={n.clip} testid="clip-toggle" onChange={() => toggleClip(n.id)} />
       </Row>
       {n.type === 'text' && <TextProps tab={tab} n={n} />}
       {n.type === 'shape' && <ShapeProps tab={tab} n={n} />}
@@ -160,6 +167,9 @@ export function Inspector() {
         </>
       )}
       {n.type === 'group' && <Row label="Contains"><span>{n.children.length} {n.children.length === 1 ? 'layer' : 'layers'}</span></Row>}
+      {n.type !== 'adjustment' && <EffectStack tab={tab} node={n} styles={false} />}
+      {n.type !== 'adjustment' && <EffectStack tab={tab} node={n} styles />}
+      <HistogramBlock tab={tab} nodeId={n.id} />
     </div>
   );
 }

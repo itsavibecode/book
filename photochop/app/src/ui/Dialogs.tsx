@@ -7,6 +7,8 @@ import { store } from '@/engine';
 import { errorText, formatBytes } from '@/app/util';
 import { ExportSheet } from './ExportSheet';
 import { NewDocSheet } from './NewDocSheet';
+import { PresetsSheet } from './effects/PresetsSheet';
+import { WatermarkSheet } from './effects/WatermarkSheet';
 import { SelectionDialog } from './select/SelectionDialog';
 import { TxDialogHost } from './transform/TxDialogs';
 import { setAids, viewAids } from '@/app/guides';
@@ -131,6 +133,8 @@ export function ModalHost() {
           case 'network': return <NetworkLogSheet key="network" top={top} />;
           case 'settings': return <SettingsDialog key="settings" top={top} />;
           case 'about': return <AboutDialog key="about" top={top} />;
+          case 'presets': return <PresetsSheet key="presets" top={top} />;
+          case 'watermark': return <WatermarkSheet key="watermark" top={top} />;
           case 'sel': return <SelectionDialog key={`sel-${m.which}`} which={m.which} top={top} />;
           case 'tx': return <TxDialogHost key={`tx-${m.which}-${m.guideId ?? ''}`} which={m.which} top={top} guideId={m.guideId} />;
           case 'confirm': return <ConfirmDialog key={`confirm-${i}`} spec={m} top={top} />;

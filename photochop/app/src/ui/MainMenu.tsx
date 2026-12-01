@@ -8,7 +8,7 @@ import { isEnabled, registry, runCommand, shortcutOf, type AppCommand, type Cate
 import { docVersion } from '@/app/state';
 import { Icon } from './icons';
 
-const GROUPS: Category[] = ['File', 'Edit', 'Image', 'Layer', 'Select', 'View'];
+const GROUPS: Category[] = ['File', 'Edit', 'Image', 'Layer', 'Select', 'Filter', 'View'];
 
 /** Extra commands listed under a menu group although their category differs. */
 const EXTRA: Partial<Record<Category, string[]>> = {

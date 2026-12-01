@@ -11,6 +11,7 @@ import { TextEditor } from './TextEditor';
 import { LassoChips } from './context/LassoChips';
 import { TransformChips } from './context/TransformChips';
 import { ViewportController } from './viewportController';
+import { SplitOverlay } from './effects/Compare';
 
 export function Viewport() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -33,6 +34,7 @@ export function Viewport() {
   return (
     <div class="viewport" ref={wrap} data-testid="viewport">
       <canvas ref={base} class="vp-base" aria-hidden="true" />
+      <SplitOverlay />
       <canvas
         ref={overlay} class="vp-overlay" tabIndex={0} data-testid="canvas"
         aria-label={tab ? `Canvas: ${tab.doc.name}, ${tab.doc.width} by ${tab.doc.height} pixels` : 'Canvas'}

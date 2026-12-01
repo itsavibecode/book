@@ -1,0 +1,189 @@
+/* Live effects UI (0.3.0): Inspector stack and styles, generated controls, pickers, histogram,
+   Layers panel additions, before / after split, presets and watermark sheets.
+   Graphite tokens only; the one accent marks the open row, drop lines and the split handle. */
+
+/* ---- popovers (search, pickers) ---- */
+.fx-pop {
+  position: fixed; z-index: 840; display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow-y: auto; overflow-x: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lg);
+}
+.fx-pop-title { font-size: var(--fs-sm); color: var(--faint); padding: 2px 2px 0; }
+.fx-pop-note { margin: 0; color: var(--muted); padding: 4px 2px; }
+.fx-pop-list { display: flex; flex-direction: column; }
+.fx-pop-list .menu-item.on { background: var(--acc-soft); }
+.fx-pop-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; color: var(--muted); }
+.fx-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
+.fx-swatch { height: 36px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; display: block; }
+.fx-swatch > span, .fx-swatch > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fx-swatch:hover { border-color: var(--line-strong); }
+.fx-swatch.on { box-shadow: 0 0 0 2px var(--acc); }
+.fx-grad-chip { width: 72px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; flex: none; }
+.fx-grad-chip > span { display: block; width: 100%; height: 100%; }
+.fx-asset-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 100%; min-width: 0; padding: 0 8px 0 4px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel2); color: var(--fg);
+}
+.fx-asset-chip:hover { border-color: var(--line-strong); }
+.fx-asset-thumb { width: 20px; height: 20px; border-radius: 3px; flex: none; }
+.fx-asset-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- add effect search ---- */
+.fx-add-search { width: 100%; }
+.fx-add-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overflow-x: hidden; max-height: min(420px, 60vh); }
+.fx-add-cat { font-size: var(--fs-sm); color: var(--faint); padding: 8px 8px 2px; }
+.fx-add-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--fg); text-align: left;
+}
+.fx-add-item.active { background: var(--acc-soft); }
+.fx-add-item:disabled { opacity: 0.55; cursor: default; }
+.fx-add-name { font-weight: 600; }
+.fx-add-sum { color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; }
+
+/* ---- stack sections ---- */
+.fx-stack, .fx-adjust, .fx-hist { border-top: 1px solid var(--line); margin-top: 8px; }
+.fx-head { padding-right: 12px; }
+.fx-head .caption { margin-left: 6px; }
+.fx-add { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 6px; }
+.fx-list { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; }
+.fx-empty { margin: 0; padding: 2px 4px 8px; color: var(--muted); }
+.fx-row { border-radius: var(--r-sm); position: relative; }
+.fx-row.open { background: var(--panel2); }
+.fx-row.off .fx-name, .fx-row.off .fx-desc { opacity: 0.55; }
+.fx-row.drop-above::before, .fx-row.drop-below::after { content: ""; position: absolute; left: 4px; right: 4px; height: 2px; background: var(--acc); border-radius: 1px; }
+.fx-row.drop-above::before { top: -2px; }
+.fx-row.drop-below::after { bottom: -2px; }
+.fx-row-head { display: flex; align-items: center; gap: 4px; min-height: 36px; min-width: 0; }
+.fx-handle {
+  width: 22px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent;
+  color: var(--faint); cursor: grab; touch-action: none;
+}
+.fx-handle:hover { color: var(--fg); background: var(--panel3); }
+.fx-switch { display: inline-flex; align-items: center; flex: none; cursor: pointer; padding: 4px 2px; }
+.fx-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fx-switch .sw { width: 28px; height: 16px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background var(--t-fast); }
+.fx-switch .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform var(--t-fast); }
+.fx-switch input:checked + .sw { background: var(--acc); }
+.fx-switch input:checked + .sw::after { transform: translateX(12px); }
+.fx-switch input:focus-visible + .sw { outline: 2px solid var(--acc); outline-offset: 2px; }
+.fx-row-name {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 4px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--fg); text-align: left;
+}
+.fx-row-name:hover { background: var(--panel3); }
+.fx-name, .fx-desc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-desc { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.fx-row.open .fx-name { font-weight: 600; }
+.fx-body { padding: 2px 6px 8px 8px; }
+.fx-body.flat { padding: 0 4px 4px; }
+.fx-note { margin: 4px 4px 0; color: var(--muted); }
+
+/* ---- generated controls ---- */
+.fx-params { display: flex; flex-direction: column; }
+.fx-param { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 32px; padding: 0 4px; }
+/* Long labels ("Layer knocks out shadow") wrap rather than truncate. */
+.fx-param-label { color: var(--muted); min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.fx-param-ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fx-slider { flex: 1 1 auto; width: auto; min-width: 48px; }
+.fx-param-ctl .numfield { flex: none; }
+.fx-param-ctl select.field { max-width: 100%; min-width: 0; }
+.fx-group-head {
+  display: flex; align-items: center; gap: 4px; width: 100%; min-height: 30px; padding: 0 4px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--fg); font-weight: 600; text-align: left;
+}
+.fx-group-head:hover { background: var(--panel3); }
+
+/* ---- histogram ---- */
+.fx-hist-head { padding: 0 12px; min-height: 40px; border-radius: 0; }
+.fx-hist-head .caption { margin-left: auto; font-weight: 400; }
+.fx-hist-body { padding: 0 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+.fx-hist-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fx-hist-plot { position: relative; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
+.fx-hist-plot canvas { display: block; width: 100%; height: 96px; }
+.fx-hist-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--muted); }
+.fx-hist-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin: 0; }
+.fx-hist-stats > div { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.fx-hist-stats dt { color: var(--muted); }
+.fx-hist-stats dd { margin: 0; }
+
+/* ---- layers panel ---- */
+/* Photoshop's arrangement: blend and Opacity on the first line, Fill under Opacity. */
+.blend-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 8px; padding: 0 12px 8px; min-width: 0; }
+.blend-strip select.field { width: 100% !important; min-width: 0; }
+.blend-lbl { color: var(--muted); font-size: var(--fs-sm); justify-self: end; }
+.blend-lbl.fill { grid-column: 2; }
+.fx-chip {
+  flex: none; height: 20px; min-width: 24px; padding: 0 5px; display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--line);
+  border-radius: 4px; background: transparent; color: var(--acc-ink); font-size: var(--fs-sm); font-style: italic; font-weight: 600;
+}
+.fx-chip:hover { background: var(--panel3); }
+.fx-chip.off { color: var(--faint); text-decoration: line-through; }
+.fx-chip-n { font-style: normal; color: var(--muted); }
+.clip-arrow { flex: none; width: 14px; display: grid; place-items: center; color: var(--muted); }
+.thumb-adjust { width: 40px; height: 28px; flex: none; display: grid; place-items: center; color: var(--muted); border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
+
+/* ---- before / after ---- */
+.before-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; touch-action: none; user-select: none; }
+.before-btn.on, .ib.on { color: var(--acc-ink); }
+.split-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.split-before { position: absolute; overflow: hidden; }
+.split-before .split-canvas { display: block; width: 100%; height: 100%; }
+.split-before.pixelated .split-canvas { image-rendering: pixelated; }
+.split-handle-v { position: absolute; width: 44px; margin-left: -22px; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.split-handle-v::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: #8cb4ff; box-shadow: 0 0 0 1px #141a33; }
+.split-knob {
+  position: absolute; left: 6px; top: 50%; width: 32px; height: 32px; margin-top: -16px; display: grid; place-items: center; border-radius: 50%;
+  background: #141a33; color: #8cb4ff; border: 2px solid #8cb4ff;
+}
+.split-handle-v:focus-visible .split-knob { outline: 2px solid #fff; outline-offset: 2px; }
+.compare-label {
+  position: absolute; top: 10px; padding: 3px 8px; border-radius: 4px; background: rgba(20, 20, 24, 0.82); color: #ececf0; font-size: var(--fs-sm);
+  pointer-events: none; z-index: 3;
+}
+.compare-label.hold { left: 50%; transform: translateX(-50%); }
+.split-close { position: absolute; right: 12px; top: 10px; pointer-events: auto; }
+
+/* ---- presets and watermark ---- */
+.preset-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; min-width: 0; }
+.preset-list { display: flex; flex-direction: column; gap: 2px; max-height: 52vh; overflow-y: auto; overflow-x: hidden; }
+.preset-item.on .preset-pick { background: var(--acc-soft); }
+.preset-pick {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--fg); text-align: left;
+}
+.preset-pick:hover { background: var(--panel2); }
+.preset-name { font-weight: 600; }
+.preset-sum { color: var(--muted); font-size: var(--fs-sm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.preset-side .fx-param { padding: 0; }
+.preset-title { margin: 0; font-size: var(--fs); font-weight: 600; }
+.preset-side p { margin: 0; }
+.preset-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset-save { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.preset-save .inline { display: flex; gap: 8px; min-width: 0; }
+.preset-save .field { flex: 1; min-width: 0; }
+
+@media (max-width: 560px) {
+  .preset-grid { grid-template-columns: minmax(0, 1fr); }
+  .preset-list { max-height: 30vh; }
+}
+
+/* ---- compact: 44 px targets ---- */
+.editor.compact .fx-row-head { min-height: 44px; }
+.editor.compact .fx-handle { width: 36px; height: 44px; }
+.editor.compact .fx-switch { min-height: 44px; padding: 0 6px; }
+.editor.compact .fx-more { width: 44px; height: 44px; }
+.editor.compact .fx-row-name { min-height: 44px; justify-content: center; }
+.editor.compact .fx-param { min-height: 44px; }
+.editor.compact .fx-slider { height: 44px; }
+.editor.compact .fx-group-head, .editor.compact .fx-hist-head { min-height: 44px; }
+.editor.compact .fx-add, .editor.compact .fx-grad-chip, .editor.compact .fx-asset-chip { min-height: 44px; }
+.editor.compact .fx-grad-chip { width: 112px; }
+.editor.compact .chip-colour { min-width: 44px; min-height: 44px; }
+.editor.compact .fx-chip { min-height: 32px; min-width: 36px; }
+.editor.compact .blend-strip .field { min-height: 40px; }
+html[data-layout="compact"] .fx-add-item, html[data-layout="compact"] .fx-pop .menu-item { min-height: 44px; }
+html[data-layout="compact"] .fx-swatch { height: 44px; }
+html[data-layout="compact"] .fx-pop .field, html[data-layout="compact"] .fx-pop .btn { min-height: 44px; }
+html[data-layout="compact"] .preset-pick { min-height: 44px; }
+html[data-layout="compact"] .modal-layer.m-bs .fx-slider { height: 44px; }

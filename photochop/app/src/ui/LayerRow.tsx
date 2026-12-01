@@ -1,7 +1,8 @@
 // One row in the Layers panel: visibility, thumbnail (+ mask thumbnail), name (double-click to
 // rename), lock, group disclosure. Drag and drop is handled by the panel.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { AnyNode } from '@/engine';
+import { getEffect, type AnyNode } from '@/engine';
+import { effectsOf, enabledCount, toggleAllEffects } from '@/app/effectOps';
 import { renameRequest, type DocTab } from '@/app/state';
 import { setLayerProps, toggleVisible } from '@/app/layerOps';
 import { isPaintingOnMask, loadFromThumb, setPaintTarget, toggleMaskView } from '@/app/selectionOps';
@@ -69,12 +70,15 @@ export function LayerRow(p: RowProps) {
     if (kind === 'mask' && e.altKey) { e.stopPropagation(); toggleMaskView(tab, node.id, 'alone'); return; }
     setPaintTarget(tab, node.id, kind);
   };
-  const typeLabel = node.type === 'raster' ? 'Pixel layer' : node.type === 'text' ? 'Text layer' : node.type === 'shape' ? 'Shape layer' : 'Group';
+  const typeLabel = node.type === 'raster' ? 'Pixel layer' : node.type === 'text' ? 'Text layer' : node.type === 'shape' ? 'Shape layer'
+    : node.type === 'adjustment' ? 'Adjustment layer' : node.type === 'fill' ? 'Fill layer' : 'Group';
+  const fxTotal = effectsOf(node).length;
+  const fxOn = enabledCount(node);
   return (
     <div
-      class={`layer-row${p.active ? ' active' : ''}${p.selected ? ' selected' : ''}${!node.visible ? ' hidden-layer' : ''}${p.dropHint ? ` drop-${p.dropHint}` : ''}`}
+      class={`layer-row${p.active ? ' active' : ''}${p.selected ? ' selected' : ''}${!node.visible ? ' hidden-layer' : ''}${p.dropHint ? ` drop-${p.dropHint}` : ''}${node.clip ? ' clipped' : ''}`}
       style={{ paddingLeft: `${8 + depth * 16}px` }} role="treeitem" aria-selected={p.selected} aria-level={depth + 1}
-      aria-expanded={isGroup ? (node as { expanded: boolean }).expanded : undefined} aria-label={`${node.name}, ${typeLabel}`}
+      aria-expanded={isGroup ? (node as { expanded: boolean }).expanded : undefined} aria-label={`${node.name}, ${typeLabel}${node.clip ? ', clipped to the layer below' : ''}`}
       data-testid="layer-row" data-layer-type={node.type} data-layer-name={node.name} data-node-id={node.id}
       tabIndex={-1}
       onClick={(e) => p.onSelect(e)}
@@ -97,8 +101,17 @@ export function LayerRow(p: RowProps) {
           <Icon name={(node as { expanded: boolean }).expanded ? 'chevronDown' : 'chevronRight'} size={16} />
         </button>
       ) : null}
+      {node.clip && (
+        <span class="clip-arrow" aria-hidden="true" {...tip('Clipped', 'Shows only where the layer below has pixels. Alt-click the line between the two layers, or Ctrl Alt G, to release it')}>
+          <Icon name="clip" size={14} />
+        </span>
+      )}
       {isGroup ? (
         <span class="thumb-folder" aria-hidden="true"><Icon name="folder" size={18} /></span>
+      ) : node.type === 'adjustment' ? (
+        <span class="thumb-adjust" aria-hidden="true" {...tip(getEffect(node.effect.type)?.name ?? 'Adjustment layer', 'Changes every visible layer below it; its mask limits where')}>
+          <Icon name="adjust" size={18} />
+        </span>
       ) : (
         <span
           class="thumb-wrap" onClick={thumbClick('layer')}
@@ -129,6 +142,16 @@ export function LayerRow(p: RowProps) {
         />
       ) : (
         <span class="layer-name">{node.name}</span>
+      )}
+      {fxTotal > 0 && (
+        <button
+          type="button" class={`fx-chip${fxOn ? '' : ' off'}`} aria-pressed={fxOn > 0} data-testid="fx-chip"
+          aria-label={fxOn ? `Turn off ${fxOn} effects on ${node.name}` : `Turn on the effects of ${node.name}`}
+          onClick={(e) => { e.stopPropagation(); toggleAllEffects(tab, node.id); }}
+          {...tip(fxOn ? `${fxOn} of ${fxTotal} effects on` : 'Effects off', 'Click to turn every effect on this layer off or back on, for a quick before and after')}
+        >
+          fx{fxTotal > 1 ? <span class="fx-chip-n tabular">{fxOn}</span> : null}
+        </button>
       )}
       {node.locked && (
         <button

@@ -2,6 +2,7 @@
 // recovery path (documents that were open when the page was last closed come back).
 import { store } from '@/engine';
 import { flushAll, openDocument, persistOpenList } from './docs';
+import { initCompareKeys } from './compare';
 import { initDropAndPaste } from './files';
 import { initClipboardWatch } from './editOps';
 import { applyHead, registerServiceWorker } from './head';
@@ -25,6 +26,7 @@ export function bootSync(): void {
   initLayout();
   registerAllCommands();
   initShortcuts();
+  initCompareKeys();
   initDropAndPaste();
   initClipboardWatch();
   installTestHook();

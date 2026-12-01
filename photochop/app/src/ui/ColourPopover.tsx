@@ -19,7 +19,7 @@ let session = 0;
 export function ColourPopover() {
   const t = colourPopover.value;
   if (!t) return null;
-  const key = t.which === 'node' ? `node:${t.nodeId}:${t.prop}` : t.which;
+  const key = t.which === 'node' ? `node:${t.nodeId}:${t.prop}` : t.which === 'custom' ? `custom:${t.key}` : t.which;
   return <ColourPicker key={key} target={t} />;
 }
 
@@ -40,6 +40,10 @@ function useTarget(t: ColourTarget, mergeKey: string): Bound {
       value: toolOptions.value.shape.strokeColor, title: 'Stroke colour for new shapes', alive: true,
       set: (c) => { const o = toolOptions.peek(); toolOptions.value = { ...o, shape: { ...o.shape, strokeColor: c } }; },
     };
+  }
+  if (t.which === 'custom') {
+    const v = t.get();
+    return { value: v ?? foreground.value, title: t.title, alive: !!v, set: (c) => t.set([c[0], c[1], c[2], c[3]], mergeKey) };
   }
   if (t.which !== 'node') return { value: foreground.value, title: 'Colour', set: () => {}, alive: false };
   const tab = activeTab.value;

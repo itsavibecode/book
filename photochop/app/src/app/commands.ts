@@ -5,7 +5,7 @@ import { noteCommandUsed } from './recent';
 import { toast } from './state';
 import { errorText, isMac } from './util';
 
-export type Category = 'File' | 'Edit' | 'Layer' | 'Select' | 'Image' | 'View' | 'Tools' | 'Settings' | 'Help';
+export type Category = 'File' | 'Edit' | 'Layer' | 'Select' | 'Image' | 'Filter' | 'View' | 'Tools' | 'Settings' | 'Help';
 
 export interface AppCommand {
   id: string;

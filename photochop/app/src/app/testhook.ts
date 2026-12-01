@@ -9,8 +9,10 @@
 //   window.__photochop.preview()          -> what a selection dialog is previewing on the canvas
 //   window.__photochop.selectionStats()   -> { count, soft, sum, bounds, hash } of doc.selection
 // It is always installed (it exposes nothing that is not already reachable from the page).
-import { samplePixel } from '@/engine';
-import { flushAll } from './docs';
+import * as engine from '@/engine';
+import * as io from '@/io';
+import { flushAll, openDocument } from './docs';
+const { samplePixel } = engine;
 import { canvasRef } from './shortcuts';
 import { runCommand } from './commands';
 import { previewSel } from './selectionState';
@@ -47,6 +49,11 @@ export function installTestHook(): void {
     },
     flush: () => flushAll(),
     run: (id: string) => runCommand(id),
+    /** The engine and io modules, so tests can build fixtures (effects e2e). */
+    engine,
+    io,
+    /** Opens a document built by a test as a new tab. */
+    openDocument: (doc: Parameters<typeof openDocument>[0]) => { openDocument(doc, { isNew: true }); },
     preview: () => { const p = previewSel.peek(); return p ? { matte: p.matte, hasImage: !!p.image, hasMask: !!p.mask } : null; },
     selectionStats: () => {
       const sel = activeTab.peek()?.doc.selection;
