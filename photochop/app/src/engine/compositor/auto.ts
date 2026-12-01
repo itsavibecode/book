@@ -20,6 +20,7 @@ export class AutoCompositor implements CompositorLike {
   private H = 1;
   private preview: Preview = null;
   private compare: 'off' | 'noEffects' = 'off';
+  private interactive = false;
   private lastDoc: DocumentLike | null = null;
   /** Why the wrapper moved to the CPU (null while GL is in use). */
   fallbackReason: string | null = null;
@@ -54,6 +55,7 @@ export class AutoCompositor implements CompositorLike {
       this.cpu.resize(this.W, this.H);
       this.cpu.setPreview(this.preview);
       this.cpu.setCompare(this.compare);
+      this.cpu.setInteractive(this.interactive);
     }
     return this.cpu;
   }
@@ -137,6 +139,12 @@ export class AutoCompositor implements CompositorLike {
     this.compare = mode;
     this.gl?.setCompare(mode);
     this.cpu?.setCompare(mode);
+  }
+
+  setInteractive(on: boolean): void {
+    this.interactive = on;
+    this.gl?.setInteractive(on);
+    this.cpu?.setInteractive(on);
   }
 
   setPreview(preview: Preview): void {

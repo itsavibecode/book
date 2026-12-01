@@ -103,6 +103,23 @@ function passSource(pass: Pass, inputs: GlInputs): string {
  * Returns the last pass's output; every intermediate target is released before returning.
  */
 export function runPassesGl(r: GlRunner, passes: Pass[], inputs: GlInputs, docW: number, docH: number): GlImg {
+  const kept: Record<string, GlImg> = {};
+  return runGl(r, passes, inputs, docW, docH, [], kept);
+}
+
+/**
+ * runPassesGl that also keeps the outputs of the named passes (multi-picture styles). Returns them
+ * by name; the caller releases their targets. Every other intermediate is released. The last
+ * pass is always kept, under its own name.
+ */
+export function runPassesGlKeep(r: GlRunner, passes: Pass[], inputs: GlInputs, docW: number, docH: number, keep: readonly string[]): Record<string, GlImg> {
+  const kept: Record<string, GlImg> = {};
+  const last = runGl(r, passes, inputs, docW, docH, keep, kept);
+  kept[passes[passes.length - 1].name] = last;
+  return kept;
+}
+
+function runGl(r: GlRunner, passes: Pass[], inputs: GlInputs, docW: number, docH: number, keep: readonly string[], kept: Record<string, GlImg>): GlImg {
   const have: GlInputs = { ...inputs };
   const made: GlImg[] = [];
   let last: GlImg | null = null;
@@ -121,21 +138,37 @@ export function runPassesGl(r: GlRunner, passes: Pass[], inputs: GlInputs, docW:
     made.push(last);
   }
   if (!last) throw new Error('An effect produced no passes');
-  for (const m of made) if (m !== last) r.release(m.target);
+  for (const m of made) {
+    if (m === last) continue;
+    const name = passes[made.indexOf(m)].name;
+    if (keep.includes(name)) kept[name] = m;
+    else r.release(m.target);
+  }
   return last;
 }
 
 /**
  * Runs passes on the CPU. region is the document-space area where the result can be non-empty
- * (each pass output covers it at the pass's scale). Returns the last pass's output.
+ * (each pass output covers it at the pass's scale). Returns the last pass's output. When
+ * `outputs` is given, every pass output is also stored in it by pass name (multi-picture styles).
  */
-export function runPassesCpu(passes: Pass[], inputs: PassInputs, region: Rect, docW: number, docH: number): Img {
+export function runPassesCpu(passes: Pass[], inputs: PassInputs, region: Rect, docW: number, docH: number, outputs?: Record<string, Img>): Img {
   const have: PassInputs = { ...inputs };
   let last: Img | null = null;
   for (const pass of passes) {
     for (const n of pass.inputs) if (!have[n]) throw new Error(`Effect pass '${pass.name}' reads '${n}', which nothing produced`);
+    if (pass.cpuSkip) {
+      last = have[pass.inputs[0]] as Img;
+      have[pass.name] = last;
+      continue;
+    }
     const scale = pass.scale ?? 1;
-    const r = scaledRegion(region, scale, docW, docH);
+    let r = scaledRegion(region, scale, docW, docH);
+    if (pass.grow && pass.grow > 0 && r.w > 0 && r.h > 0) {
+      const g = Math.ceil(pass.grow), s = scaledSize(docW, docH, scale);
+      const x0 = Math.max(0, r.x - g), y0 = Math.max(0, r.y - g);
+      r = { x: x0, y: y0, w: Math.min(s.w, r.x + r.w + g) - x0, h: Math.min(s.h, r.y + r.h + g) - y0 };
+    }
     const out = newImg(r.x, r.y, r.w, r.h, scale);
     const view: PassInputs = {};
     for (const n of pass.inputs) view[n] = have[n];
@@ -144,7 +177,29 @@ export function runPassesCpu(passes: Pass[], inputs: PassInputs, region: Rect, d
     last = out;
   }
   if (!last) throw new Error('An effect produced no passes');
+  if (outputs) for (const p of passes) outputs[p.name] = have[p.name] as Img;
   return last;
+}
+
+/**
+ * What a list of passes computes, as text: names, inputs, scales, GLSL and the uniform values the
+ * passes set. Two lists with the same signature produce the same output from the same inputs
+ * (GL output is fully determined by these, and the CPU must match GL). Used to cache pre() outputs.
+ */
+export function passesSig(passes: Pass[]): string {
+  const parts: string[] = [];
+  const rec = (name: string, v: ArrayLike<number> | number) => { parts.push(`${name}=${typeof v === 'number' ? v : Array.from(v).join(',')}`); };
+  const u = {
+    f: rec, i: rec, ui: rec, fv: rec, v4v: rec, mat3: rec,
+    v2: (n: string, a: number, b: number) => rec(n, [a, b]),
+    v3: (n: string, a: number, b: number, c: number) => rec(n, [a, b, c]),
+    v4: (n: string, a: number, b: number, c: number, d: number) => rec(n, [a, b, c, d]),
+  };
+  for (const p of passes) {
+    parts.push(`#${p.name}<${p.inputs.join(',')}@${p.scale ?? 1}+${p.grow ?? 0}\n${p.glsl}`);
+    p.uniforms?.(u);
+  }
+  return parts.join('|');
 }
 
 export function isImg(v: PassInput | undefined): v is Img {

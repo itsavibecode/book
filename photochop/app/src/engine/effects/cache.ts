@@ -14,7 +14,7 @@
 // a byte budget. Bound: EFFECT_CACHE_BYTES (256 MB) and EFFECT_CACHE_NODES (32 nodes) per
 // compositor; the node being drawn is never evicted while it is drawn.
 import type { DocumentLike } from '../contract';
-import type { AnyNode, ChangeEvent, NodeId, TileStore } from '../types';
+import type { AnyNode, ChangeEvent, NodeId, Rect, TileStore } from '../types';
 import { contentSignature } from '../compositor/content';
 
 export const EFFECT_CACHE_BYTES = 256 * 1024 * 1024;
@@ -92,7 +92,13 @@ export interface NodeEntry<B> {
   dist: { key: string; value: unknown; bytes: number; release?: () => void } | null;
   /** Under-style pictures and the body, by style key. */
   styled: { key: string; value: unknown; bytes: number; release?: () => void } | null;
+  /** Auxiliary results (adjust pre() outputs) by key; at most AUX_PER_NODE, oldest dropped first. */
+  aux: Map<string, { value: unknown; bytes: number; release?: () => void }>;
+  /** Alpha bounds of the styled content (EffectEnv.layerBounds), by content key. A few bytes. */
+  bounds?: { key: string; value: Rect } | null;
 }
+
+export const AUX_PER_NODE = 6;
 
 export class EffectCache<B> {
   private map = new Map<NodeId, NodeEntry<B>>();
@@ -104,7 +110,7 @@ export class EffectCache<B> {
   use(id: NodeId): NodeEntry<B> {
     let e = this.map.get(id);
     if (e) this.map.delete(id);
-    else e = { stages: [], dist: null, styled: null };
+    else e = { stages: [], dist: null, styled: null, aux: new Map() };
     this.map.set(id, e);
     this.pinned.add(id);
     return e;
@@ -131,8 +137,28 @@ export class EffectCache<B> {
     e.styled = v;
   }
 
+  getAux(e: NodeEntry<B>, key: string): unknown {
+    const v = e.aux.get(key);
+    if (!v) return undefined;
+    e.aux.delete(key);
+    e.aux.set(key, v);
+    return v.value;
+  }
+
+  setAux(e: NodeEntry<B>, key: string, v: { value: unknown; bytes: number; release?: () => void }): void {
+    e.aux.get(key)?.release?.();
+    e.aux.delete(key);
+    e.aux.set(key, v);
+    while (e.aux.size > AUX_PER_NODE) {
+      const [k, old] = e.aux.entries().next().value as [string, { release?: () => void }];
+      old.release?.();
+      e.aux.delete(k);
+    }
+  }
+
   private bytesOf(e: NodeEntry<B>): number {
     let b = (e.dist?.bytes ?? 0) + (e.styled?.bytes ?? 0);
+    for (const a of e.aux.values()) b += a.bytes;
     for (const s of e.stages) b += s.bytes;
     return b;
   }
@@ -164,6 +190,9 @@ export class EffectCache<B> {
     this.truncate(e, 0);
     this.setDist(e, null);
     this.setStyled(e, null);
+    e.bounds = null;
+    for (const a of e.aux.values()) a.release?.();
+    e.aux.clear();
     this.map.delete(id);
   }
 

@@ -21,19 +21,32 @@ export interface FusedItem {
 let rowBuf = new Float32Array(0);
 let mixBuf = new Float32Array(0);
 
-function applyLut(px: Float32Array, n: number, lut: Float32Array): void {
-  const top = LUT_SIZE - 2, m = LUT_SIZE - 1;
-  for (let i = 0; i < n * 4; i += 4) {
-    for (let c = 0; c < 3; c++) {
-      const v = px[i + c];
-      const x = (v < 0 ? 0 : v > 1 ? 1 : v) * m;
-      let k = Math.floor(x);
-      if (k > top) k = top;
-      const t = x - k, base = c * LUT_SIZE;
-      px[i + c] = lut[base + k] + (lut[base + k + 1] - lut[base + k]) * t;
-    }
+/**
+ * LUT effect, clamp and amount mix in ONE loop over the row (the general path needs a copy for
+ * the mix and a separate clamp loop). Same maths as the GLSL: lookup of the clamped value with
+ * linear interpolation, clamp, then mix(previous, result, amount).
+ */
+function applyLut(px: Float32Array, n: number, lut: Float32Array, amt: number): void {
+  const m = LUT_SIZE - 1, gB = LUT_SIZE, bB = 2 * LUT_SIZE;
+  for (let i = 0, end = n * 4; i < end; i += 4) {
+    px[i] = lookup(lut, 0, px[i], m, amt);
+    px[i + 1] = lookup(lut, gB, px[i + 1], m, amt);
+    px[i + 2] = lookup(lut, bB, px[i + 2], m, amt);
   }
 }
+
+/** One channel: clamped lookup with linear interpolation, clamp, mix(v, result, amt). Small enough to inline. */
+function lookup(lut: Float32Array, base: number, v: number, m: number, amt: number): number {
+  const x = (v < 0 ? 0 : v > 1 ? 1 : v) * m;
+  let k = x | 0;
+  if (k > m - 1) k = m - 1;
+  const lo = lut[base + k];
+  let r = lo + (lut[base + k + 1] - lo) * (x - k);
+  r = r < 0 ? 0 : r > 1 ? 1 : r;
+  return amt < 1 ? v * (1 - amt) + r * amt : r;
+}
+
+const INV255 = 1 / 255;
 
 /**
  * src -> new Img (same placement). srcPremul / outPremul say how the bytes are stored. inputs[k]
@@ -41,39 +54,39 @@ function applyLut(px: Float32Array, n: number, lut: Float32Array): void {
  */
 export function runFusedCpu(src: Img, srcPremul: boolean, items: FusedItem[], inputs: PassInputs[], outPremul: boolean): Img {
   const out = newImg(src.x, src.y, src.w, src.h, src.scale);
-  const w = src.w;
-  if (rowBuf.length < w * 4) { rowBuf = new Float32Array(w * 4); mixBuf = new Float32Array(w * 4); }
+  const w = src.w, n4 = w * 4;
+  if (rowBuf.length < n4) { rowBuf = new Float32Array(n4); mixBuf = new Float32Array(n4); }
   const px = rowBuf, prev = mixBuf, s = src.data, d = out.data;
   const ctx: AdjustCtx = { x: src.x, y: 0, inputs: {} };
   for (let y = 0; y < src.h; y++) {
-    const row = y * w * 4;
-    for (let x = 0, i = row, j = 0; x < w; x++, i += 4, j += 4) {
+    const row = y * n4;
+    for (let i = row, j = 0; j < n4; i += 4, j += 4) {
       const a8 = s[i + 3];
       if (srcPremul) {
         const inv = a8 > 0 ? 1 / a8 : 0;
         px[j] = Math.min(1, s[i] * inv); px[j + 1] = Math.min(1, s[i + 1] * inv); px[j + 2] = Math.min(1, s[i + 2] * inv);
       } else {
-        px[j] = s[i] / 255; px[j + 1] = s[i + 1] / 255; px[j + 2] = s[i + 2] / 255;
+        px[j] = s[i] * INV255; px[j + 1] = s[i + 1] * INV255; px[j + 2] = s[i + 2] * INV255;
       }
-      px[j + 3] = a8 / 255;
+      px[j + 3] = a8 * INV255;
     }
     ctx.y = src.y + y;
     for (let k = 0; k < items.length; k++) {
       const it = items[k], amt = it.effect.amount;
-      if (amt < 1) prev.set(px.subarray(0, w * 4));
+      if (it.lut) { applyLut(px, w, it.lut, amt); continue; }
+      if (amt < 1) prev.set(px.subarray(0, n4));
       ctx.inputs = inputs[k] ?? {};
-      if (it.lut) applyLut(px, w, it.lut);
-      else it.impl.cpu?.(px, w, it.state, ctx);
-      for (let j = 0; j < w * 4; j += 4) {
-        for (let c = 0; c < 3; c++) {
-          let v = px[j + c];
+      it.impl.cpu?.(px, w, it.state, ctx);
+      for (let j = 0; j < n4; j += 4) {
+        for (let c = j; c < j + 3; c++) {
+          let v = px[c];
           v = v < 0 ? 0 : v > 1 ? 1 : v;
           // GLSL mix(x, y, a) = x * (1 - a) + y * a, written the same way so both paths round alike.
-          px[j + c] = amt < 1 ? prev[j + c] * (1 - amt) + v * amt : v;
+          px[c] = amt < 1 ? prev[c] * (1 - amt) + v * amt : v;
         }
       }
     }
-    for (let x = 0, i = row, j = 0; x < w; x++, i += 4, j += 4) {
+    for (let i = row, j = 0; j < n4; i += 4, j += 4) {
       const a8 = s[i + 3];
       if (a8 === 0) continue;
       const k = outPremul ? 255 * px[j + 3] : 255;

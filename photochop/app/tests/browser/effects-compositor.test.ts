@@ -271,9 +271,41 @@ describe('preview, fill layers, dirty rects, thumbnails', () => {
     expect(at(cpu, 35, 5)).toEqual(Array.from(cpu.readImageData({ x: 35, y: 5, w: 1, h: 1 }).data));
   });
 
-  it.skip('gradient and pattern fill layers render the real gradient / pattern (OWNER: styles agent; the foundation stub paints mid-grey)', () => {
-    // Replace the mid-grey hooks in src/engine/effects/gradient.ts (renderGradientFill) and
-    // pattern.ts (renderPatternFill), then un-skip and assert real pixels here.
+  it('gradient and pattern fill layers render the real gradient / pattern (OWNER: styles agent)', () => {
+    const doc = createDocument({ name: 'Fills', width: 64, height: 40, background: null });
+    const grad = createFillNode('Gradient', { kind: 'gradient', gradient: {
+      type: 'linear', angle: 0, scale: 1, reverse: false, dither: false,
+      stops: [{ pos: 0, color: [0, 0, 0, 255] }, { pos: 1, color: [255, 255, 255, 255] }],
+    } });
+    doc.root.children.push(grad);
+    const cpu = createCompositor('cpu');
+    cpu.composite(doc);
+    // Left to right across the document: t = (x + 0.5) / 64 at angle 0.
+    expect(near(at(cpu, 0, 20), [2, 2, 2, 255])).toBe(true);
+    expect(near(at(cpu, 31, 5), [126, 126, 126, 255])).toBe(true);
+    expect(near(at(cpu, 63, 39), [253, 253, 253, 255])).toBe(true);
+    expect(at(cpu, 10, 0)).toEqual(at(cpu, 10, 39));
+    expectParity(doc, 'gradient fill');
+
+    // A 3 x 2 pattern, tiled from the document origin.
+    const w = 3, h = 2, d = new Uint8ClampedArray(w * h * 4);
+    const texel = (x: number, y: number) => [x * 100, y * 200, 50 + x * 10 + y * 20, 255];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set(texel(x, y), (y * w + x) * 4);
+    doc.history.push(commands.putAsset(doc, { id: 'pat', kind: 'pattern', name: 'Tiles', image: makeImageData(w, h, d) }));
+    doc.history.push(commands.setProps(doc, grad.id, { fill: { kind: 'pattern', asset: 'pat', scale: 1, angle: 0 } }));
+    cpu.composite(doc);
+    for (const [x, y] of [[0, 0], [4, 1], [17, 6], [62, 39]]) expect(at(cpu, x, y)).toEqual(texel(x % w, y % h));
+    expectParity(doc, 'pattern fill');
+    // Scaled 2x: bilinear between texels with wrap-around (pixel (1, 0) samples texel coordinate
+    // (0.25, -0.25), i.e. a quarter of the way to texel 1 and a quarter of the way back to row 1).
+    doc.history.push(commands.setProps(doc, grad.id, { fill: { kind: 'pattern', asset: 'pat', scale: 2, angle: 0 } }));
+    cpu.composite(doc);
+    expect(near(at(cpu, 1, 0), [25, 50, 57.5, 255], 1)).toBe(true);
+    expectParity(doc, 'pattern fill scaled and rotated');
+    // A missing asset leaves the layer transparent.
+    doc.history.push(commands.setProps(doc, grad.id, { fill: { kind: 'pattern', asset: 'nope', scale: 1, angle: 0 } }));
+    cpu.composite(doc);
+    expect(at(cpu, 5, 5)[3]).toBe(0);
   });
 
   it('CPU dirty-rect composites with effects equal a full composite', () => {

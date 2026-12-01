@@ -43,13 +43,15 @@ export interface CpuContext {
   doc: DocumentLike | null;
   /** Compare mode: draw without effects, styles and adjustment layers. */
   compare: boolean;
+  /** Interactive quality: filter and style stages at half resolution (CPU drags). */
+  interactive: boolean;
   fx: EffectCache<Img>;
   versions: ContentVersions;
   fills: Map<NodeId, { key: string; img: Img }>;
 }
 
 export function createCpuContext(cache: ContentCache = sharedContentCache, doc: DocumentLike | null = null): CpuContext {
-  return { cache, pool: new ScratchPool(), doc, compare: false, fx: new EffectCache<Img>(() => undefined), versions: new ContentVersions(), fills: new Map() };
+  return { cache, pool: new ScratchPool(), doc, compare: false, interactive: false, fx: new EffectCache<Img>(() => undefined), versions: new ContentVersions(), fills: new Map() };
 }
 
 export function envOf(ctx: CpuContext): EffectEnv | null {
@@ -133,6 +135,7 @@ export function layerFx(node: AnyNode, ctx: CpuContext, depth: number): CpuFx | 
   if (!env) return null;
   return runEffectsCpu(node.effects, () => contentImg(node, ctx, depth, env), {
     env, envKey: ctx.versions.envKey, nodeId: node.id, contentKey: ctx.versions.contentKey(node), fill: node.fillOpacity,
+    interactive: ctx.interactive,
   }, ctx.fx);
 }
 
@@ -209,7 +212,7 @@ function drawAdjustment(node: AdjustmentNode, dst: Surface, region: Rect, ctx: C
   const input = newImg(r.x, r.y, r.w, r.h);
   copyInto(input, dst);
   const fx = runEffectsCpu([node.effect, ...node.effects], () => input, {
-    env, envKey: ctx.versions.envKey, nodeId: node.id, contentKey: null, fill: 1,
+    env, envKey: ctx.versions.envKey, nodeId: node.id, contentKey: null, fill: 1, interactive: ctx.interactive,
   }, null);
   if (!fx) return;
   blendAdjust(dst, fx.body ?? fx.content, region, opacity, mask, mode, fx.body ? false : fx.premul, clip);

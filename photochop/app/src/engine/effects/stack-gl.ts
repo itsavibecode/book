@@ -8,7 +8,8 @@ import type { GlAux } from './aux-inputs';
 import type { EffectCache, NodeEntry } from './cache';
 import { layerDistance } from './distance';
 import type { GlRunner, Target } from './gl-runner';
-import { runPassesGl, type GlInput, type GlInputs } from './passes';
+import { passesSig, runPassesGl, runPassesGlKeep, type GlInput, type GlInputs } from './passes';
+import { docAlphaBounds, glAlphaBounds } from './bounds';
 import { planIsEmpty, planStack, type StackPlan } from './stack';
 import type { FxOptions } from './stack-cpu';
 import type { Pass } from './types';
@@ -60,10 +61,11 @@ export class GlEffects {
       let cur: Target | null = null;
       let premul = false;
       let missed = false;
+      let inputKey = o.contentKey ?? '';
       for (let i = 0; i < plan.stages.length; i++) {
         const st = plan.stages[i];
         const hit = !missed && entry ? entry.stages[i] : undefined;
-        if (hit && hit.key === st.key) { cur = hit.buf; premul = hit.premul; continue; }
+        if (hit && hit.key === st.key) { cur = hit.buf; premul = hit.premul; inputKey = st.key; continue; }
         if (!missed) {
           missed = true;
           if (entry && cache) cache.truncate(entry, i);
@@ -77,9 +79,19 @@ export class GlEffects {
             const aux = this.aux.all(it.impl.aux?.(it.state, o.env), o.env) ?? {};
             const pre = it.impl.pre?.(it.state, o.env);
             if (pre && pre.length) {
-              const srcP = this.toPremul(cur, premul, temps);
-              const last = runPassesGl(this.r, pre, { src: img(srcP), ...aux }, W, H);
-              temps.push(last.target);
+              const pk = entry && cache ? `${inputKey}|${it.effect.id}|${it.impl.preKey ? it.impl.preKey(it.state) : passesSig(pre)}` : null;
+              let last = pk && entry && cache ? cache.getAux(entry, pk) as GlInput | undefined : undefined;
+              if (!last) {
+                const srcP = this.toPremul(cur, premul, temps);
+                const made = runPassesGl(this.r, pre, { src: img(srcP), ...aux }, W, H);
+                if (pk && entry && cache) {
+                  const t = made.target, r = this.r;
+                  cache.setAux(entry, pk, { value: made, bytes: t.w * t.h * 4, release: () => r.release(t) });
+                } else {
+                  temps.push(made.target);
+                }
+                last = made;
+              }
               inputs.push({ ...aux, [pre[pre.length - 1].name]: last });
             } else {
               inputs.push(aux);
@@ -104,6 +116,7 @@ export class GlEffects {
           entry.stages[i] = { key: st.key, buf: this.copy(out, temps), premul, bytes: out.w * out.h * 4 };
         }
         cur = entry ? entry.stages[i].buf : out;
+        inputKey = st.key;
       }
       if (!cur) { cur = content(); premul = false; temps.push(cur); }
       if (plan.styles.length === 0) {
@@ -139,11 +152,14 @@ export class GlEffects {
     const inputs: GlInputs = { src: img(srcP) };
     let maxReach = 0;
     for (const s of plan.styles) maxReach = Math.max(maxReach, s.impl.reach(s.state));
+    const wantBounds = plan.styles.some((s) => s.impl.usesBounds?.(s.state));
+    let bounds = wantBounds && entry?.bounds && entry.bounds.key === plan.contentKey ? entry.bounds.value : null;
     if (plan.styles.some((s) => s.impl.usesDistance?.(s.state))) {
       let dist = entry?.dist && entry.dist.key === plan.contentKey ? (entry.dist.value as GlInput) : null;
       if (!dist) {
         // One readback per alpha change; the field is exact and identical to the CPU one.
         const data = r.read(srcP);
+        if (wantBounds && !bounds) bounds = docAlphaBounds({ data, x: 0, y: 0, w: W, h: H }, W, H);
         const f = layerDistance({ data, x: 0, y: 0, w: W, h: H }, W, H, maxReach + 2);
         const tex = r.uploadFloat(Math.max(1, f.w), Math.max(1, f.h), 2, f.w > 0 ? f.data : new Float32Array(2));
         dist = { kind: 'field', tex, w: f.w, h: f.h, channels: 2, scale: 1, x: f.x, y: f.y, fill: f.fill };
@@ -153,19 +169,41 @@ export class GlEffects {
       }
       inputs.dist = dist;
     }
+    let penv = env;
+    if (wantBounds) {
+      // Alpha bounds once per alpha change: from the field's readback, else two texels read back.
+      if (!bounds) bounds = glAlphaBounds(r, srcP, W, H);
+      if (entry) entry.bounds = { key: plan.contentKey, value: bounds };
+      penv = { ...env, layerBounds: bounds };
+    }
     const under: GlStyleLayer[] = [];
     let body = this.bodyOf(cur, premul, o.fill);
     for (const s of plan.styles) {
       const aux = this.aux.all(s.impl.aux?.(s.state, env), env);
       if (!aux) continue;
-      const out = runPassesGl(r, s.impl.passes(s.state, env), { ...inputs, ...aux }, W, H).target;
-      const mode = blendIndex(s.impl.blend(s.state));
-      if (s.impl.placement === 'under') under.push({ target: out, mode, amount: s.effect.amount });
-      else {
-        const next = this.blendOnto(body, out, mode, s.effect.amount);
-        r.release(body);
-        r.release(out);
-        body = next;
+      const passes = s.impl.passes(s.state, penv);
+      const pics = s.impl.pictures?.(s.state);
+      let pictures: Array<{ target: Target; mode: number }>;
+      if (pics && pics.length) {
+        const kept = runPassesGlKeep(r, passes, { ...inputs, ...aux }, W, H, pics.map((pc) => pc.pass));
+        pictures = pics.map((pc) => {
+          const k = kept[pc.pass];
+          if (!k) throw new Error(`Style '${s.effect.type}' names a picture pass that does not exist`);
+          return { target: k.target, mode: blendIndex(pc.blend) };
+        });
+        const used = new Set(pictures.map((pc) => pc.target));
+        for (const k of Object.values(kept)) if (!used.has(k.target)) r.release(k.target);
+      } else {
+        pictures = [{ target: runPassesGl(r, passes, { ...inputs, ...aux }, W, H).target, mode: blendIndex(s.impl.blend(s.state)) }];
+      }
+      for (const pc of pictures) {
+        if (s.impl.placement === 'under') under.push({ target: pc.target, mode: pc.mode, amount: s.effect.amount });
+        else {
+          const next = this.blendOnto(body, pc.target, pc.mode, s.effect.amount);
+          r.release(body);
+          r.release(pc.target);
+          body = next;
+        }
       }
     }
     if (entry && this.cache) {

@@ -9,9 +9,11 @@ import { auxAllCpu } from './aux-inputs';
 import type { EffectCache, NodeEntry } from './cache';
 import { layerDistance } from './distance';
 import { newImg, premultiply, unpremultiply } from './img';
-import { runPassesCpu } from './passes';
+import { passesSig, runPassesCpu } from './passes';
 import { planIsEmpty, planStack, type StackPlan } from './stack';
 import type { EffectEnv, Img, PassInputs } from './types';
+import { downHalf, halfEnv, halfRegion, prepareHalf, upFull, upFullStraight } from './half';
+import { docAlphaBounds } from './bounds';
 
 export interface CpuStyleLayer { img: Img; mode: number; amount: number }
 
@@ -32,6 +34,8 @@ export interface FxOptions {
   /** Identifies the content pixels; null disables caching (adjustment layers). */
   contentKey: string | null;
   fill: number;
+  /** Interactive quality: filter and style stages at half resolution (keys get '|half'). */
+  interactive?: boolean;
 }
 
 export function expandRegion(r: Rect, by: number, env: EffectEnv): Rect {
@@ -61,12 +65,19 @@ export function runEffectsCpu(effects: readonly Effect[], content: () => Img, o:
     let cur: Img | null = null;
     let premul = false;
     let missed = false;
+    // From the first half-resolution stage on, keys carry '|half' so the qualities never mix.
+    let q = '';
+    // Key of the current stage's input (content, or the previous stage's output), for pre() caching.
+    let inputKey = o.contentKey ?? '';
     for (let i = 0; i < plan.stages.length; i++) {
       const st = plan.stages[i];
+      if (o.interactive && st.kind === 'filter') q = '|half';
+      const key = st.key + q;
       const hit = !missed && entry ? entry.stages[i] : undefined;
-      if (hit && hit.key === st.key) {
+      if (hit && hit.key === key) {
         cur = hit.buf;
         premul = hit.premul;
+        inputKey = key;
         continue;
       }
       if (!missed) {
@@ -79,11 +90,20 @@ export function runEffectsCpu(effects: readonly Effect[], content: () => Img, o:
         const inputs: PassInputs[] = [];
         let srcP: Img | null = null;
         for (const it of st.items) {
+          // planStack already skipped adjusts whose assets are missing.
           const aux = auxAllCpu(it.impl.aux?.(it.state, o.env), o.env) ?? {};
           const pre = it.impl.pre?.(it.state, o.env);
           if (pre && pre.length) {
-            if (!srcP) srcP = asPremul(cur, premul);
-            const last = runPassesCpu(pre, { src: srcP, ...aux }, cur, o.env.docW, o.env.docH);
+            // Cached per node by (stage input, effect, what the passes depend on): an amount drag reuses them.
+            const pk = entry && useCache ? `${inputKey}|${it.effect.id}|${it.impl.preKey ? it.impl.preKey(it.state) : passesSig(pre)}` : null;
+            let last = pk && entry && useCache ? useCache.getAux(entry, pk) as Img | undefined : undefined;
+            if (!last) {
+              if (!srcP) srcP = asPremul(cur, premul);
+              // The neighbourhood passes may spread past the content (multi-pass blurs): give them its reach.
+              const preRegion = expandRegion(cur, it.impl.reach?.(it.state) ?? 0, o.env);
+              last = runPassesCpu(pre, { src: srcP, ...aux }, preRegion, o.env.docW, o.env.docH);
+              if (pk && entry && useCache) useCache.setAux(entry, pk, { value: last, bytes: last.data.length });
+            }
             inputs.push({ ...aux, [pre[pre.length - 1].name]: last });
           } else {
             inputs.push(aux);
@@ -97,11 +117,19 @@ export function runEffectsCpu(effects: readonly Effect[], content: () => Img, o:
         if (aux) {
           const reach = it.impl.expandsAlpha(it.state) ? it.impl.reach(it.state) : 0;
           const region = expandRegion(cur, reach, o.env);
-          cur = runPassesCpu(it.impl.passes(it.state, o.env), { src: asPremul(cur, premul), ...aux }, region, o.env.docW, o.env.docH);
+          if (o.interactive) {
+            const henv = halfEnv(o.env), h = prepareHalf(it, henv, o.envKey);
+            const small = runPassesCpu(h.impl.passes(h.state, henv), { src: downHalf(asPremul(cur, premul), o.env), ...aux },
+              halfRegion(region, o.env), henv.docW, henv.docH);
+            cur = upFull(small, region);
+          } else {
+            cur = runPassesCpu(it.impl.passes(it.state, o.env), { src: asPremul(cur, premul), ...aux }, region, o.env.docW, o.env.docH);
+          }
           premul = true;
         }
       }
-      if (entry) entry.stages[i] = { key: st.key, buf: cur, premul, bytes: cur.data.length };
+      if (entry) entry.stages[i] = { key, buf: cur, premul, bytes: cur.data.length };
+      inputKey = key;
     }
     if (!cur) { cur = content(); premul = false; }
     if (plan.styles.length === 0) return { content: cur, premul, under: [], body: null };
@@ -113,20 +141,35 @@ export function runEffectsCpu(effects: readonly Effect[], content: () => Img, o:
 
 function runStylesCpu(plan: StackPlan, cur: Img, premul: boolean, o: FxOptions, entry: NodeEntry<Img> | null,
   cache: EffectCache<Img> | null): CpuFx {
-  const key = `${plan.styleKey}|fill${o.fill}`;
+  const half = !!o.interactive;
+  const key = `${plan.styleKey}|fill${o.fill}${half ? '|half' : ''}`;
   if (entry?.styled && entry.styled.key === key) return entry.styled.value as CpuFx;
   const env = o.env;
+  // Interactive: the styles see a half-size layer in a half-size document, then scale back up.
+  const henv = half ? halfEnv(env) : env;
   const srcP = asPremul(cur, premul);
-  const inputs: PassInputs = { src: srcP };
+  const inputs: PassInputs = { src: half ? downHalf(srcP, env) : srcP };
   let maxReach = 0;
   for (const s of plan.styles) maxReach = Math.max(maxReach, s.impl.reach(s.state));
   if (plan.styles.some((s) => s.impl.usesDistance?.(s.state))) {
-    let dist = entry?.dist && entry.dist.key === plan.contentKey ? entry.dist.value : null;
+    const dkey = `${plan.contentKey}${half ? '|half' : ''}`;
+    let dist = entry?.dist && entry.dist.key === dkey ? entry.dist.value : null;
     if (!dist) {
-      dist = layerDistance(srcP, env.docW, env.docH, maxReach + 2);
-      if (entry && cache) cache.setDist(entry, { key: plan.contentKey, value: dist, bytes: (dist as { data: Float32Array }).data.byteLength });
+      dist = layerDistance(inputs.src as Img, henv.docW, henv.docH, (half ? maxReach / 2 : maxReach) + 2);
+      if (entry && cache) cache.setDist(entry, { key: dkey, value: dist, bytes: (dist as { data: Float32Array }).data.byteLength });
     }
     inputs.dist = dist as PassInputs[string];
+  }
+  // Alpha bounds for "Align with layer" styles, once per alpha change (same key as the field).
+  let penv = henv;
+  if (plan.styles.some((s) => s.impl.usesBounds?.(s.state))) {
+    const bkey = `${plan.contentKey}${half ? '|half' : ''}`;
+    let b = entry?.bounds && entry.bounds.key === bkey ? entry.bounds.value : null;
+    if (!b) {
+      b = docAlphaBounds(inputs.src as Img, henv.docW, henv.docH);
+      if (entry) entry.bounds = { key: bkey, value: b };
+    }
+    penv = { ...henv, layerBounds: b };
   }
   const under: CpuStyleLayer[] = [];
   const over: CpuStyleLayer[] = [];
@@ -135,13 +178,18 @@ function runStylesCpu(plan: StackPlan, cur: Img, premul: boolean, o: FxOptions, 
     const aux = auxAllCpu(s.impl.aux?.(s.state, env), env);
     if (!aux) continue;
     const region = expandRegion(cur, s.impl.reach(s.state), env);
-    const img = runPassesCpu(s.impl.passes(s.state, env), { ...inputs, ...aux }, region, env.docW, env.docH);
-    const layer = { img, mode: blendIndex(s.impl.blend(s.state)), amount: s.effect.amount };
-    if (s.impl.placement === 'under') under.push(layer);
-    else {
-      over.push(layer);
-      bodyRegion = unionRect(bodyRegion, region);
+    const p = half ? prepareHalf(s, henv, o.envKey) : s;
+    const pics = p.impl.pictures?.(p.state);
+    const outs: Record<string, Img> | undefined = pics && pics.length ? {} : undefined;
+    const last = runPassesCpu(p.impl.passes(p.state, penv), { ...inputs, ...aux }, half ? halfRegion(region, env) : region, henv.docW, henv.docH, outs);
+    const pictures = outs && pics ? pics.map((pc) => ({ img: outs[pc.pass], blend: pc.blend })) : [{ img: last, blend: p.impl.blend(p.state) }];
+    for (const pc of pictures) {
+      if (!pc.img) throw new Error(`Style '${s.effect.type}' names a picture pass that does not exist`);
+      const layer = { img: half ? upFullStraight(pc.img, region) : pc.img, mode: blendIndex(pc.blend), amount: s.effect.amount };
+      if (s.impl.placement === 'under') under.push(layer);
+      else over.push(layer);
     }
+    if (s.impl.placement !== 'under') bodyRegion = unionRect(bodyRegion, region);
   }
   const body = newImg(bodyRegion.x, bodyRegion.y, bodyRegion.w, bodyRegion.h);
   const straight = asStraight(cur, premul);

@@ -102,6 +102,12 @@ export const createAdjustmentNode: EngineApi['createAdjustmentNode'] = documentM
 export const createFillNode: EngineApi['createFillNode'] = documentMod.createFillNode;
 export const defaultGradients: EngineApi['defaultGradients'] = () => fx.defaultGradients();
 export const builtinPatterns: EngineApi['builtinPatterns'] = () => fx.builtinPatterns();
+export const renderGradientChip: EngineApi['renderGradientChip'] = (def, w, h) => fx.renderGradientChip(def, w, h);
+export const renderGradientStrip: EngineApi['renderGradientStrip'] = (def, w, h) => fx.renderGradientStrip(def, w, h);
+export const gradientCss: EngineApi['gradientCss'] = (def, angleDeg) => fx.gradientCss(def, angleDeg);
+export const normaliseGradient: EngineApi['normaliseGradient'] = (def) => fx.normaliseGradient(def);
+export const gradientColourAt: EngineApi['gradientColourAt'] = (def, t) => fx.gradientColourAt(def, t);
+export const renderPatternSwatch: EngineApi['renderPatternSwatch'] = (image, w, h, scale, angle) => fx.renderPatternSwatch(image, w, h, scale, angle);
 export const parseCubeLut: EngineApi['parseCubeLut'] = (text, name) => fx.parseCubeLut(text, name);
 export const histogram: EngineApi['histogram'] = (c, d, id) => fx.histogram(c, d, id);
 export const autoParams: EngineApi['autoParams'] = (c, d, kind, id) => fx.autoParams(c, d, kind, id);

@@ -1,7 +1,8 @@
 // Turns a node's effect list into stages, the same way for the CPU and GL paths:
 //  - consecutive adjust effects fuse into one stage (an adjust with pre() starts a new one),
 //  - every filter is its own stage,
-//  - styles are pulled out and sorted by Photoshop's fixed order (list order within one style).
+//  - styles are pulled out and sorted by Photoshop's fixed order (reverse list order within one
+//    style, so the instance listed first is drawn on top).
 // Each stage carries a key = content key + every effect up to and including it, so a slider drag
 // on effect k only invalidates stage k onwards (the cache reuses the outputs before it).
 import type { Effect } from '../types';
@@ -56,6 +57,18 @@ function active(e: Effect): boolean {
   return e.enabled && e.amount > 0;
 }
 
+/** False when an asset the effect declares (aux) is missing or of the wrong kind: it is then skipped. */
+function assetsPresent(p: Prepared<AdjustImpl | FilterImpl | StyleImpl>, env: EffectEnv): boolean {
+  const decls = p.impl.aux?.(p.state, env);
+  if (!decls) return true;
+  for (const d of decls) {
+    if (d.kind !== 'asset') continue;
+    const a = env.assets.get(d.id);
+    if (!a || (d.assetKind && a.kind !== d.assetKind)) return false;
+  }
+  return true;
+}
+
 /**
  * Plan for a list of effects. contentKey identifies the input pixels (null = never cache, e.g. an
  * adjustment layer's backdrop). Unknown and disabled effects, amount 0 and identity settings are skipped.
@@ -75,12 +88,12 @@ export function planStack(effects: readonly Effect[], env: EffectEnv, envKey: st
     if (!impl) continue;
     if (impl.kind === 'style') {
       const p = prepare(e, impl, env, envKey);
-      if (!impl.identity?.(p.state)) styles.push(p);
+      if (!impl.identity?.(p.state) && assetsPresent(p, env)) styles.push(p);
       continue;
     }
     if (impl.kind === 'adjust') {
       const p = prepare(e, impl, env, envKey);
-      if (impl.identity?.(p.state)) continue;
+      if (impl.identity?.(p.state) || !assetsPresent(p, env)) continue;
       if (impl.pre && fused) closeFused();
       if (!fused) fused = [];
       fused.push(p);
@@ -88,14 +101,15 @@ export function planStack(effects: readonly Effect[], env: EffectEnv, envKey: st
       continue;
     }
     const p = prepare(e, impl, env, envKey);
-    if (impl.identity?.(p.state)) continue;
+    if (impl.identity?.(p.state) || !assetsPresent(p, env)) continue;
     closeFused();
     key = `${key}|${effectSig(e)}`;
     stages.push({ kind: 'filter', item: p, key });
   }
   closeFused();
-  // Stable sort by Photoshop order; ties keep list order.
-  const order = styles.map((s, i) => ({ s, i })).sort((a, b) => a.s.impl.order - b.s.impl.order || a.i - b.i).map((x) => x.s);
+  // Sort by Photoshop order, bottom to top. Instances of one style draw in reverse list order, so
+  // index 0 (the top of the UI list) ends up on top, as in Photoshop.
+  const order = styles.map((s, i) => ({ s, i })).sort((a, b) => a.s.impl.order - b.s.impl.order || b.i - a.i).map((x) => x.s);
   let styleKey = key;
   for (const s of order) styleKey = `${styleKey}|${effectSig(s.effect)}`;
   return { stages, styles: order, contentKey: key, styleKey };

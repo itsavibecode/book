@@ -7,7 +7,7 @@
 //    so an input read outside its own region is transparent on both paths.
 //  - Img buffers are RGBA8. Filter inputs and outputs are PREMULTIPLIED. Style outputs are STRAIGHT
 //    (colour plus coverage). Adjusts see straight floats 0..1 with alpha passed through.
-import type { Asset, BlendMode, EffectValue, GlobalLight, GradientDef } from '../types';
+import type { Asset, BlendMode, EffectValue, GlobalLight, GradientDef, Rect } from '../types';
 import type { EffectDefinition } from '../contract';
 
 export type Params = Record<string, EffectValue>;
@@ -19,6 +19,13 @@ export interface EffectEnv {
   docH: number;
   assets: ReadonlyMap<string, Asset>;
   globalLight: Readonly<GlobalLight>;
+  /**
+   * Styles only, in passes() and aux(): bounds (document px, or half-document px in interactive
+   * mode) of the pixels with alpha > 0 of 'src', clipped to the document; (0, 0, 1, 1) when there
+   * are none. Set when the style's usesBounds() is true; computed once per alpha change and shared
+   * by every style on the layer, identical on both paths.
+   */
+  layerBounds?: Rect;
 }
 
 /** An RGBA8 buffer covering [x, x + w) x [y, y + h) in (scaled) document pixels. */
@@ -91,12 +98,27 @@ export interface Pass {
   uniforms?(u: Uniforms): void;
   /** Same maths on the CPU: write every pixel of out (its region is already set, data is zeroed). */
   cpu(out: Img, inputs: PassInputs): void;
+  /**
+   * CPU only: this pass's output is its first input, unchanged (an earlier pass already did this
+   * pass's work on the CPU, e.g. three box passes folded into one). GL still runs the pass.
+   */
+  cpuSkip?: boolean;
+  /**
+   * CPU only: compute this pass over the effect's region grown by this many pixels (at the pass's
+   * scale, clipped to the document). For intermediate results that spread past the final region
+   * and are read there by a later pass (multi-pass blurs); GL computes everywhere anyway.
+   */
+  grow?: number;
 }
 
 /** Auxiliary inputs the pipeline builds once (and caches) and hands to passes under `name`. */
 export type AuxDecl =
-  /** An asset referenced by id: lut -> Lut3, pattern -> Img (straight RGBA8, at its own size, x = y = 0), field -> FieldImg (2 channels, x = y = 0). */
-  | { name: string; kind: 'asset'; id: string }
+  /**
+   * An asset referenced by id: lut -> Lut3, pattern -> Img (straight RGBA8, at its own size,
+   * x = y = 0), field -> FieldImg (2 channels, x = y = 0). The effect is skipped (drawn as nothing)
+   * when the asset is missing, or is not `assetKind` when that is given.
+   */
+  | { name: string; kind: 'asset'; id: string; assetKind?: 'lut' | 'pattern' | 'field' }
   /** A GradientDef sampled into a 256 x 1 straight RGBA8 Img (x = y = 0); see ramp.ts. */
   | { name: string; kind: 'ramp'; gradient: GradientDef }
   /** Any small float table built by the effect (a curve, a kernel): FieldImg placed at x = y = 0. */
@@ -144,6 +166,13 @@ export interface AdjustImpl<S = unknown> {
   uniforms?(s: S, u: Uniforms): void;
   /** Neighbourhood inputs computed from this effect's own input before it runs (shadows and highlights: a blurred luminance). An adjust with pre() starts a new fused pass. Input 'src' is premultiplied. */
   pre?(s: S, env: EffectEnv): Pass[];
+  /**
+   * With pre(): what the pre passes depend on (e.g. the blur radii). Their outputs are cached per
+   * node under (stage input + this key), so moving a slider that only the apply step reads (an
+   * amount) reuses them. Optional: without it the engine keys on the passes' GLSL and uniform
+   * values, which is also correct, just a little more work per frame.
+   */
+  preKey?(s: S): string;
   /** With pre(): how far (document px) the neighbourhood reaches, so a CPU dirty rect grows enough. */
   reach?(s: S): number;
   aux?(s: S, env: EffectEnv): AuxDecl[];
@@ -170,7 +199,11 @@ export interface FilterImpl<S = unknown> {
 // Style: picture drawn under or over the content, with its own blend mode and opacity (amount).
 // ---------------------------------------------------------------------------------------------
 
-/** Photoshop's fixed drawing order, bottom to top. Instances of one style keep their list order. */
+/**
+ * Photoshop's fixed drawing order, bottom to top. Several instances of one style (drop shadows,
+ * strokes ...) draw in REVERSE list order: the instance at index 0, which the UI shows at the top
+ * of the list, is drawn last, on top of the others (as in Photoshop's Layer Style dialog).
+ */
 export const STYLE_ORDER = {
   dropShadow: 10, outerGlow: 20,
   patternOverlay: 30, gradientOverlay: 40, colourOverlay: 50, satin: 60, innerGlow: 70, innerShadow: 80,
@@ -192,8 +225,24 @@ export interface StyleImpl<S = unknown> {
   /** Passes. Inputs: 'src' = the content after the layer's adjust and filter effects (premultiplied, before fill opacity), 'dist', aux names. The last pass's output is the style picture, STRAIGHT RGBA8. */
   passes(s: S, env: EffectEnv): Pass[];
   aux?(s: S, env: EffectEnv): AuxDecl[];
-  /** Blend mode for this instance (usually a 'mode' param). */
+  /** Blend mode for this instance (usually a 'mode' param). Used when pictures() is absent. */
   blend(s: S): BlendMode;
+  /**
+   * Optional: the style draws several pictures, each the output of a named pass (STRAIGHT RGBA8),
+   * each with its own blend mode, in this order (bevel: shadow, then highlight). All share the
+   * style's placement and opacity (amount). Without it, the last pass is the one picture, drawn
+   * with blend(s). Return undefined (or an empty list) to fall back to the single picture.
+   */
+  pictures?(s: S): StylePicture[] | undefined;
+  /** True when the passes read env.layerBounds (gradient alignment): the stack then computes it. */
+  usesBounds?(s: S): boolean;
+}
+
+/** One picture of a multi-picture style (StyleImpl.pictures). */
+export interface StylePicture {
+  /** Name of the pass whose output is this picture. */
+  pass: string;
+  blend: BlendMode;
 }
 
 // Members are declared with method syntax on purpose: method parameters are bivariant, so an

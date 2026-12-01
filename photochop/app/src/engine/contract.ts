@@ -18,6 +18,24 @@ import type {
   NodeId, Point, RGBA, RasterNode, Rect, SavedSelection, Selection, ShapeNode, TextNode, TileStore,
   WarpGrid, WarpPreset,
 } from './types';
+import type {
+  BrushParams, BrushStrokeLike, ColorRangeOptions, EffectDefinition, EffectParamSpec, LiquifyLike,
+  MagneticLassoLike, MaskEditSession, QuickSelectLike, RefineOptions, StrokePoint, WandOptions,
+} from './contract-tools';
+import type {
+  AutosaveLike, ExportFormat, ExportOptions, ExportResult, ImportedImage, IoApi, LossItem, SaveState,
+  SerializedAsset, SerializedDocument, SerializedDocumentJson, SerializedNode, StoreLike,
+} from './contract-io';
+
+// Split for size; every name below is part of the contract and exported from here.
+export type {
+  BrushParams, BrushStrokeLike, ColorRangeOptions, EffectDefinition, EffectParamSpec, LiquifyLike,
+  MagneticLassoLike, MaskEditSession, QuickSelectLike, RefineOptions, StrokePoint, WandOptions,
+} from './contract-tools';
+export type {
+  AutosaveLike, ExportFormat, ExportOptions, ExportResult, ImportedImage, IoApi, LossItem, SaveState,
+  SerializedAsset, SerializedDocument, SerializedDocumentJson, SerializedNode, StoreLike,
+} from './contract-io';
 
 // ---------------------------------------------------------------------------------------------
 // Document
@@ -252,222 +270,16 @@ export interface CompositorLike {
   setPreview(preview: null | { nodeId: NodeId; matrix?: Mat3; warp?: WarpGrid; interpolation?: Interpolation }): void;
   /** Compare mode: 'off' = normal; 'noEffects' = every live effect, layer style and adjustment layer skipped (the picture before any of them). Applies at the next composite. */
   setCompare(mode: 'off' | 'noEffects'): void;
-  /** One layer's result after its effects and styles, before mask/opacity/blend (thumbnails with effects, histogram of a layer). */
+  /** One layer's result after its effects and styles, before mask/opacity/blend (thumbnails with effects, histogram of a layer). Always full quality. */
   renderNodeWithEffects(doc: DocumentLike, id: NodeId): ImageData;
+  /**
+   * Interactive quality for slider drags: while on, the CPU path may run filter and style stages
+   * at half resolution and upscale them (adjust stages stay full resolution). Turning it off makes
+   * the next composite full quality again. GL ignores it (always full quality). Turn it on at the
+   * start of a drag and off at the end, then composite once more.
+   */
+  setInteractive(on: boolean): void;
   dispose(): void;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Effect registry (0.3.0): what the UI reads to build effect controls
-// ---------------------------------------------------------------------------------------------
-
-export interface EffectParamSpec {
-  key: string;
-  label: string;                       // sentence case
-  kind: 'number' | 'angle' | 'bool' | 'select' | 'color' | 'gradient' | 'asset' | 'custom';
-  min?: number; max?: number; step?: number; unit?: string;
-  default: EffectValue;
-  options?: Array<[string, string]>;   // select: value, label
-  /** Tooltip: why you would move this control. Required. */
-  why: string;
-  /** Optional sub-heading inside the effect's panel. */
-  group?: string;
-  /** Foundation addition: a length in document pixels. resizeImage and transformNodes scale it with the content (number params only). */
-  scalesWithSize?: boolean;
-}
-
-export interface EffectDefinition {
-  type: string;
-  kind: EffectKind;
-  name: string;                        // 'Levels', 'Gaussian blur', 'Drop shadow'
-  /** Menu and search grouping: 'Tone' | 'Colour' | 'Blur' | 'Sharpen' | 'Noise' | 'Pixelate' | 'Stylise' | 'Distort' | 'Lens' | 'Layer style'. */
-  category: string;
-  /** One line for the search result and the tooltip: when to reach for it. */
-  summary: string;
-  params: EffectParamSpec[];
-  /** Custom editor the UI shows instead of (or above) the generated controls: 'curves' | 'levels' | 'hueSat' | 'colourBalance' | 'blackWhite' | 'channelMixer' | 'selectiveColour' | 'gradientMap' | 'liquify' | 'lut'. */
-  editor?: string;
-  /** Styles only: whether several instances may sit on one layer (drop shadow, stroke ...). */
-  multiple?: boolean;
-  /** Foundation addition: the amount a new instance starts with (default 1). Drop shadow uses 0.75 as Photoshop does. */
-  defaultAmount?: number;
-  /** Short text for the stack row from the current params, e.g. '12 px, 40%'. */
-  describe(params: Record<string, EffectValue>): string;
-}
-
-export interface LiquifyLike {
-  /** One brush dab; called for every pointer sample while the button is down. from is the previous point (push uses the movement). */
-  dab(tool: 'push' | 'bloat' | 'pucker' | 'twirlCw' | 'twirlCcw' | 'reconstruct' | 'smooth', at: Point, from: Point, size: number, pressure: number, density: number): void;
-  reset(): void;
-  /** Displacement field so far, to store as an asset and reference from a 'liquify' effect. */
-  toAsset(name: string): Asset;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Selection building and mask painting (0.2.0)
-// ---------------------------------------------------------------------------------------------
-
-export interface QuickSelectLike {
-  /** Grows the selection from a brush dab at p (document space) with the given radius. Call for every pointer sample. */
-  stroke(p: Point, radius: number): void;
-  /** Mask accumulated so far (document sized). Same object across calls. */
-  readonly mask: Mask;
-}
-
-export interface MagneticLassoLike {
-  /** First anchor. */
-  start(p: Point): void;
-  /** Edge-following path from the last anchor to p, for live display. Does not commit. */
-  trace(p: Point): Point[];
-  /** Commits the traced path up to p as fixed points (also called automatically every `frequency` pixels). */
-  anchor(p: Point): void;
-  /** Removes the last anchor (Backspace). */
-  undoAnchor(): void;
-  /** All committed points so far. */
-  readonly points: readonly Point[];
-  /** Closes the path back to the start along edges and returns the full polygon. */
-  close(): Point[];
-}
-
-/** Painting into a layer mask. Mirrors RasterEditSession: mark, write, flush, commit one undoable command. */
-export interface MaskEditSession {
-  readonly nodeId: NodeId;
-  readonly mask: Mask;
-  /** Call before writing into mask.data inside the rect so the before-state is captured. */
-  markRect(rect: Rect): Rect;
-  flush(rect?: Rect): void;
-  commit(label: string): Command;
-  cancel(): void;
-}
-
-export interface WandOptions { tolerance: number; contiguous: boolean; antialias: boolean; sampleAllLayers: boolean; nodeId?: NodeId }
-
-export interface ColorRangeOptions {
-  /** 'sampled' uses `samples`; the others are fixed ranges. */
-  range: 'sampled' | 'reds' | 'yellows' | 'greens' | 'cyans' | 'blues' | 'magentas' | 'highlights' | 'midtones' | 'shadows';
-  samples: RGBA[];
-  /** 0..200, how far from the samples a colour may be and still be partly selected. */
-  fuzziness: number;
-  invert: boolean;
-  /** Restrict to this selection when given. */
-  within: Mask | null;
-}
-
-export interface RefineOptions {
-  /** Edge detection band in pixels (0 = off): inside the band, coverage is recomputed from colour so hair and soft edges are kept. */
-  radius: number;
-  /** 0..100 */
-  smooth: number;
-  /** px, 0..250 */
-  feather: number;
-  /** 0..100 percent */
-  contrast: number;
-  /** -100..100 percent */
-  shiftEdge: number;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Brush engine (stamp based), used by Brush and Eraser
-// ---------------------------------------------------------------------------------------------
-
-export interface BrushParams {
-  /** Diameter in document pixels, 1..1000. */
-  size: number;
-  /** 0..1 (0 = fully soft, 1 = hard edge with 1 px antialiasing). */
-  hardness: number;
-  /** 0..1 maximum coverage a single stroke can reach. */
-  opacity: number;
-  /** 0..1 coverage each dab adds. */
-  flow: number;
-  /** Dab spacing as a fraction of size, 0.01..2 (default 0.1). */
-  spacing: number;
-  color: RGBA;
-  pressureSize: boolean;
-  pressureOpacity: boolean;
-  mode: 'paint' | 'erase';
-}
-
-export interface StrokePoint {
-  /** Document space. */
-  x: number;
-  y: number;
-  /** 0..1; mouse reports 0.5. */
-  pressure: number;
-}
-
-export interface BrushStrokeLike {
-  begin(p: StrokePoint): void;
-  move(p: StrokePoint): void;
-  /** Finishes the stroke; the session now holds the final pixels. Returns the document-space dirty rect (null if nothing painted). */
-  end(): Rect | null;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Persistence (IndexedDB) and autosave
-// ---------------------------------------------------------------------------------------------
-
-export type SaveState = 'saved' | 'saving' | 'dirty' | 'error';
-
-export interface AutosaveLike {
-  /** Starts watching doc.history and node changes; writes dirty nodes/tiles after the debounce. */
-  attach(doc: DocumentLike): void;
-  detach(): void;
-  /** Immediately writes everything pending (used before close / on pagehide). */
-  flush(): Promise<void>;
-  readonly state: SaveState;
-  /** ms since epoch of the last successful write, 0 if never. */
-  readonly savedAt: number;
-  subscribe(fn: () => void): () => void;
-}
-
-export interface StoreLike {
-  listDocuments(): Promise<DocumentMeta[]>;
-  loadDocument(id: DocId): Promise<DocumentLike | null>;
-  /** Full write of a document (meta, tree, every tile, masks, selection, thumbnail). */
-  saveDocument(doc: DocumentLike): Promise<void>;
-  deleteDocument(id: DocId): Promise<void>;
-  /** Ids of documents that were open in the editor when the page was last unloaded, in tab order. */
-  getOpenDocuments(): Promise<DocId[]>;
-  setOpenDocuments(ids: DocId[]): Promise<void>;
-  /** Generic small key/value for settings (theme, surround, last tool, recent commands). */
-  getSetting<T>(key: string, fallback: T): Promise<T>;
-  setSetting<T>(key: string, value: T): Promise<void>;
-}
-
-// ---------------------------------------------------------------------------------------------
-// IO
-// ---------------------------------------------------------------------------------------------
-
-export type ExportFormat = 'png' | 'jpeg' | 'webp';
-
-export interface ExportOptions {
-  format: ExportFormat;
-  /** 0.1..4; 1 = document size. */
-  scale: number;
-  /** 0..1, used by jpeg/webp only. */
-  quality: number;
-}
-
-export interface ExportResult {
-  blob: Blob;
-  width: number;
-  height: number;
-  /** Suggested filename, e.g. 'Poster.png'. */
-  filename: string;
-}
-
-export interface ImportedImage {
-  bitmap: ImageBitmap;
-  name: string;
-  width: number;
-  height: number;
-  /** Human notes about what was lost, e.g. 'GIF: first frame only'. */
-  notes: string[];
-}
-
-export interface LossItem {
-  /** Sentence case, e.g. '3 text layers will be rasterised'. */
-  text: string;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -591,6 +403,19 @@ export interface EngineApi {
   // gradients and patterns
   defaultGradients(): Array<{ name: string; gradient: GradientDef }>;
   builtinPatterns(): Array<{ name: string; image: ImageData }>;
+  // gradient and pattern previews for pickers and editors (straight RGBA: draw over a checkerboard)
+  /** The gradient with its own type, angle and scale over a w x h box (picker thumbnails). */
+  renderGradientChip(def: GradientDef, w: number, h: number): ImageData;
+  /** The colours only, left to right, honouring reverse (the gradient editor's bar). */
+  renderGradientStrip(def: GradientDef, w: number, h: number): ImageData;
+  /** CSS linear-gradient(...) of the stops, for cheap menu chips (ignores type and dither). */
+  gradientCss(def: GradientDef, angleDeg?: number): string;
+  /** Copy with stops clamped to 0..1 and sorted, colours clamped, scale clamped to 0.1..1.5, at most 64 stops. */
+  normaliseGradient(def: GradientDef): GradientDef;
+  /** Straight colour (0..255, may be fractional) at t = 0..1 along the gradient, honouring reverse. */
+  gradientColourAt(def: GradientDef, t: number): RGBA;
+  /** A pattern tiled from the swatch corner at a scale factor (1 = one texel per pixel) and angle in degrees. */
+  renderPatternSwatch(image: ImageData, w: number, h: number, scale?: number, angle?: number): ImageData;
   /** Parses an Adobe/Resolve .cube LUT file (1D or 3D). Throws a readable Error on anything else. */
   parseCubeLut(text: string, name: string): Asset;
   // analysis
@@ -600,88 +425,6 @@ export interface EngineApi {
   autoParams(compositor: CompositorLike, doc: DocumentLike, kind: 'levels' | 'contrast' | 'colour' | 'enhance', nodeId?: NodeId): Effect[];
   // liquify
   createLiquify(doc: DocumentLike, nodeId: NodeId, existing?: Asset): LiquifyLike;
-}
-
-/** Framework-neutral serialized form. Blobs are PNG-encoded per raster node (lossless) plus masks. */
-export interface SerializedDocument {
-  json: SerializedDocumentJson;
-  /** Keyed as in json: 'layer/<nodeId>' (RGBA PNG of the node's tile bounds), 'mask/<nodeId>' (grey PNG, document size), 'selection' (grey PNG), 'saved/<savedSelectionId>' (grey PNG, document size; format 2), 'asset/<assetId>' (format 3: RGBA PNG for patterns; for LUTs and fields a little-endian uint32 header length, a JSON header, zero padding to 4 bytes, then raw little-endian Float32 data). */
-  blobs: Record<string, Blob>;
-}
-
-/**
- * Format 1: 0.1.0 files and autosaves (no dpi, guides, saved selections or node matrices).
- * Format 2: 0.2.0 (dpi, guides, saved selections, matrices).
- * Format 3: 0.3.0 and later (effects on every node, clip, fillOpacity, adjustment and fill nodes,
- * assets, global light). Readers accept 1, 2 and 3 and default what older formats lack
- * (dpi 72, no guides, no saved selections, identity matrices, no effects, clip false,
- * fillOpacity 1, global light 120 / 30); anything higher is rejected.
- */
-export interface SerializedDocumentJson {
-  app: string;          // APP_NAME
-  version: string;      // APP_VERSION that wrote the file
-  format: 1 | 2 | 3;    // file format revision
-  id: DocId;
-  name: string;
-  width: number;
-  height: number;
-  createdAt: number;
-  updatedAt: number;
-  activeId: NodeId | null;
-  root: SerializedNode;
-  selectionBounds: Rect | null;
-  /** Format 2. Missing on read means 72. */
-  dpi?: number;
-  /** Format 2. Missing on read means none. */
-  guides?: Guide[];
-  /** Format 2. Mask bytes live in blobs under 'saved/<id>'. Missing on read means none. */
-  savedSelections?: Array<{ id: string; name: string }>;
-  /** Format 3. Data lives in blobs under 'asset/<id>'. Missing on read means none. */
-  assets?: SerializedAsset[];
-  /** Format 3. Missing on read means { angle: 120, altitude: 30 }. */
-  globalLight?: GlobalLight;
-}
-
-/** Asset metadata in document.json (format 3); the pixels or floats are the 'asset/<id>' blob. */
-export type SerializedAsset =
-  | { id: string; kind: 'lut'; name: string; size: number }
-  | { id: string; kind: 'pattern'; name: string; w: number; h: number }
-  | { id: string; kind: 'field'; name: string; w: number; h: number };
-
-/** Text and shape nodes carry `matrix` (format 2); format 1 files lack it and readers default it to identity. */
-export type SerializedNode =
-  | (Omit<RasterNode, 'tiles' | 'mask'> & { mask: boolean; bounds: Rect | null })
-  | (Omit<TextNode, 'mask'> & { mask: boolean })
-  | (Omit<ShapeNode, 'mask'> & { mask: boolean })
-  | (Omit<GroupNode, 'children' | 'mask'> & { mask: boolean; children: SerializedNode[] })
-  | (Omit<AdjustmentNode, 'mask'> & { mask: boolean })
-  | (Omit<FillNode, 'mask'> & { mask: boolean });
-
-/** Functions '@/io' exports. */
-export interface IoApi {
-  /** Accepts PNG, JPEG, WebP, GIF (first frame), BMP, SVG. Rejects anything else with a readable Error. */
-  importImageFile(file: File | Blob, name?: string): Promise<ImportedImage>;
-  /** Which of these files look like images or .photochop projects (by extension or MIME). */
-  classifyFiles(files: FileList | File[]): { images: File[]; projects: File[]; other: File[] };
-  /** Renders the composite at scale and encodes. */
-  exportImage(doc: DocumentLike, compositor: CompositorLike, opts: ExportOptions): Promise<ExportResult>;
-  /** What the user loses with this format, in display order: transparency (jpeg), text layers rasterised, shape layers rasterised, N layers flattened, masks baked, N live effects flattened, N adjustment layers merged, selection not saved. Empty for the project format. */
-  lossList(doc: DocumentLike, format: ExportFormat | 'photochop'): LossItem[];
-  /** Rough encoded size in bytes for the status line ('about 1.2 MB'); may encode once at a smaller scale. */
-  estimateSize(doc: DocumentLike, compositor: CompositorLike, opts: ExportOptions): Promise<number>;
-  /** .photochop = ZIP (fflate) with document.json + layers/*.png + masks/*.png + thumbnail.png. */
-  saveProject(doc: DocumentLike, compositor: CompositorLike): Promise<Blob>;
-  openProject(blob: Blob): Promise<DocumentLike>;
-  /** Triggers a browser download. */
-  downloadBlob(blob: Blob, filename: string): void;
-  /** File System Access API when present (showSaveFilePicker), else downloadBlob. Resolves to the handle or null. */
-  saveAs(blob: Blob, filename: string, description: string, accept: Record<string, string[]>): Promise<FileSystemFileHandle | null>;
-  /** The selection as a greyscale PNG at document size. */
-  exportSelection(doc: DocumentLike): Promise<Blob>;
-  /** Any image as a selection mask (luminance times alpha), scaled to the document when sizes differ. */
-  importSelection(file: File | Blob, doc: DocumentLike): Promise<Mask>;
-  /** Writes an image to the system clipboard as PNG. false when the browser refuses. */
-  copyImageToClipboard(image: ImageData): Promise<boolean>;
 }
 
 // Re-export the types the UI needs most, so '@/engine' is the only import.

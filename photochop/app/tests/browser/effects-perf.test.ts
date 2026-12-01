@@ -3,9 +3,14 @@
 // assertions are generous ceilings that catch regressions without flaking.
 import { describe, expect, it } from 'vitest';
 import {
-  commands, createCompositor, createDocument, createEffect, createRasterNode, type CompositorLike, type DocumentLike, type Effect,
+  commands, createCompositor, createDocument, createEffect, createRasterNode, getEffect, type CompositorLike, type DocumentLike, type Effect,
 } from '@/engine';
 import { makeImageData } from '@/engine/util';
+import { gaussianPasses } from '@/engine/effects/blur';
+import { runPassesCpu } from '@/engine/effects/passes';
+import { newImg } from '@/engine/effects/img';
+import { registerEffect, unregisterEffect } from '@/engine/effects/registry';
+import { LUT_SIZE, type EffectModule } from '@/engine/effects/types';
 import { glAvailable, sharedGl } from './effect-parity';
 
 const W = 1920, H = 1080;
@@ -103,4 +108,88 @@ describe('effect performance at 1920 x 1080', () => {
     console.info(report.at(-1));
     for (const t of times) expect(t).toBeLessThan(8000);
   }, 240_000);
+
+  it('CPU blur costs about the same at any radius (full-document layer)', () => {
+    const src = newImg(0, 0, W, H);
+    for (let i = 0; i < src.data.length; i++) src.data[i] = (i * 7) & 255;
+    for (let i = 3; i < src.data.length; i += 4) src.data[i] = 255;
+    const out: string[] = [];
+    const times: number[] = [];
+    for (const r of [0.5, 1, 1.4, 1.5, 3, 6, 12, 15.9, 16, 40, 180, 500]) {
+      // Best of three: the machine is shared, and the minimum is the code's own cost.
+      let ms = Infinity;
+      for (let k = 0; k < 4; k++) {
+        const t = performance.now();
+        runPassesCpu(gaussianPasses('src', 'b', r), { src }, { x: 0, y: 0, w: W, h: H }, W, H);
+        if (k > 0) ms = Math.min(ms, performance.now() - t);
+      }
+      times.push(ms);
+      out.push(`${r}: ${ms.toFixed(0)}`);
+    }
+    report.push(`CPU blur passes alone, 1920 x 1080 full layer, best of three, ms by radius: ${out.join(', ')} (target 120)`);
+    console.info(report.at(-1));
+    for (const t of times) expect(t).toBeLessThan(1500);
+  }, 120_000);
+
+  it('CPU: five stacked adjusts, and interactive drags of blur and drop shadow', () => {
+    const lut = (type: string, g: number): EffectModule => ({
+      def: { type, kind: 'adjust', name: type, category: 'Tone', summary: 't', params: [{ key: 'g', label: 'G', kind: 'number', default: g, why: 'test param' }], describe: () => '' },
+      impl: { kind: 'adjust', prepare: (p) => Number(p.g), lut: (k) => { const l = new Float32Array(3 * LUT_SIZE); for (let i = 0; i < l.length; i++) l[i] = ((i % LUT_SIZE) / (LUT_SIZE - 1)) ** (k as number); return l; } },
+    });
+    const tint: EffectModule = {
+      def: { type: 'perfTint', kind: 'adjust', name: 'Tint', category: 'Colour', summary: 't', params: [], describe: () => '' },
+      impl: { kind: 'adjust', prepare: () => null, cpu(px, n) { for (let i = 0; i < n * 4; i += 4) { px[i] *= 0.9; px[i + 2] = 1 - px[i + 2]; } }, glsl: 'vec3 $apply(vec3 c, float a, ivec2 p) { return vec3(c.r * 0.9, c.g, 1.0 - c.b); }' },
+    };
+    const mods = [lut('perfL1', 0.8), tint, lut('perfL2', 1.2), lut('perfL3', 1.1)];
+    for (const m of mods) registerEffect(m);
+    try {
+      const cpu = createCompositor('cpu');
+      const { doc, id } = bigDoc();
+      const effs = [createEffect('perfL1'), createEffect('perfTint'), createEffect('invert'), createEffect('perfL2'), createEffect('perfL3')];
+      doc.history.push(commands.setEffects(doc, id, effs));
+      frame(cpu, doc);
+      const five = drag(cpu, doc, id, effs[3], (i) => ({ params: { g: 1.2 + i * 0.01 } }), 5);
+      doc.history.push(commands.setEffects(doc, id, []));
+      frame(cpu, doc);
+      const plain = median([frame(cpu, doc), frame(cpu, doc), frame(cpu, doc)]);
+      const b3 = createEffect('gaussianBlur');
+      b3.params.radius = 3;
+      doc.history.push(commands.setEffects(doc, id, [b3]));
+      frame(cpu, doc);
+      const blurFull = drag(cpu, doc, id, b3, (i) => ({ params: { radius: 3 + i * 0.1 } }), 3);
+      cpu.setInteractive(true);
+      frame(cpu, doc);
+      const blurHalf = drag(cpu, doc, id, b3, (i) => ({ params: { radius: 3.5 + i * 0.1 } }), 3);
+      cpu.setInteractive(false);
+      const sh = createEffect('dropShadow');
+      Object.assign(sh.params, { size: 12, spread: 20, distance: 10 });
+      doc.history.push(commands.setEffects(doc, id, [sh]));
+      frame(cpu, doc);
+      const shFull = drag(cpu, doc, id, sh, (i) => ({ params: { distance: 10 + i } }), 3);
+      cpu.setInteractive(true);
+      frame(cpu, doc);
+      const shHalf = drag(cpu, doc, id, sh, (i) => ({ params: { distance: 14 + i } }), 3);
+      cpu.setInteractive(false);
+      report.push(`CPU per change: plain composite ${plain.toFixed(0)} ms; five adjusts ${five.toFixed(0)} ms; blur 3 ${blurFull.toFixed(0)} ms `
+        + `(interactive ${blurHalf.toFixed(0)}); drop shadow ${shFull.toFixed(0)} ms (interactive ${shHalf.toFixed(0)})`);
+      console.info(report.at(-1));
+      for (const t of [five, blurFull, blurHalf, shFull, shHalf]) expect(t).toBeLessThan(8000);
+    } finally {
+      for (const m of mods) unregisterEffect(m.def.type);
+    }
+  }, 240_000);
+
+  it.skipIf(!getEffect('shadowsHighlights'))('CPU: shadows and highlights amount drag reuses its blurred luminance', () => {
+    const cpu = createCompositor('cpu');
+    const { doc, id } = bigDoc();
+    const e = createEffect('shadowsHighlights');
+    Object.assign(e.params, { shadowAmount: 40, shadowRadius: 30, highlightAmount: 30, highlightRadius: 60 });
+    doc.history.push(commands.setEffects(doc, id, [e]));
+    frame(cpu, doc);
+    const amount = drag(cpu, doc, id, e, (i) => ({ params: { shadowAmount: 41 + i } }), 5);
+    const radius = drag(cpu, doc, id, e, (i) => ({ params: { shadowRadius: 31 + i } }), 3);
+    report.push(`CPU shadows and highlights (radii 30 and 60): amount drag ${amount.toFixed(0)} ms, radius drag ${radius.toFixed(0)} ms`);
+    console.info(report.at(-1));
+    expect(amount).toBeLessThan(radius);
+  }, 120_000);
 });

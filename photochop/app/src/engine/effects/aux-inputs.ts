@@ -44,12 +44,27 @@ export function auxAllCpu(decls: AuxDecl[] | undefined, env: EffectEnv): Record<
 export class GlAux {
   private byObject = new WeakMap<object, GlInput>();
   private ramps = new Map<string, GlInput>();
-  private owned: WebGLTexture[] = [];
+  /** Uploaded textures with the source object they mirror (an asset, a table's data). */
+  private owned: Array<{ src: WeakRef<object>; tex: WebGLTexture }> = [];
+  private sweepAt = 16;
 
   constructor(private r: GlRunner) {}
 
-  private keep(tex: WebGLTexture): WebGLTexture {
-    this.owned.push(tex);
+  /**
+   * Remembers tex as the upload of src. Textures whose source object has been garbage collected
+   * (a replaced asset no undo step still holds, an old table) are deleted on the next sweep, so
+   * replaced assets do not keep GPU memory until the compositor is disposed.
+   */
+  private keep(src: object, tex: WebGLTexture): WebGLTexture {
+    this.owned.push({ src: new WeakRef(src), tex });
+    if (this.owned.length >= this.sweepAt) {
+      this.owned = this.owned.filter((o) => {
+        if (o.src.deref()) return true;
+        this.r.deleteTexture(o.tex);
+        return false;
+      });
+      this.sweepAt = Math.max(16, this.owned.length * 2);
+    }
     return tex;
   }
 
@@ -78,7 +93,7 @@ export class GlAux {
       case 'table': {
         let hit = this.byObject.get(d.data);
         if (!hit) {
-          hit = { kind: 'field', tex: this.keep(this.r.uploadFloat(d.w, d.h, d.channels, d.data)), w: d.w, h: d.h, channels: d.channels, scale: 1 };
+          hit = { kind: 'field', tex: this.keep(d.data, this.r.uploadFloat(d.w, d.h, d.channels, d.data)), w: d.w, h: d.h, channels: d.channels, scale: 1 };
           this.byObject.set(d.data, hit);
         }
         return hit;
@@ -88,9 +103,9 @@ export class GlAux {
 
   private assetTex(a: Asset): GlInput {
     switch (a.kind) {
-      case 'lut': return { kind: 'lut3', tex: this.keep(this.r.uploadLut3(a.size, a.data)), size: a.size };
-      case 'pattern': return { kind: 'img', tex: this.keep(this.r.uploadRgba8(a.image.width, a.image.height, a.image.data)), w: a.image.width, h: a.image.height, scale: 1 };
-      case 'field': return { kind: 'field', tex: this.keep(this.r.uploadFloat(a.w, a.h, 2, a.data)), w: a.w, h: a.h, channels: 2, scale: 1 };
+      case 'lut': return { kind: 'lut3', tex: this.keep(a, this.r.uploadLut3(a.size, a.data)), size: a.size };
+      case 'pattern': return { kind: 'img', tex: this.keep(a, this.r.uploadRgba8(a.image.width, a.image.height, a.image.data)), w: a.image.width, h: a.image.height, scale: 1 };
+      case 'field': return { kind: 'field', tex: this.keep(a, this.r.uploadFloat(a.w, a.h, 2, a.data)), w: a.w, h: a.h, channels: 2, scale: 1 };
     }
   }
 
@@ -111,8 +126,9 @@ export class GlAux {
 
   dispose(): void {
     this.clearRamps();
-    for (const t of this.owned) this.r.deleteTexture(t);
+    for (const o of this.owned) this.r.deleteTexture(o.tex);
     this.owned = [];
+    this.sweepAt = 16;
     this.byObject = new WeakMap();
   }
 }

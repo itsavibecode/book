@@ -340,6 +340,11 @@ export class GlCompositor implements CompositorLike, GlTreeHost {
     this.compareMode = mode;
   }
 
+  /** GL is fast enough at full quality: interactive mode changes nothing here. */
+  setInteractive(_on: boolean): void {
+    // Intentionally empty.
+  }
+
   /** Takes effect at the next composite(): the node, group or 'root' is drawn through the matrix or warp. */
   setPreview(preview: CompositorPreview): void {
     this.preview = preview;

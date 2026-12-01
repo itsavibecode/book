@@ -5,10 +5,17 @@ import type { GradientDef } from '../types';
 
 export const RAMP_SIZE = 256;
 
-/** 256 x 1 straight RGBA8; entry i is the colour at t = i / 255 (reverse flips t). */
+/**
+ * 256 x 1 straight RGBA8; entry i is the colour at t = i / 255 (reverse flips t). Stop positions
+ * are clamped to 0..1 before sorting (a stop dragged past an end acts at that end). The ramp is
+ * 8-bit, so a GradientDef's `dither` cannot act inside it: an effect that honours dither adds its
+ * own noise after sampling (gradient map does), or uses gradient.ts, which works in float.
+ */
 export function gradientRamp(def: GradientDef): Uint8ClampedArray {
   const out = new Uint8ClampedArray(RAMP_SIZE * 4);
-  const stops = [...def.stops].filter((s) => Number.isFinite(s.pos)).sort((a, b) => a.pos - b.pos);
+  const stops = def.stops.filter((s) => Number.isFinite(s.pos))
+    .map((s) => ({ pos: s.pos < 0 ? 0 : s.pos > 1 ? 1 : s.pos, color: s.color }))
+    .sort((a, b) => a.pos - b.pos);
   if (stops.length === 0) return out;
   for (let i = 0; i < RAMP_SIZE; i++) {
     let t = i / (RAMP_SIZE - 1);

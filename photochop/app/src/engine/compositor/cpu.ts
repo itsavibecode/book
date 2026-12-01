@@ -63,6 +63,10 @@ export class CpuCompositor implements CompositorLike {
   /** The canvas currently shows a preview frame, so the next normal composite must be full. */
   private previewShown = false;
   private compareMode: 'off' | 'noEffects' = 'off';
+  /** Interactive (drag) quality: filters and styles at half resolution. */
+  private interactive = false;
+  /** Quality of the last composite; a change forces a full composite. */
+  private interactiveAs = false;
   /** The last composite ran in a different compare mode, so the next one must be full. */
   private comparedAs: 'off' | 'noEffects' = 'off';
   private doc: DocumentLike | null = null;
@@ -127,6 +131,7 @@ export class CpuCompositor implements CompositorLike {
     this.attach(doc);
     if (doc.width !== this.W || doc.height !== this.H) this.resize(doc.width, doc.height);
     this.ctx.compare = this.compareMode === 'noEffects';
+    this.ctx.interactive = this.interactive;
     if (this.preview && canCreateCanvas()) {
       void this.canvas;
       if (this.ctx2d) {
@@ -137,7 +142,7 @@ export class CpuCompositor implements CompositorLike {
     }
     const full = { x: 0, y: 0, w: this.W, h: this.H };
     let region: Rect | null = full;
-    if (opts.dirty && !this.previewShown && this.comparedAs === this.compareMode) {
+    if (opts.dirty && !this.previewShown && this.comparedAs === this.compareMode && this.interactiveAs === this.interactive) {
       const fx = effectPadding(doc, this.ctx);
       if (!fx.full) {
         const d = rectOuter(opts.dirty), p = Math.ceil(fx.pad);
@@ -146,6 +151,7 @@ export class CpuCompositor implements CompositorLike {
     }
     this.previewShown = false;
     this.comparedAs = this.compareMode;
+    this.interactiveAs = this.interactive;
     if (!region) return;
     clearRegion(this.surf, region);
     compositeChildren(doc.root.children, this.surf, region, this.ctx, 0);
@@ -180,6 +186,8 @@ export class CpuCompositor implements CompositorLike {
   renderNodeWithEffects(doc: DocumentLike, id: NodeId): ImageData {
     this.attach(doc);
     this.ctx.compare = this.compareMode === 'noEffects';
+    // Thumbnails and histograms always want full quality.
+    this.ctx.interactive = false;
     const node = doc.getNode(id);
     const region = { x: 0, y: 0, w: doc.width, h: doc.height };
     if (!node) return makeImageData(doc.width, doc.height);
@@ -188,6 +196,10 @@ export class CpuCompositor implements CompositorLike {
 
   setCompare(mode: 'off' | 'noEffects'): void {
     this.compareMode = mode;
+  }
+
+  setInteractive(on: boolean): void {
+    this.interactive = on;
   }
 
   /** Takes effect at the next composite(). */
