@@ -10,14 +10,18 @@
   "trust": 2
  },
  {
-  "fetched": "2026-12-03T07:06:51Z",
-  "published": "2026-12-02T17:55:00Z",
+  "fetched": "2026-12-04T07:51:55Z",
+  "published": "2026-12-02T17:55:30Z",
   "title": "Civil servants told to stockpile seven days' worth of food and water",
-  "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNMGtUeU5FdmhPbGJwQ3Q5U3BCUGFOeGtJSUlBaGtFM0plYkN5UHVaUHVuVVhIaFBTbjB3SnpTcUFMM0pzZWh4NUQtYVlWeGtfZWdxV0Q5TzZTOEwwVlhxaHBXTGZ2Qm1MR0UwR0tLWmdoNFhGSnlMdmpNZ21JMFZYQjNCeGxkX3VOUnFB0gGQAUFVX3lxTE50Q1NMamdTdkdaZ21UYW9RX0RMS3V4UjZrU0xFR3dTdUtRWnZscE9QWklkXzViNmh1Wk5OVzd1RVIxS2NTa2V1Yi1wLXltdGllZXIxb2JCLVlqOVBiSFVXOF9HNVh3aHNibTJqZlgxRlZscTJfamlCRHBOZTBxMVZVVHI3ay1fUFBSYmVJNmtBLQ?oc=5",
-  "domain": "express.co.uk",
-  "outlet": "Daily Express",
-  "sourceId": "express",
-  "trust": 2
+  "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxONl9xX01uQjFwM2QxSHV1VHdoMXFMUnU5R2EzTTJJZGhzUmlYX0V5dEpBMDlsdF9wZFpwbWNzNVQ3S056OXI5SDVDVHpEb3laS0NMUTJ0cFVlOHJxWGpsRjNSMkg3eWYwTEdjamMyUm5rTkxERlUtR3g0aDZxQmxXcUZWZk8zUQ?oc=5",
+  "domain": "aol.com",
+  "outlet": "AOL.com",
+  "sourceId": "aol",
+  "trust": 3,
+  "alsoDomains": [
+   "express.co.uk"
+  ],
+  "alsoIn": 1
  },
  {
   "fetched": "2026-12-03T07:06:51Z",
@@ -26,36 +30,6 @@
   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPTjlqQUc0aGlDaThFQXl5SWt5U3oweUhqYWhBc1B4aXFpMzl0dGlHZWNVV1YwS0lRd3p1Q1pnRlhqeHJaSm5KOUNkUnk4aWRva25HaXRKRldrQlNhSm1fNGxMQTc2TWF1a2hjYXoxd2ZTSGZNRUpKR3VjUFBjUW4zbnBCOGN5RzZGZDhVMmxTaXh4eFlzb3M0?oc=5",
   "domain": "thenational.scot",
   "outlet": "The National Scot",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-03T07:06:51Z",
-  "published": "2026-12-02T03:11:21Z",
-  "title": "UK officials privately advised civil servants to stockpile seven days of supplies",
-  "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQa1VtQ3RwTmdsSlFGZVFJckUxOGV5dXZnYjVRaGExekFWZXJKX3dfU0xqcEpuQzJiR09uRVEycnlKYklKTDVaM3ZmVEQ3WUtiMEVJaDd6UWVxNDlwNDVnbnB4YXJMaU5aVzhlRHNBNmJ2Z1I2Z1JLb05kMG92ME8xdzlkOFBuajk5?oc=5",
-  "domain": "mezha.net",
-  "outlet": "Mezha.net",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-03T07:06:51Z",
-  "published": "2026-12-02T03:00:00Z",
-  "title": "UK civil servants advised to stockpile 7 days of food in private meeting",
-  "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOWkY0RjBzYXltNU9LMjV2dDgzWU9JdnJvZF9vSUY2ZUZNbERRdVVTc0VCY2g5ZzY0ZmtsU2dHam9DeHp4S0JvbEc2VzktcHY2XzF4Vlh1aEZNM0cwazd5ZWtqNTZ5UmMyRWw2X2lfN0xhcVpQREVDaFBaemY2OF9rOE84ZVFSRXE2enBCcktwNEdLaGZ1OWdJNnp4RDBmY1d4TkpGbHo3ODQ?oc=5",
-  "domain": "politico.eu",
-  "outlet": "POLITICO.eu",
-  "sourceId": "politico",
-  "trust": 4
- },
- {
-  "fetched": "2026-12-02T02:14:23Z",
-  "published": "2026-12-02T00:30:46Z",
-  "title": "Pentagon Orders 90-Day Base Self-Sufficiency Plan",
-  "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPSEU3RnBBMHpqaW85SjVwcWdxZHl6WTFwcVJscmZsX3dUaXd0RktkbVZmR3RyOE5IMWRQMTV4M0V1STdJWG5YUkZkMGVVZFd5NjVQbTIyb0tYMnVjR1pjYmsyYmZNNTdkM1NqWENwM0c1N1YtZXFKS2JQWlI4UjZIc3hUNzhMczN5azZJSFMzQkhNZw?oc=5",
-  "domain": "wisevoter.com",
-  "outlet": "Wisevoter",
   "sourceId": null,
   "trust": null
  }
