@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.1.6" />
-<title>Baited v0.1.6: Troll video maker | BookHockeys</title>
+<meta name="version" content="0.1.7" />
+<title>Baited v0.1.7: Troll video maker | BookHockeys</title>
 
 <meta name="description" content="Make a troll video in your browser. Drop in an image or clip as the bait, pick a sound or a clip to cut to, set a length, and get an 854x480 MP4. Nothing is uploaded. The whole render runs locally with ffmpeg.wasm." />
 <meta name="theme-color" content="#17191c" />
@@ -378,7 +378,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     </svg>
     <span class="name">Baited</span>
   </div>
-  <span class="ver">v0.1.6</span>
+  <span class="ver">v0.1.7</span>
 </header>
 
 <main>
@@ -500,7 +500,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
 
 <footer class="site-foot">
   <div>Troll video maker</div>
-  <div class="tiny">Baited v0.1.6</div>
+  <div class="tiny">Baited v0.1.7</div>
   <button class="cookie-reset" id="cookieReset" type="button">Cookie settings</button>
 </footer>
 
@@ -526,7 +526,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
   /* ─────────────────────────────────────────────────────────────
      Config
      ───────────────────────────────────────────────────────────── */
-  var APP = { name: 'Baited', tagline: 'Troll video maker', version: '0.1.6' };
+  var APP = { name: 'Baited', tagline: 'Troll video maker', version: '0.1.7' };
 
   // ffmpeg core, pinned. Hosted on R2 (see PLAN 5.2) because the wasm is 32 MB.
   var CORE_BASE = 'https://pub-516bf519bcaf4ebba2d1e3006fafce78.r2.dev/ffmpeg/0.12.10';
@@ -994,16 +994,23 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
   // The loop switch only means something for a video bait under a sound preset:
   // a still image already holds for the whole duration, and a clip preset throws
   // the bait away after 5 frames.
+  function baitAnimates() {
+    // A still jpg/png already holds for the whole duration, so looping it would
+    // change nothing. A video or a GIF can actually be repeated.
+    if (!state.bait) return false;
+    return state.bait.kind === 'video' || state.bait.ext === 'gif';
+  }
+
   function loopApplies() {
-    return !!(state.bait && state.bait.kind === 'video' && effectivePresetKind() === 'audio');
+    return baitAnimates() && effectivePresetKind() === 'audio';
   }
 
   function syncLoopSwitch() {
     var applies = loopApplies();
     el.loopSwitch.disabled = !applies;
     var msg = '';
-    if (!applies && state.bait && state.bait.kind === 'image') {
-      msg = 'Looping is for a video bait. A still image already holds for the whole duration.';
+    if (!applies && state.bait && !baitAnimates()) {
+      msg = 'A still image already holds for the whole duration, so there is nothing to loop.';
     } else if (!applies && effectivePresetKind() === 'video') {
       msg = 'Looping is for sound presets. A clip preset replaces the bait after 5 frames.';
     }
@@ -1052,7 +1059,12 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
 
     if (o.presetKind === 'audio') {
       if (o.baitKind === 'image') {
-        a = ['-loop', '1', '-i', o.baitName, '-stream_loop', '-1', '-i', o.presetName];
+        // -loop belongs to the image demuxer; a GIF goes through the gif demuxer,
+        // which takes -ignore_loop instead (0 = repeat, 1 = play once). Passing
+        // -loop to it fails outright, which is what broke .gif bait entirely.
+        a = o.gif ? ['-ignore_loop', o.loop ? '0' : '1', '-i', o.baitName]
+                  : ['-loop', '1', '-i', o.baitName];
+        a.push('-stream_loop', '-1', '-i', o.presetName);
         if (wm) a.push('-i', 'watermark.png', '-filter_complex', '[0:v]' + SCALE + '[bg];[bg][2:v]' + WM_FILTER);
         else a.push('-vf', SCALE);
         a.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28',
@@ -1084,7 +1096,8 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
       : '[0:v]trim=duration=' + INTRO + ',setpts=PTS-STARTPTS,' + SCALE + ',fps=24,setsar=1[intro]';
 
     a = o.baitKind === 'image'
-      ? ['-loop', '1', '-t', String(INTRO), '-i', o.baitName, '-i', o.presetName]
+      ? (o.gif ? ['-ignore_loop', '0', '-t', String(INTRO), '-i', o.baitName, '-i', o.presetName]
+               : ['-loop', '1', '-t', String(INTRO), '-i', o.baitName, '-i', o.presetName])
       : ['-i', o.baitName, '-i', o.presetName];
     if (wm) a.push('-i', 'watermark.png');
 
@@ -1159,6 +1172,24 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
           '-movflags', '+faststart', 'out.mp4']
       },
       {
+        name: 'GIF bait + audio preset, looping (ours, not in PLAN 1.4)',
+        got: buildArgs({ baitKind: 'image', presetKind: 'audio', baitName: 'input.gif', presetName: 'audio.mp3', duration: 12, volume: 2, watermark: false, gif: true, loop: true, out: 'out.mp4' }),
+        want: ['-ignore_loop', '0', '-i', 'input.gif', '-stream_loop', '-1', '-i', 'audio.mp3',
+          '-vf', SCALE,
+          '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-t', '12', '-pix_fmt', 'yuv420p',
+          '-r', '24', '-c:a', 'aac', '-b:a', '96k', '-af', 'volume=2', '-shortest',
+          '-movflags', '+faststart', 'out.mp4']
+      },
+      {
+        name: 'GIF bait + audio preset, one pass (ours, not in PLAN 1.4)',
+        got: buildArgs({ baitKind: 'image', presetKind: 'audio', baitName: 'input.gif', presetName: 'audio.mp3', duration: 12, volume: 2, watermark: false, gif: true, loop: false, out: 'out.mp4' }),
+        want: ['-ignore_loop', '1', '-i', 'input.gif', '-stream_loop', '-1', '-i', 'audio.mp3',
+          '-vf', SCALE,
+          '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-t', '12', '-pix_fmt', 'yuv420p',
+          '-r', '24', '-c:a', 'aac', '-b:a', '96k', '-af', 'volume=2', '-shortest',
+          '-movflags', '+faststart', 'out.mp4']
+      },
+      {
         name: 'image bait + video preset, watermark',
         got: buildArgs({ baitKind: 'image', presetKind: 'video', baitName: 'input.jpg', presetName: 'troll.mp4', duration: 12, volume: 2, watermark: true, out: 'out.mp4' }),
         want: ['-loop', '1', '-t', I, '-i', 'input.jpg', '-i', 'troll.mp4', '-i', 'watermark.png',
@@ -1182,6 +1213,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     ];
 
     var failed = 0;
+    var specCount = cases.filter(function (c) { return c.name.indexOf('not in PLAN 1.4') === -1; }).length;
     cases.forEach(function (c) {
       var ok = c.got.length === c.want.length && c.got.every(function (v, i) { return v === c.want[i]; });
       if (!ok) {
@@ -1193,7 +1225,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
         console.log('[' + APP.name + ' self-test] pass: ' + c.name + '\n  ' + c.got.join(' '));
       }
     });
-    if (verbose) console.log('[' + APP.name + ' self-test] ' + (cases.length - failed) + '/' + cases.length + ' recipes match their references (6 from PLAN 1.4, 2 ours)');
+    if (verbose) console.log('[' + APP.name + ' self-test] ' + (cases.length - failed) + '/' + cases.length + ' recipes match their references (' + specCount + ' from PLAN 1.4, ' + (cases.length - specCount) + ' ours)');
     return failed === 0;
   }
   window.baitedSelfTest = function () { return selfTest(true); };
@@ -1266,6 +1298,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
     // VP8/VP9 cannot be copied into an mp4, so anything that is not already an
     // mp4-family container gets re-encoded instead of stream-copied.
     var reencode = ['mp4', 'm4v', 'mov'].indexOf(state.bait.ext) === -1;
+    var isGif = state.bait.ext === 'gif';
     var written = [];
 
     state.processing = true;
@@ -1290,7 +1323,7 @@ input[type=number].inp::-webkit-inner-spin-button{-webkit-appearance:none;margin
         baitKind: state.bait.kind, presetKind: presetKind,
         baitName: baitName, presetName: presetName,
         duration: duration, volume: volume,
-        watermark: useWatermark, loop: loopBait, reencode: reencode, out: 'out.mp4'
+        watermark: useWatermark, loop: loopBait, reencode: reencode, gif: isGif, out: 'out.mp4'
       });
       console.log('[' + APP.name + '] ffmpeg ' + args.join(' '));
 

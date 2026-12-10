@@ -11,7 +11,7 @@ Two ways a video can come out, decided by what you attach as the preset:
 | Preset is | What you get | Duration |
 |---|---|---|
 | **audio** | The bait holds (a still image, or your clip with its own sound stripped) while the sound loops for the whole duration. | Yours to set; the sound loops to fill it |
-| **audio + Loop the bait** | As above, but a video bait repeats silently until the duration is up instead of ending early. | Yours to set; both bait and sound loop to fill it |
+| **audio + Loop the bait** | As above, but a video or GIF bait repeats silently until the duration is up instead of ending early. | Yours to set; both bait and sound loop to fill it |
 | **video** | The bait shows for exactly **5 frames** (0.2083 s at 24 fps), then hard-cuts to the clip, which supplies the audio. | Fixed to the clip's own length |
 
 Duration behaves differently in the two modes because the media does. A sound can be
@@ -144,6 +144,22 @@ art and all the code are ours.
 ---
 
 ## Changelog
+
+### v0.1.7 — 2026-12-10
+
+An animated GIF bait never worked at all, on a format the page advertises.
+
+- **Fixed: `.gif` bait failed outright.** Both image recipes passed `-loop 1`, which
+  belongs to ffmpeg's image demuxer; a GIF goes through the gif demuxer, which takes
+  `-ignore_loop` instead, so every GIF render exited 1 with "the bait or the sound may
+  be in a format it cannot read". GIF bait now works with a sound preset and with a
+  clip preset.
+- **"Loop the bait" now covers GIFs**, where it genuinely means something: on, the GIF
+  repeats until the duration is up (15 s asked, 15.00 s out); off, it plays once and the
+  video is as long as the GIF (2.00 s). A still jpg or png still disables the switch,
+  because `-loop 1` already holds it for the whole duration, so there is nothing to loop.
+- The self-check counts its own spec and non-spec references now, so the summary line
+  cannot drift out of date as references are added.
 
 ### v0.1.6 — 2026-11-29
 
