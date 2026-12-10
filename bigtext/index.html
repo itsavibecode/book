@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>BigText: Large Text Display</title>
 <meta name="description" content="Display anything, big. A fullscreen large-text tool with theme picker, screenshot export, copy-to-clipboard, share, and ALL CAPS toggle.">
-<meta name="version" content="0.2.11">
+<meta name="version" content="0.2.12">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://bookhockeys.com/bigtext/">
 <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
@@ -370,6 +370,48 @@
     font-size: 11px; color: var(--ui-text);
   }
 
+  /* ─── INSTALL POPUP ─── */
+  .install-popup {
+    width: min(360px, 88vw);
+  }
+  .install-popup p {
+    font-size: 13px; line-height: 1.5;
+    color: var(--ui-text-bright);
+    margin-bottom: 12px;
+  }
+  .install-steps {
+    list-style: none; padding: 0; margin: 0 0 12px 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .install-steps li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; line-height: 1.4;
+    color: var(--ui-text-bright);
+  }
+  .install-steps .step-num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #000;
+    border-radius: 50%; font-weight: 700; font-size: 12px;
+  }
+  .install-steps .step-icon {
+    display: inline-flex; vertical-align: -3px;
+    margin: 0 2px;
+    color: var(--accent);
+  }
+  .install-steps .step-icon svg { width: 16px; height: 16px; }
+  .install-prompt-btn {
+    display: block; width: 100%;
+    padding: 12px 16px;
+    background: var(--accent); color: #000;
+    border: none; border-radius: 10px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .install-prompt-btn:hover { filter: brightness(1.1); }
+
   /* ─── FIRST-VISIT HINT ─── */
   .hint-tooltip {
     position: fixed;
@@ -525,6 +567,11 @@
   </button>
   <div class="tool-divider"></div>
 
+  <button class="tool-btn" id="tool-install" title="Install app (I)" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/><path d="M9 11l3 3 3-3"/><line x1="12" y1="6" x2="12" y2="14"/></svg>
+    <span class="label">Install</span>
+  </button>
+
   <button class="tool-btn" id="tool-fullscreen" title="Fullscreen (F)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
     <span class="label">Fullscreen</span>
@@ -553,12 +600,56 @@
   </div>
 </div>
 
+<div class="color-picker-popup install-popup" id="install-popup">
+  <div class="color-section">
+    <div class="color-label">Install BigText</div>
+    <div id="install-body-ios" hidden>
+      <p>Save BigText to your home screen so it opens full-screen, no browser bars.</p>
+      <ol class="install-steps">
+        <li>
+          <span class="step-num">1</span>
+          <span>Tap the
+            <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/></svg></span>
+            Share button at the bottom of Safari.
+          </span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span>Tap <strong>Add</strong> in the top right.</span>
+        </li>
+      </ol>
+    </div>
+    <div id="install-body-prompt" hidden>
+      <p>Install BigText to your home screen so it opens full-screen with no browser bars.</p>
+      <button type="button" class="install-prompt-btn" id="install-prompt-btn">Install BigText</button>
+    </div>
+    <div id="install-body-android-fallback" hidden>
+      <p>Save BigText to your home screen so it opens full-screen.</p>
+      <ol class="install-steps">
+        <li>
+          <span class="step-num">1</span>
+          <span>Open the browser menu (three dots, top right).</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <div class="hint-tooltip" id="caption-hint">REACT WITH ⭐ is on by default. Tap here to turn it off.</div>
+<div class="hint-tooltip" id="install-hint">Save BigText to your home screen.</div>
 
 <script>
-  const APP_VERSION = '0.2.11';
+  const APP_VERSION = '0.2.12';
   // Stamp the version into the tab title — bumping APP_VERSION above
   // is now enough to surface the change everywhere we want it visible.
   document.title = 'BigText v' + APP_VERSION + ': Large Text Display';
@@ -597,6 +688,7 @@
   const toastEl = document.getElementById('toast');
   const colorPopup = document.getElementById('color-popup');
   const captionPopup = document.getElementById('caption-popup');
+  const installPopup = document.getElementById('install-popup');
   const captureOffscreen = document.getElementById('capture-offscreen');
 
   let currentText = '';
@@ -1072,11 +1164,12 @@
   // Toolbar popups — Theme (colors) and Caption (on-save options).
   // Both float in the same screen region, so only one is open at a time.
   function openOnly(target) {
-    [colorPopup, captionPopup].forEach(p => p.classList.toggle('active', p === target));
+    [colorPopup, captionPopup, installPopup].forEach(p => p.classList.toggle('active', p === target));
   }
   function closeAllPopups() {
     colorPopup.classList.remove('active');
     captionPopup.classList.remove('active');
+    installPopup.classList.remove('active');
   }
   document.getElementById('tool-color').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1091,7 +1184,8 @@
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#color-popup') && !e.target.closest('#tool-color')
-        && !e.target.closest('#caption-popup') && !e.target.closest('#tool-caption')) {
+        && !e.target.closest('#caption-popup') && !e.target.closest('#tool-caption')
+        && !e.target.closest('#install-popup') && !e.target.closest('#tool-install')) {
       closeAllPopups();
     }
   });
@@ -1101,13 +1195,105 @@
     toolbar.classList.remove('hidden');
     clearTimeout(hideToolbarTimer);
     hideToolbarTimer = setTimeout(() => {
-      if (!colorPopup.classList.contains('active') && !captionPopup.classList.contains('active') && !overlay.classList.contains('active') && !captionHint.classList.contains('visible'))
+      if (!colorPopup.classList.contains('active') && !captionPopup.classList.contains('active') && !installPopup.classList.contains('active') && !overlay.classList.contains('active') && !captionHint.classList.contains('visible') && !installHint.classList.contains('visible'))
         toolbar.classList.add('hidden');
     }, 4000);
   }
   document.addEventListener('mousemove', resetToolbarTimer);
   document.addEventListener('touchstart', resetToolbarTimer);
   toolbar.addEventListener('mouseenter', () => { clearTimeout(hideToolbarTimer); toolbar.classList.remove('hidden'); });
+
+  // ─── INSTALL (Add to Home Screen) ───
+  // Captures beforeinstallprompt on Chrome/Edge/Android for the native prompt,
+  // detects iOS Safari (no API — needs Share menu walkthrough), and hides the
+  // button entirely when the app is already installed (standalone mode) or on
+  // browsers that can't install (Firefox, desktop Safari).
+  const INSTALL_HINT_KEY = 'bigtext:seenInstallHint';
+  const toolInstallBtn = document.getElementById('tool-install');
+  const installBodyIOS = document.getElementById('install-body-ios');
+  const installBodyPrompt = document.getElementById('install-body-prompt');
+  const installBodyAndroidFallback = document.getElementById('install-body-android-fallback');
+  const installPromptBtn = document.getElementById('install-prompt-btn');
+
+  const ua = navigator.userAgent || '';
+  // isIOS is already declared earlier near the device-detection block.
+  const isAndroid = /Android/i.test(ua);
+  const isMobileOrTablet = isIOS || isAndroid || /Tablet|Mobile/i.test(ua);
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  let deferredInstallPrompt = null;
+
+  function refreshInstallButtonVisibility() {
+    // Hide forever if already installed
+    if (isStandalone) {
+      toolInstallBtn.hidden = true;
+      return;
+    }
+    // iOS Safari has no programmatic install — we still show the button so the
+    // user can get the Share-menu walkthrough.
+    if (isIOS) {
+      toolInstallBtn.hidden = false;
+      return;
+    }
+    // Everyone else: only show once the browser has signaled installability.
+    toolInstallBtn.hidden = !deferredInstallPrompt;
+  }
+
+  // Capture the Chrome/Edge/Android prompt event (fires on load if eligible).
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    refreshInstallButtonVisibility();
+  });
+  // Browser fired an installed event — hide the button, persist a flag so the
+  // hint never shows again on this device.
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    toolInstallBtn.hidden = true;
+    try { localStorage.setItem(INSTALL_HINT_KEY, '1'); } catch (_) {}
+  });
+
+  function pickInstallBody() {
+    installBodyIOS.hidden = true;
+    installBodyPrompt.hidden = true;
+    installBodyAndroidFallback.hidden = true;
+    if (isIOS) {
+      installBodyIOS.hidden = false;
+    } else if (deferredInstallPrompt) {
+      installBodyPrompt.hidden = false;
+    } else {
+      installBodyAndroidFallback.hidden = false;
+    }
+  }
+
+  document.getElementById('tool-install').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (installPopup.classList.contains('active')) {
+      closeAllPopups();
+    } else {
+      pickInstallBody();
+      openOnly(installPopup);
+    }
+    hideInstallHint();
+  });
+
+  installPromptBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        closeAllPopups();
+        showToast('Installing…');
+      }
+    } catch (_) {}
+    deferredInstallPrompt = null;
+    refreshInstallButtonVisibility();
+  });
+
+  refreshInstallButtonVisibility();
 
   // ─── CAPTION TOGGLE ───
   const captionToggle = document.getElementById('caption-toggle');
@@ -1155,7 +1341,36 @@
   }
   window.addEventListener('resize', () => {
     if (captionHint.classList.contains('visible')) positionCaptionHint();
+    if (installHint.classList.contains('visible')) positionInstallHint();
   });
+
+  // ─── FIRST-VISIT INSTALL HINT (mobile/tablet only) ───
+  // Same visual pattern as the caption hint, pointed at the Install button.
+  // Desktop browsers already show an install icon in the address bar, so per
+  // the "install tips phones/tablets ONLY" rule we skip the hint on desktop.
+  const installHint = document.getElementById('install-hint');
+  let installHintTimer = null;
+  function positionInstallHint() {
+    const rect = toolInstallBtn.getBoundingClientRect();
+    installHint.style.left = (rect.left + rect.width / 2) + 'px';
+    installHint.style.top  = (rect.top - 18) + 'px';
+    installHint.style.transform = 'translate(-50%, -100%)';
+  }
+  function showInstallHint() {
+    if (!isMobileOrTablet) return;      // desktop has the address-bar install icon
+    if (toolInstallBtn.hidden) return;  // nothing to point at
+    try { if (localStorage.getItem(INSTALL_HINT_KEY)) return; } catch (_) {}
+    positionInstallHint();
+    installHint.classList.add('visible');
+    clearTimeout(installHintTimer);
+    installHintTimer = setTimeout(hideInstallHint, 8000);
+  }
+  function hideInstallHint() {
+    if (!installHint.classList.contains('visible')) return;
+    installHint.classList.remove('visible');
+    clearTimeout(installHintTimer);
+    try { localStorage.setItem(INSTALL_HINT_KEY, '1'); } catch (_) {}
+  }
 
   // ─── KEYBOARD SHORTCUTS ───
   // Single-letter shortcuts when the display is focused (editor closed).
@@ -1187,8 +1402,12 @@
         document.getElementById('tool-color').click(); break;
       case 'r': case 'R':
         document.getElementById('tool-caption').click(); break;
+      case 'i': case 'I':
+        if (!toolInstallBtn.hidden) toolInstallBtn.click();
+        else handled = false;
+        break;
       case 'Escape':
-        if (colorPopup.classList.contains('active') || captionPopup.classList.contains('active')) closeAllPopups();
+        if (colorPopup.classList.contains('active') || captionPopup.classList.contains('active') || installPopup.classList.contains('active')) closeAllPopups();
         else handled = false;
         break;
       default:
@@ -1221,6 +1440,17 @@
   // button has its final layout position to anchor against. The dismiss
   // listeners are wired inside showCaptionHint itself.
   setTimeout(showCaptionHint, 800);
+  // Install hint fires later and only if both: caption hint already dismissed
+  // (or never shown), AND the install button is visible. Separated from the
+  // caption hint so two green tooltips never stack on top of each other.
+  setTimeout(() => {
+    if (captionHint.classList.contains('visible')) {
+      // Caption hint still showing — delay install hint another 10s
+      setTimeout(showInstallHint, 10000);
+    } else {
+      showInstallHint();
+    }
+  }, 2500);
 </script>
 </body>
 </html>

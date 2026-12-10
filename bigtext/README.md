@@ -25,6 +25,12 @@ Display anything, big. A single-file fullscreen large-text tool with a theme pic
 
 ## Changelog
 
+### v0.2.12 — 2026-12-10
+- **New Install (Add to Home Screen) toolbar button.** 7th button in the toolbar, shown only when install is actually available: Chrome/Edge/Android after `beforeinstallprompt` fires, or iOS Safari (which has no API and needs a Share-menu walkthrough). Hidden entirely in standalone mode and on browsers that can't install. Hotkey `I`.
+- **Install modal with platform-aware body.** Android/Chrome/Edge see a single "Install BigText" button that triggers the browser's native install prompt via the stashed `beforeinstallprompt` event. iOS Safari sees a 3-step walkthrough with the Share-icon glyph. Browsers that didn't fire the event (older Android Chrome, some Samsung Internet) see a generic "browser menu → Install app" fallback.
+- **First-visit tooltip** anchored to the Install button, same green pattern as the Caption hint. Shows only on phones/tablets per the "install tips phones/tablets ONLY" rule — desktop users have the address-bar install icon and don't need a nudge. Staggered so it never stacks on top of the Caption hint: waits 2.5 s, delays another 10 s if the Caption hint is still visible. Persists as `bigtext:seenInstallHint`, shows once ever.
+- **`appinstalled` event cleanup** — once the browser confirms the install, the button hides, the hint flag is persisted, and a short "Installing…" toast fires.
+
 ### v0.2.11 — 2026-11-06
 - **Full iOS Add-to-Home-Screen support**, matching the home-screen-apps-need-safe-area-insets rule set after lights v0.11.1. Added `apple-mobile-web-app-capable=yes`, `apple-mobile-web-app-status-bar-style=black-translucent`, `apple-mobile-web-app-title=BigText`, `mobile-web-app-capable=yes`, and `viewport-fit=cover`. Tapping an iPhone home-screen icon now launches BigText standalone with no Safari chrome.
 - **Safe-area insets on every fixed element** so the toolbar doesn't sit under the home indicator, the toast doesn't sit under the status bar / notch, the theme + caption popups track the toolbar correctly, and the display-area padding keeps the big text out of the notch and home-indicator regions. CSS vars `--safe-top/right/bottom/left` expose `env(safe-area-inset-*)` so `autoSizeText` can subtract them from the usable viewport.
