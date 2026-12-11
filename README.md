@@ -69,6 +69,9 @@ To force a specific order in slots 4+, edit `clips/playlist.json` directly — t
 
 ## Changelog — home page
 
+### v0.1.20 — 2026-12-11
+- Added an **Arm Thing** button to the launcher row, next to GIF Clipper. It opens the new GIF gallery at `/arm/`, so people can find it from the home page instead of needing the link.
+
 ### v0.1.19 — 2026-10-10
 - Added a **Clip Yoink** button to the small links row, right after GIF Clipper, so people who land on the home page can find the new Kick clip downloader. Its icon (`links/clipyoink.svg`) is the Clip Yoink "Y" mark in the page's orange on black. Also listed the new page in `sitemap.xml` (with its share card) and `llms.txt`.
 
