@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="version" content="0.1.0" />
+<title>The Arm Thing v0.1.0 - Ice Poseidon GIFs for Discord</title>
+
+<meta name="description" content="Ice Poseidon arm thing GIFs. Copy a direct GIF link and paste it in Discord." />
+<meta name="theme-color" content="#39ff14" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="apple-mobile-web-app-title" content="Arm Thing" />
+<link rel="canonical" href="https://bookhockeys.com/arm/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BookHockeys" />
+<meta property="og:title" content="The Arm Thing - Ice Poseidon GIFs for Discord" />
+<meta property="og:description" content="Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord." />
+<meta property="og:url" content="https://bookhockeys.com/arm/" />
+<meta property="og:image" content="https://bookhockeys.com/arm/og-card.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Arm Thing: Ice Poseidon GIFs for Discord, in black lettering on a white card over neon green" />
+<meta property="og:locale" content="en_US" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="The Arm Thing - Ice Poseidon GIFs for Discord" />
+<meta name="twitter:description" content="Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord." />
+<meta name="twitter:image" content="https://bookhockeys.com/arm/og-card.png" />
+<meta name="twitter:image:alt" content="The Arm Thing: Ice Poseidon GIFs for Discord" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="alternate" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+<link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin />
+
+<!-- Per-device analytics opt-out: ?ga=off sets it, ?ga=on clears it.
+     When opted out, GA is disabled and gtag.js is never loaded. -->
+<script>
+  (function () {
+    var GA_ID = 'G-DYME377V2S';
+    var off = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('book_ga_optout', '1');
+      if (p === 'on') localStorage.removeItem('book_ga_optout');
+      off = localStorage.getItem('book_ga_optout') === '1';
+      if (p === 'off' || p === 'on') {
+        var u = new URL(location.href);
+        u.searchParams.delete('ga');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    window.__gaId = GA_ID;
+    window.__gaOptOut = off;
+    if (off) window['ga-disable-' + GA_ID] = true;
+  })();
+</script>
+
+<!-- Google Consent Mode v2 (same pattern as the home page). Defaults are
+     set BEFORE gtag.js loads. EU/EEA/UK/CH visitors must opt in; everyone
+     else defaults to granted (no banner). The localStorage key is shared
+     site-wide so one decision covers every page. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+
+  (function () {
+    if (window.__gaOptOut) return;
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var euExtras = [
+      'Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+      'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'
+    ];
+    var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+
+    var saved = null;
+    try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+
+    // The Cookies link only shows to visitors the banner applies to.
+    window.__consentApplies = likelyEU || saved === 'granted' || saved === 'denied';
+
+    if (saved === 'granted') {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else if (saved === 'denied') {
+      // already denied by default
+    } else if (!likelyEU) {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else {
+      window.__needsConsent = true;
+    }
+  })();
+</script>
+
+<!-- Google Analytics 4 (skipped entirely when opted out on this device) -->
+<script>
+  (function () {
+    if (window.__gaOptOut) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__gaId;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', window.__gaId);
+  })();
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Luckiest Guy';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/luckiest-guy.woff2') format('woff2');
+  }
+
+  :root {
+    --green: #39ff14;
+    --ink: #0a0a0a;
+    --white: #ffffff;
+    --yellow: #ffe82e;
+    --mat: #f2f2f2;
+    --head: 'Luckiest Guy', 'Impact', 'Arial Black', sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--green);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.45;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px 6px;
+    font-family: var(--head);
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .home-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+
+  h1 {
+    font-family: var(--head);
+    font-weight: 400;
+    font-size: clamp(44px, 12vw, 104px);
+    line-height: .95;
+    letter-spacing: 1px;
+    margin: 24px 0 10px;
+    text-shadow: 5px 6px 0 rgba(0, 0, 0, .35);
+    overflow-wrap: anywhere;
+  }
+  .lede { font-size: clamp(17px, 2.2vw, 20px); margin: 0 0 24px; max-width: 46ch; }
+
+  /* Toolbar: count, search, tag chips */
+  .toolbar { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+  .count { font-family: var(--head); font-size: 20px; letter-spacing: 1px; margin: 0; }
+  .search { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+  .search label { font-size: 15px; font-weight: 600; }
+  .search input {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 17px;
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .search input::placeholder { color: #4a4a4a; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+  .chip {
+    min-height: 44px;
+    padding: 8px 14px 5px;
+    font-family: var(--head);
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .chip:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  /* On: yellow, pushed in (no drop shadow) and a doubled border, so the
+     state reads without colour too. */
+  .chip[aria-pressed="true"],
+  .chip[aria-pressed="true"]:hover {
+    background: var(--yellow);
+    transform: translate(4px, 4px);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+
+  /* Grid: 1 / 2 / 3 columns. A lone last tile spans the full row. */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 520px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .tile:last-child:nth-child(odd) { grid-column: auto; }
+    .tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  }
+
+  .tile {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .media {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-bottom: 4px solid var(--ink);
+    background: var(--mat);
+  }
+  .media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(70vh, 520px);
+    object-fit: contain;
+  }
+  .media .broken {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .media:focus-visible { outline-offset: -8px; }
+
+  .tile-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 16px; flex: 1; }
+  .tile h2 {
+    font-family: var(--head);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .tile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .tag {
+    min-height: 44px;
+    padding: 6px 10px 3px;
+    font-family: var(--head);
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .tag:hover { background: var(--mat); }
+  .tag[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink); }
+
+  .copy-row { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; }
+  .url {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    font-family: var(--body);
+    font-size: 14px;
+    background: var(--mat);
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .copy-btn {
+    flex: none;
+    min-width: 96px;
+    min-height: 48px;
+    padding: 8px 14px 5px;
+    font-family: var(--head);
+    font-size: 18px;
+    letter-spacing: 1px;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .copy-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .copy-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* States */
+  .status { font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+  .status[hidden], .no-match[hidden] { display: none; }
+  .no-match { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .no-match p { font-size: 18px; font-weight: 600; margin: 0; }
+  .plain-btn {
+    min-height: 44px;
+    padding: 8px 16px 5px;
+    font-family: var(--head);
+    font-size: 16px;
+    letter-spacing: 1px;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 48px 0 8px;
+    font-size: 13px;
+    letter-spacing: .5px;
+    text-align: center;
+  }
+  .cookie-link {
+    min-height: 44px;
+    padding: 0 8px;
+    background: none;
+    border: 0;
+    font-size: 13px;
+    text-decoration: underline;
+  }
+  .cookie-link[hidden] { display: none; }
+
+  /* Toast: passive, top-centre */
+  .toast {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 50;
+    max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: 10px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    background: var(--white);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -24px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Consent banner (same behaviour as the home page) */
+  .consent-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: var(--white);
+    border-top: 4px solid var(--ink);
+    box-shadow: 0 -6px 0 rgba(0, 0, 0, .25);
+  }
+  .consent-banner[hidden] { display: none; }
+  .consent-text { max-width: 720px; text-align: center; }
+  .consent-text strong { display: block; font-family: var(--head); font-weight: 400; font-size: 18px; letter-spacing: 1px; margin-bottom: 4px; }
+  .consent-text p { font-size: 14px; margin: 0; }
+  .consent-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .consent-btn {
+    min-height: 44px;
+    padding: 10px 18px 7px;
+    font-family: var(--head);
+    font-size: 16px;
+    letter-spacing: 1px;
+    border: 4px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .consent-btn.accept { background: #53fc18; }
+  .consent-btn.reject { background: var(--white); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast { transition: none; transform: translate(-50%, 0); }
+    .home-link, .chip, .copy-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="home-link" href="/">BOOKHOCKEYS</a>
+    <h1>THE ARM THING</h1>
+    <p class="lede">Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord.</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <p class="count" id="count" hidden></p>
+      <div class="search" id="searchWrap" hidden>
+        <label for="search">Find a GIF</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Title or name" />
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by who is in the GIF" hidden></div>
+    </div>
+
+    <p class="status" id="status" role="status">Loading GIFs...</p>
+    <div class="no-match" id="noMatch" hidden>
+      <p>No GIFs match that.</p>
+      <button class="plain-btn" type="button" id="showAll">SHOW ALL</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer class="footer">
+    <span id="version">Arm Thing v0.1.0</span>
+    <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<div id="consentBanner" class="consent-banner" hidden role="dialog" aria-labelledby="consentTitle" aria-describedby="consentDesc">
+  <div class="consent-text">
+    <strong id="consentTitle">Cookies for analytics</strong>
+    <p id="consentDesc">BookHockeys uses Google Analytics to count anonymous visits. No ads, no personal data sold. The site works either way.</p>
+  </div>
+  <div class="consent-buttons">
+    <button class="consent-btn reject" id="consentReject" type="button">REJECT</button>
+    <button class="consent-btn accept" id="consentAccept" type="button">ACCEPT</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.1.0';
+  var CANONICAL_BASE = 'https://bookhockeys.com/arm/';
+  var SEARCH_AFTER = 8;
+
+  document.title = 'The Arm Thing v' + VERSION + ' - Ice Poseidon GIFs for Discord';
+  document.getElementById('version').textContent = 'Arm Thing v' + VERSION;
+
+  var grid = document.getElementById('grid');
+  var statusEl = document.getElementById('status');
+  var countEl = document.getElementById('count');
+  var searchWrap = document.getElementById('searchWrap');
+  var searchEl = document.getElementById('search');
+  var chipsEl = document.getElementById('chips');
+  var noMatch = document.getElementById('noMatch');
+  var toastEl = document.getElementById('toast');
+
+  var items = [];          // { gif, node, tagKeys, haystack }
+  var tagInfo = {};        // key -> { name, count }
+  var tagOrder = [];       // keys sorted by count desc, then name
+  var activeTag = '';
+  var query = '';
+
+  // ---- helpers ----
+  function isSafeSrc(src) {
+    if (typeof src !== 'string' || !src.trim()) return false;
+    if (/^https?:\/\//i.test(src)) return true;
+    return !/^[a-z][a-z0-9+.-]*:/i.test(src) && src.indexOf('//') !== 0;
+  }
+  function absoluteUrl(src) {
+    if (/^https?:\/\//i.test(src)) return new URL(src, location.href).href;
+    return new URL(src, CANONICAL_BASE).href;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function plural(n) { return n === 1 ? 'GIF' : 'GIFs'; }
+
+  // ---- toast ----
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  // ---- copy ----
+  function copyLegacy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+      return navigator.clipboard.writeText(text).catch(function () { return copyLegacy(text); });
+    }
+    return copyLegacy(text);
+  }
+  function selectField(input) {
+    input.focus();
+    try { input.setSelectionRange(0, input.value.length); } catch (e) { input.select(); }
+  }
+  function doCopy(item) {
+    var btn = item.copyBtn;
+    copyText(item.url).then(function () {
+      btn.textContent = 'COPIED';
+      clearTimeout(item.copyTimer);
+      item.copyTimer = setTimeout(function () { btn.textContent = 'COPY'; }, 1500);
+      toast('Link copied');
+    }, function () {
+      toast('Could not copy. Select the link and copy it by hand.');
+      selectField(item.urlInput);
+    });
+  }
+
+  // ---- tiles ----
+  function buildTile(item) {
+    var g = item.gif;
+    var tile = el('article', 'tile');
+
+    var media = el('button', 'media');
+    media.type = 'button';
+    media.setAttribute('aria-label', 'Copy link: ' + g.title);
+    var img = document.createElement('img');
+    img.src = g.src;
+    img.alt = g.title;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    if (g.w > 0 && g.h > 0) {
+      img.width = g.w;
+      img.height = g.h;
+      img.style.aspectRatio = g.w + ' / ' + g.h;
+    }
+    img.addEventListener('error', function () {
+      media.replaceChildren(el('span', 'broken', 'This GIF did not load'));
+    }, { once: true });
+    media.appendChild(img);
+    media.addEventListener('click', function () { doCopy(item); });
+    tile.appendChild(media);
+
+    var body = el('div', 'tile-body');
+    body.appendChild(el('h2', null, g.title));
+
+    item.tagButtons = [];
+    if (item.tagKeys.length) {
+      var tags = el('div', 'tile-tags');
+      item.tagKeys.forEach(function (key) {
+        var b = el('button', 'tag', tagInfo[key].name);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', 'Show only GIFs with ' + tagInfo[key].name);
+        b.addEventListener('click', function () {
+          setTag(activeTag === key ? '' : key);
+          var chip = chipsEl.querySelector('[data-key="' + CSS.escape(activeTag) + '"]');
+          if (chip && !chipsEl.hidden) chip.focus();
+        });
+        b.dataset.key = key;
+        item.tagButtons.push(b);
+        tags.appendChild(b);
+      });
+      body.appendChild(tags);
+    }
+
+    var row = el('div', 'copy-row');
+    var input = el('input', 'url');
+    input.type = 'text';
+    input.readOnly = true;
+    input.value = item.url;
+    input.setAttribute('aria-label', 'Direct link for ' + g.title);
+    input.addEventListener('focus', function () { selectField(input); });
+    input.addEventListener('click', function () { selectField(input); });
+    var btn = el('button', 'copy-btn', 'COPY');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Copy link: ' + g.title);
+    btn.addEventListener('click', function () { doCopy(item); });
+    row.appendChild(input);
+    row.appendChild(btn);
+    body.appendChild(row);
+    tile.appendChild(body);
+
+    item.urlInput = input;
+    item.copyBtn = btn;
+    item.node = tile;
+  }
+
+  // ---- filtering ----
+  function matches(item) {
+    if (activeTag && item.tagKeys.indexOf(activeTag) === -1) return false;
+    if (query && item.haystack.indexOf(query) === -1) return false;
+    return true;
+  }
+
+  function renderChips() {
+    chipsEl.replaceChildren();
+    if (tagOrder.length < 2) { chipsEl.hidden = true; return; }
+    chipsEl.hidden = false;
+    function chip(key, label) {
+      var b = el('button', 'chip', label);
+      b.type = 'button';
+      b.dataset.key = key;
+      b.setAttribute('aria-pressed', String(activeTag === key));
+      b.addEventListener('click', function () {
+        setTag(key === '' || activeTag === key ? '' : key);
+        var again = chipsEl.querySelector('[data-key="' + CSS.escape(key) + '"]');
+        if (again) again.focus();
+      });
+      chipsEl.appendChild(b);
+    }
+    chip('', 'ALL (' + items.length + ')');
+    tagOrder.forEach(function (key) {
+      chip(key, tagInfo[key].name + ' (' + tagInfo[key].count + ')');
+    });
+  }
+
+  function render() {
+    var shown = items.filter(matches);
+    // Re-append only the matching tiles so the last-tile CSS rule sees the filtered set.
+    grid.replaceChildren.apply(grid, shown.map(function (i) { return i.node; }));
+    items.forEach(function (i) {
+      i.tagButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.key === activeTag)); });
+    });
+    Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.key === activeTag));
+    });
+    var filtered = activeTag || query;
+    countEl.textContent = filtered
+      ? shown.length + ' of ' + items.length + ' ' + plural(items.length)
+      : items.length + ' ' + plural(items.length);
+    noMatch.hidden = shown.length > 0;
+  }
+
+  function setTag(key, fromHash) {
+    activeTag = key && tagInfo[key] ? key : '';
+    if (!fromHash) {
+      var hash = activeTag ? '#tag=' + encodeURIComponent(activeTag) : '';
+      history.replaceState(null, '', location.pathname + location.search + hash);
+    }
+    render();
+  }
+
+  function readHash() {
+    var m = /^#tag=(.*)$/.exec(location.hash);
+    var key = '';
+    if (m) {
+      try { key = decodeURIComponent(m[1]).trim().toLowerCase(); } catch (e) { key = ''; }
+    }
+    if (m && !tagInfo[key]) {
+      history.replaceState(null, '', location.pathname + location.search);
+      key = '';
+    }
+    setTag(key, true);
+  }
+
+  // ---- boot ----
+  function showStatus(msg) {
+    statusEl.textContent = msg;
+    statusEl.hidden = false;
+  }
+
+  function start(list) {
+    var clean = list
+      .filter(function (g) { return g && typeof g === 'object' && isSafeSrc(g.src); })
+      .map(function (g, idx) {
+        return {
+          id: String(g.id || 'gif-' + idx),
+          title: String(g.title || 'Untitled GIF'),
+          src: String(g.src).trim(),
+          added: typeof g.added === 'string' ? g.added : '',
+          w: Number(g.w) || 0,
+          h: Number(g.h) || 0,
+          tags: Array.isArray(g.tags) ? g.tags : [],
+          idx: idx
+        };
+      });
+    clean.sort(function (a, b) {
+      if (a.added !== b.added) return a.added < b.added ? 1 : -1;
+      return a.idx - b.idx;
+    });
+
+    tagInfo = {};
+    items = clean.map(function (g) {
+      var keys = [];
+      g.tags.forEach(function (t) {
+        if (typeof t !== 'string') return;
+        var name = t.replace(/\s+/g, ' ').trim();
+        if (!name) return;
+        var key = name.toLowerCase();
+        if (keys.indexOf(key) !== -1) return;
+        keys.push(key);
+        if (!tagInfo[key]) tagInfo[key] = { name: name, count: 0 };
+        tagInfo[key].count++;
+      });
+      var item = { gif: g, url: absoluteUrl(g.src), tagKeys: keys, tagButtons: [] };
+      item.haystack = (g.title + ' ' + keys.map(function (k) { return tagInfo[k].name; }).join(' ')).toLowerCase();
+      return item;
+    });
+    tagOrder = Object.keys(tagInfo).sort(function (a, b) {
+      return tagInfo[b].count - tagInfo[a].count || tagInfo[a].name.localeCompare(tagInfo[b].name);
+    });
+
+    if (!items.length) {
+      showStatus('No GIFs yet. Check back soon.');
+      return;
+    }
+    statusEl.hidden = true;
+    items.forEach(buildTile);
+    countEl.hidden = false;
+    searchWrap.hidden = items.length <= SEARCH_AFTER;
+    renderChips();
+    readHash();
+    window.addEventListener('hashchange', readHash);
+  }
+
+  searchEl.addEventListener('input', function () {
+    query = searchEl.value.trim().toLowerCase();
+    render();
+  });
+  document.getElementById('showAll').addEventListener('click', function () {
+    searchEl.value = '';
+    query = '';
+    setTag('');
+    var first = chipsEl.hidden ? null : chipsEl.querySelector('.chip');
+    if (first) first.focus();
+  });
+
+  fetch('gifs.json', { cache: 'no-cache' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.gifs)) throw new Error('bad data');
+      start(data.gifs);
+    })
+    .catch(function () {
+      showStatus('Could not load the GIFs. Refresh to try again.');
+    });
+})();
+</script>
+
+<!-- Consent banner wiring (same as the home page) -->
+<script>
+  (function () {
+    var banner = document.getElementById('consentBanner');
+    var acceptBtn = document.getElementById('consentAccept');
+    var rejectBtn = document.getElementById('consentReject');
+    var resetLink = document.getElementById('cookieReset');
+    if (!banner || !acceptBtn || !rejectBtn || window.__gaOptOut) return;
+
+    function show() { banner.hidden = false; }
+    function hide() { banner.hidden = true; }
+
+    function record(state) {
+      try {
+        if (window.gtag) {
+          window.gtag('consent', 'update', {
+            'analytics_storage': state === 'granted' ? 'granted' : 'denied'
+          });
+        }
+      } catch (e) {}
+      try { localStorage.setItem('greenline-consent', state); } catch (e) {}
+      hide();
+    }
+
+    acceptBtn.addEventListener('click', function () { record('granted'); });
+    rejectBtn.addEventListener('click', function () { record('denied'); });
+
+    if (resetLink && window.__consentApplies) {
+      resetLink.hidden = false;
+      resetLink.addEventListener('click', function () {
+        try { localStorage.removeItem('greenline-consent'); } catch (e) {}
+        try {
+          if (window.gtag) {
+            window.gtag('consent', 'update', { 'analytics_storage': 'denied' });
+          }
+        } catch (e) {}
+        show();
+      });
+    }
+
+    if (window.__needsConsent) show();
+  })();
+</script>
+</body>
+</html>

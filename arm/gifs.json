@@ -1,0 +1,59 @@
+{
+  "gifs": [
+    {
+      "id": "red-hoodie-arm-thing",
+      "title": "Red Hoodie Arm Thing",
+      "src": "gifs/red-hoodie-arm-thing.gif",
+      "w": 498,
+      "h": 280,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    },
+    {
+      "id": "blue-flannel-arm-thing",
+      "title": "Blue Flannel Arm Thing",
+      "src": "gifs/blue-flannel-arm-thing.gif",
+      "w": 498,
+      "h": 278,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    },
+    {
+      "id": "purple-army-arm-thing",
+      "title": "Purple Army Arm Thing",
+      "src": "gifs/purple-army-arm-thing.gif",
+      "w": 498,
+      "h": 273,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    },
+    {
+      "id": "kimmie-arm-thing",
+      "title": "Kimmie Arm Thing",
+      "src": "gifs/kimmie-arm-thing.gif",
+      "w": 498,
+      "h": 452,
+      "added": "2026-12-11",
+      "tags": [
+        "Kimmie"
+      ]
+    },
+    {
+      "id": "black-shirt-arm-thing",
+      "title": "Black Shirt Arm Thing",
+      "src": "gifs/black-shirt-arm-thing.gif",
+      "w": 498,
+      "h": 281,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    }
+  ]
+}

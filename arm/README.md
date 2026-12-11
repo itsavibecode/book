@@ -1,0 +1,60 @@
+# The Arm Thing
+
+A gallery of Ice Poseidon arm thing GIFs at https://bookhockeys.com/arm/.
+Each GIF has a COPY button. Paste the link in Discord and it plays there.
+
+Visitors only browse and copy. The list lives in `gifs.json`. Hosted GIF
+files live in `gifs/`.
+
+## Add a GIF
+
+Run these from anywhere. Nothing goes live until you commit and push.
+
+From a file on your PC:
+
+    python tools/add-gif.py "C:\path\to\clip.gif" "Arm thing at the airport"
+
+From a direct GIF link (it is downloaded and hosted here):
+
+    python tools/add-gif.py https://example.com/clip.gif "Arm thing at the airport"
+
+When a GIF cannot be hosted here, record the outside link instead:
+
+    python tools/add-gif.py --link https://example.com/clip.gif "Arm thing at the airport"
+
+The script prints the link people will copy. GIFs over 10 MB get a warning,
+because Discord may not auto-play them.
+
+## Tags (who is in the GIF)
+
+Add `--tags` with names split by commas. Without it, the GIF is tagged
+"Ice Poseidon".
+
+    python tools/add-gif.py clip.gif "Arm thing duo" --tags "Ice Poseidon, Kimmie"
+
+Change the tags on a GIF that is already in the list:
+
+    python tools/add-gif.py --retag arm-thing-duo --tags "Kimmie"
+
+If a name only differs by capital letters from one already in use, the
+existing spelling is kept.
+
+## See, remove
+
+    python tools/add-gif.py --list
+    python tools/add-gif.py --remove arm-thing-duo
+
+`--remove` also deletes the hosted file.
+
+## Icons and share card
+
+`tools/make-assets.py` draws the favicons and `og-card.png`. It needs Pillow
+and the Luckiest Guy TTF from Google Fonts (pass its path).
+
+## Changelog
+
+### v0.1.0 (2026-12-11)
+
+- First version. A place to grab arm thing GIF links for Discord, so
+  nobody has to dig through old messages to find one.
+- Tag filter by who is in the GIF, so a Kimmie clip is easy to find.

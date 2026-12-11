@@ -96,6 +96,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://bookhockeys.com/arm/</loc>
+    <lastmod>2026-12-11T00:00:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://bookhockeys.com/arm/og-card.png</image:loc>
+      <image:title>The Arm Thing - Ice Poseidon GIFs for Discord</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://bookhockeys.com/troll/</loc>
     <lastmod>2026-09-20T00:00:00Z</lastmod>
     <changefreq>monthly</changefreq>
