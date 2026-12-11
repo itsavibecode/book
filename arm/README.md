@@ -1,4 +1,4 @@
-# The Arm Thing
+# What arm thing, homie?
 
 A gallery of Ice Poseidon arm thing GIFs at https://bookhockeys.com/arm/.
 Each GIF has a COPY button. Paste the link in Discord and it plays there.

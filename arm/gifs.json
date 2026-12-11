@@ -1,6 +1,39 @@
 {
   "gifs": [
     {
+      "id": "dancing-prancing-arm-thing",
+      "title": "Dancing Prancing Arm Thing",
+      "src": "gifs/dancing-prancing-arm-thing.gif",
+      "w": 498,
+      "h": 280,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    },
+    {
+      "id": "whirlwind-arm-thing",
+      "title": "Whirlwind Arm Thing",
+      "src": "gifs/whirlwind-arm-thing.gif",
+      "w": 498,
+      "h": 280,
+      "added": "2026-12-11",
+      "tags": [
+        "Ice Poseidon"
+      ]
+    },
+    {
+      "id": "vnthony-beanie-arm-thing",
+      "title": "Vnthony Beanie Arm Thing",
+      "src": "gifs/vnthony-beanie-arm-thing.gif",
+      "w": 498,
+      "h": 424,
+      "added": "2026-12-11",
+      "tags": [
+        "Vnthony"
+      ]
+    },
+    {
       "id": "red-hoodie-arm-thing",
       "title": "Red Hoodie Arm Thing",
       "src": "gifs/red-hoodie-arm-thing.gif",
