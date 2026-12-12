@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="version" content="0.1.0" />
+<title>McDonald's Home Alone Sock Code Decoder v0.1.0 - which mystery sock is in the box</title>
+
+<meta name="description" content="Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made, from collector reports." />
+<meta name="theme-color" content="#1f5c3f" />
+<meta name="robots" content="index,follow" />
+<meta name="apple-mobile-web-app-title" content="Sock Peek" />
+<link rel="canonical" href="https://bookhockeys.com/socks/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BookHockeys" />
+<meta property="og:title" content="McDonald's Home Alone Sock Code Decoder - which mystery sock is in the box" />
+<meta property="og:description" content="Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made." />
+<meta property="og:url" content="https://bookhockeys.com/socks/" />
+<meta property="og:image" content="https://bookhockeys.com/socks/og-card.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Sock Peek: a drawn sock with a question mark next to an example box code, P6V 7E1A46 TZJ, with the middle six boxed" />
+<meta property="og:locale" content="en_US" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="McDonald's Home Alone Sock Code Decoder - which mystery sock is in the box" />
+<meta name="twitter:description" content="Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made." />
+<meta name="twitter:image" content="https://bookhockeys.com/socks/og-card.png" />
+<meta name="twitter:image:alt" content="Sock Peek: a drawn sock with a question mark next to an example box code" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Sock Peek: McDonald's Home Alone Sock Code Decoder",
+  "url": "https://bookhockeys.com/socks/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made, based on one collector's list of reported openings."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I tell which McDonald's Home Alone sock is in the box without opening it?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Type the code printed on the sealed package into the checker on this page. A collector noticed that the middle six characters of the code line up with the sock inside. If your middle six match a code on the list, the page shows which sock that code held in reported openings. It is a collector theory, so treat the answer as a strong hint, not a promise." }
+    },
+    {
+      "@type": "Question",
+      "name": "What do the codes on the sock box mean?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The code comes in three groups, for example P6V 7E1A46 TZJ. The theory is that the first three and last three characters are production or distribution marks, and the middle six identify the sock. Boxes coded P6V 7E1A46 TZJ and P87 7E1A46 TZD both held Grimace. McDonald's has not confirmed what the codes mean." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the codes for the Kevin sock?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Kevin codes on the list: 9B2S7V (confirmed by the collector, 4 openings), 34D2CY (4 openings), 1CR8P2 (2 openings) and 2D67WY (1 opening)." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the codes for the Grimace sock?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Grimace codes on the list: 7E1A46 (confirmed by the collector, 4 openings), 96A4DW (confirmed, 3 openings), 98ED3A (confirmed, 2 openings) and A39WZ3 (2 openings)." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the codes for the Hamburglar sock?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Hamburglar codes on the list: 60B5JK (confirmed by the collector, 4 openings), 580RCY (2 openings), 4SCES5 (1 opening) and OR534B (confirmed, 1 opening)." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the codes for the Birdie sock?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Birdie codes on the list: 00LKM7 (confirmed by the collector, 2 openings), 3W4LY0 (confirmed, 1 opening), L71W6C (2 openings) and SC38XL (an unverified report with no opening count)." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which Home Alone sock is the rarest?",
+      "acceptedAnswer": { "@type": "Answer", "text": "McDonald's has published no numbers on how many of each sock exist. In the 35 openings on the collector's list, Birdie showed up least: 5 times, against 11 for Kevin, 11 for Grimace and 8 for Hamburglar. Those openings were gathered to find codes, not picked at random, so they do not prove that any sock is rarer." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this official?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's or Disney, and McDonald's has not confirmed the code theory." }
+    }
+  ]
+}
+</script>
+
+<!-- Per-device analytics opt-out: ?ga=off sets it, ?ga=on clears it.
+     When opted out, GA is disabled and gtag.js is never loaded. -->
+<script>
+  (function () {
+    var GA_ID = 'G-DYME377V2S';
+    var off = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('book_ga_optout', '1');
+      if (p === 'on') localStorage.removeItem('book_ga_optout');
+      off = localStorage.getItem('book_ga_optout') === '1';
+      if (p === 'off' || p === 'on') {
+        var u = new URL(location.href);
+        u.searchParams.delete('ga');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    window.__gaId = GA_ID;
+    window.__gaOptOut = off;
+    if (off) window['ga-disable-' + GA_ID] = true;
+  })();
+</script>
+
+<!-- Google Consent Mode v2 (same pattern as the home page). Defaults are
+     set BEFORE gtag.js loads. EU/EEA/UK/CH visitors must opt in; everyone
+     else defaults to granted (no banner). The localStorage key is shared
+     site-wide so one decision covers every page. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+
+  (function () {
+    if (window.__gaOptOut) return;
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var euExtras = [
+      'Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+      'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'
+    ];
+    var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+
+    var saved = null;
+    try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+
+    // The Cookies link only shows to visitors the banner applies to.
+    window.__consentApplies = likelyEU || saved === 'granted' || saved === 'denied';
+
+    if (saved === 'granted') {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else if (saved === 'denied') {
+      // already denied by default
+    } else if (!likelyEU) {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else {
+      window.__needsConsent = true;
+    }
+  })();
+</script>
+
+<!-- Google Analytics 4 (skipped entirely when opted out on this device) -->
+<script>
+  (function () {
+    if (window.__gaOptOut) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__gaId;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', window.__gaId);
+  })();
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Luckiest Guy';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/luckiest-guy.woff2') format('woff2');
+  }
+
+  /* Cream paper and pine green carry the page. The four sock colours only
+     appear on their own sock, so each colour always means one character. */
+  :root {
+    --paper: #fbf6ec;
+    --card: #ffffff;
+    --ink: #1d1a17;
+    --muted: #5c534a;
+    --pine: #1f5c3f;
+    --pine-dark: #17482f;
+    --kevin: #b3122b;
+    --grimace: #5b2a86;
+    --birdie: #b0175a;
+    --birdie-yellow: #f4c430;
+    --head: 'Luckiest Guy', 'Arial Black', Impact, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.5;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--pine); text-underline-offset: 3px; }
+  a:hover { color: var(--pine-dark); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .page { max-width: 880px; margin: 0 auto; }
+
+  /* Codes always render in a monospace face with slashed zeros and fixed
+     widths, so 0 vs O and 1 vs I can be told apart. */
+  .mono, code {
+    font-family: var(--mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+    letter-spacing: .04em;
+  }
+
+  /* Header */
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  h1, h2 {
+    font-family: var(--head);
+    font-weight: 400;
+    letter-spacing: .5px;
+    line-height: 1.05;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: clamp(34px, 8.5vw, 64px); margin: 8px 0 12px; color: var(--pine); }
+  h2 { font-size: clamp(24px, 5vw, 32px); margin: 0 0 14px; }
+  h3 { font-size: 18px; line-height: 1.3; margin: 0 0 6px; }
+  .lede { font-size: clamp(18px, 2.4vw, 21px); margin: 0 0 22px; max-width: 40ch; }
+
+  section { margin-top: clamp(40px, 7vw, 64px); }
+
+  /* Lookup: the one focal point of the page */
+  .lookup { margin-top: 0; }
+  .lookup form { display: flex; flex-direction: column; gap: 8px; }
+  .lookup label { font-weight: 700; }
+  .field-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lookup input {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-size: 22px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  .lookup input::placeholder { color: #6b6259; letter-spacing: .04em; }
+  .check-btn {
+    flex: 0 0 auto;
+    min-height: 56px;
+    padding: 10px 22px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--pine);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  .check-btn:hover { background: var(--pine-dark); }
+  .hint { font-size: 15px; color: var(--muted); margin: 0; }
+
+  .result {
+    margin-top: 18px;
+    min-height: 120px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+  }
+  .result-band { height: 14px; background: var(--muted); border-bottom: 3px solid var(--ink); }
+  .result-body { padding: 16px 18px 18px; }
+  .result-body p { margin: 0 0 8px; }
+  .result-body p:last-child { margin-bottom: 0; }
+  .result .name {
+    font-family: var(--head);
+    font-size: clamp(34px, 12vw, 76px);
+    line-height: 1;
+    margin: 6px 0 10px;
+    overflow-wrap: anywhere;
+  }
+  .result .lead { font-size: 19px; font-weight: 700; }
+  .result .small { font-size: 15px; color: var(--muted); }
+  .read-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+  /* Package-code motif: three groups, the middle (sock) group boxed. */
+  .pkg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pkg span {
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 20px;
+    border: 2px dashed #8a8178;
+    border-radius: 4px;
+  }
+  .pkg .mid { border: 3px solid var(--ink); background: #fff; font-weight: 700; }
+
+  /* Character accents: band on top of the result and each list card. */
+  .acc-kevin { --acc: var(--kevin); --band: var(--kevin); }
+  .acc-grimace { --acc: var(--grimace); --band: var(--grimace); }
+  .acc-hamburglar { --acc: var(--ink); --band: repeating-linear-gradient(90deg, var(--ink) 0 14px, #fff 14px 28px); }
+  .acc-birdie { --acc: var(--birdie); --band: linear-gradient(90deg, var(--birdie) 0 50%, var(--birdie-yellow) 50% 100%); }
+  .acc-kevin .result-band, .acc-grimace .result-band, .acc-hamburglar .result-band, .acc-birdie .result-band,
+  .acc-kevin .card-band, .acc-grimace .card-band, .acc-hamburglar .card-band, .acc-birdie .card-band { background: var(--band); }
+  .result .name, .sock-card h3 { color: var(--acc, var(--ink)); }
+
+  .disclaimer {
+    margin: 22px 0 0;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #f3ecdd;
+  }
+
+  /* How it works */
+  .how-example { margin: 4px 0 14px; }
+  .how-list { margin: 0; padding-left: 1.2em; }
+  .how-list li { margin-bottom: 6px; }
+
+  /* Code list: 1 column on phones, 2 from 640px. Four cards, so no odd last tile. */
+  .sock-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .sock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sock-card {
+    min-width: 0;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .card-band { height: 12px; border-bottom: 3px solid var(--ink); }
+  .card-body { padding: 12px 14px 14px; }
+  .sock-card h3 { font-family: var(--head); font-weight: 400; font-size: 26px; letter-spacing: .5px; margin: 0 0 8px; }
+  .codes { list-style: none; margin: 0; padding: 0; }
+  .codes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 8px 0;
+    border-top: 1px solid #d9d0c2;
+  }
+  .codes li:first-child { border-top: 0; }
+  .codes code { font-size: 19px; font-weight: 700; flex: 0 0 auto; }
+  .codes .st { font-size: 15px; }
+  .codes .n { font-size: 15px; color: var(--muted); }
+  .credit { margin: 14px 0 0; font-size: 15px; }
+
+  /* Tally */
+  .tally { border-collapse: collapse; width: 100%; max-width: 420px; font-size: 17px; }
+  .tally th, .tally td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d9d0c2; }
+  .tally td.num, .tally th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tally tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
+  .caveat { margin: 12px 0 0; max-width: 60ch; }
+
+  /* FAQ */
+  .faq h3 { margin-top: 22px; }
+  .faq p { margin: 0; max-width: 66ch; }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 48px 0 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .cookie-link {
+    min-height: 44px;
+    padding: 0 8px;
+    background: none;
+    border: 0;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: underline;
+  }
+
+  /* Consent banner (same behaviour as the home page) */
+  .consent-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: var(--card);
+    border-top: 3px solid var(--ink);
+  }
+  .consent-text { max-width: 720px; text-align: center; }
+  .consent-text strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .consent-text p { font-size: 14px; margin: 0; }
+  .consent-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .consent-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-weight: 700;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    background: var(--card);
+  }
+  .consent-btn.accept { background: var(--pine); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="home-link" href="/">bookhockeys.com</a>
+    <h1>McDonald's Home Alone socks code checker</h1>
+    <p class="lede">Type the code from your sealed sock box. See which sock is probably inside, without opening it.</p>
+  </header>
+
+  <main>
+    <section class="lookup" aria-label="Code checker">
+      <form id="lookupForm" novalidate>
+        <label for="code">Code on your box</label>
+        <div class="field-row">
+          <input id="code" type="text" inputmode="text" autocomplete="off" autocorrect="off"
+                 autocapitalize="characters" spellcheck="false" maxlength="40"
+                 placeholder="P6V 7E1A46 TZJ" aria-describedby="codeHint" />
+          <button class="check-btn" type="submit">Check code</button>
+        </div>
+        <p class="hint" id="codeHint">All 12 characters, or just the middle six. Spaces, dashes and lower case are fine.</p>
+      </form>
+
+      <div class="result" id="result" aria-live="polite">
+        <div class="result-band"></div>
+        <div class="result-body" id="resultBody">
+          <p class="lead">Type a code to see which sock it points to.</p>
+          <noscript><p class="small">The checker needs JavaScript. The full code list below works without it.</p></noscript>
+        </div>
+      </div>
+
+      <p class="disclaimer"><strong>Fan-made.</strong> This page runs on one collector's theory and list. McDonald's has not confirmed it, and this site is not affiliated with McDonald's or Disney. No guarantee your box holds the sock shown here.</p>
+    </section>
+
+    <section id="how" aria-labelledby="howTitle">
+      <h2 id="howTitle">How the code works</h2>
+      <p class="how-example"><span class="pkg mono"><span>P6V</span><span class="mid">7E1A46</span><span>TZJ</span></span></p>
+      <ul class="how-list">
+        <li>The code on the box comes in three groups: three characters, six characters, three characters.</li>
+        <li>The theory: the first and last groups are production or distribution marks. The middle six tell you the sock.</li>
+        <li>Boxes coded <code>P6V 7E1A46 TZJ</code> and <code>P87 7E1A46 TZD</code> both held Grimace. Same middle six, same sock.</li>
+        <li>Print is easy to misread, so the checker treats the letter O and the number 0 as the same, and the letter I and the number 1 as the same.</li>
+      </ul>
+    </section>
+
+    <section id="codes" aria-labelledby="codesTitle">
+      <h2 id="codesTitle">Every code on the list</h2>
+      <ul class="sock-grid">
+        <li class="sock-card acc-kevin">
+          <div class="card-band"></div>
+          <div class="card-body">
+            <h3>Kevin</h3>
+            <ul class="codes">
+              <li><code>9B2S7V</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
+              <li><code>34D2CY</code><span class="st">Reported, not personally confirmed</span><span class="n">4 openings</span></li>
+              <li><code>1CR8P2</code><span class="st">Reported, not personally confirmed</span><span class="n">2 openings</span></li>
+              <li><code>2D67WY</code><span class="st">Reported, not personally confirmed</span><span class="n">1 opening</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="sock-card acc-grimace">
+          <div class="card-band"></div>
+          <div class="card-body">
+            <h3>Grimace</h3>
+            <ul class="codes">
+              <li><code>7E1A46</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
+              <li><code>96A4DW</code><span class="st">Confirmed by the collector</span><span class="n">3 openings</span></li>
+              <li><code>98ED3A</code><span class="st">Confirmed by the collector</span><span class="n">2 openings</span></li>
+              <li><code>A39WZ3</code><span class="st">Reported, not personally confirmed</span><span class="n">2 openings</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="sock-card acc-hamburglar">
+          <div class="card-band"></div>
+          <div class="card-body">
+            <h3>Hamburglar</h3>
+            <ul class="codes">
+              <li><code>60B5JK</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
+              <li><code>580RCY</code><span class="st">Reported, not personally confirmed</span><span class="n">2 openings</span></li>
+              <li><code>4SCES5</code><span class="st">Reported, not personally confirmed</span><span class="n">1 opening</span></li>
+              <li><code>OR534B</code><span class="st">Confirmed by the collector</span><span class="n">1 opening</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="sock-card acc-birdie">
+          <div class="card-band"></div>
+          <div class="card-body">
+            <h3>Birdie</h3>
+            <ul class="codes">
+              <li><code>00LKM7</code><span class="st">Confirmed by the collector</span><span class="n">2 openings</span></li>
+              <li><code>3W4LY0</code><span class="st">Confirmed by the collector</span><span class="n">1 opening</span></li>
+              <li><code>L71W6C</code><span class="st">Reported, not personally confirmed</span><span class="n">2 openings</span></li>
+              <li><code>SC38XL</code><span class="st">Unverified report</span><span class="n">No opening count</span></li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <p class="credit">List compiled by u/kawika5000 on r/McDonalds. <a href="https://www.reddit.com/r/McDonalds/comments/1ya5186/mcdonalds_home_alone_sock_set/" rel="noopener">Read the original thread</a>.</p>
+    </section>
+
+    <section id="tally" aria-labelledby="tallyTitle">
+      <h2 id="tallyTitle">The 35 reported openings</h2>
+      <table class="tally">
+        <thead>
+          <tr><th scope="col">Sock</th><th scope="col" class="num">Openings</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kevin</td><td class="num">11</td></tr>
+          <tr><td>Grimace</td><td class="num">11</td></tr>
+          <tr><td>Hamburglar</td><td class="num">8</td></tr>
+          <tr><td>Birdie</td><td class="num">5</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Total</td><td class="num">35</td></tr>
+        </tfoot>
+      </table>
+      <p class="caveat">The collector personally confirmed 10 of these 35. The openings were gathered to match codes to socks, not to measure rarity, so they do not prove any sock is rarer than another.</p>
+    </section>
+
+    <section id="faq" class="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">Questions</h2>
+
+      <h3>How do I tell which McDonald's Home Alone sock is in the box without opening it?</h3>
+      <p>Type the code printed on the sealed package into the checker on this page. A collector noticed that the middle six characters of the code line up with the sock inside. If your middle six match a code on the list, the page shows which sock that code held in reported openings. It is a collector theory, so treat the answer as a strong hint, not a promise.</p>
+
+      <h3>What do the codes on the sock box mean?</h3>
+      <p>The code comes in three groups, for example P6V 7E1A46 TZJ. The theory is that the first three and last three characters are production or distribution marks, and the middle six identify the sock. Boxes coded P6V 7E1A46 TZJ and P87 7E1A46 TZD both held Grimace. McDonald's has not confirmed what the codes mean.</p>
+
+      <h3>What are the codes for the Kevin sock?</h3>
+      <p>Kevin codes on the list: 9B2S7V (confirmed by the collector, 4 openings), 34D2CY (4 openings), 1CR8P2 (2 openings) and 2D67WY (1 opening).</p>
+
+      <h3>What are the codes for the Grimace sock?</h3>
+      <p>Grimace codes on the list: 7E1A46 (confirmed by the collector, 4 openings), 96A4DW (confirmed, 3 openings), 98ED3A (confirmed, 2 openings) and A39WZ3 (2 openings).</p>
+
+      <h3>What are the codes for the Hamburglar sock?</h3>
+      <p>Hamburglar codes on the list: 60B5JK (confirmed by the collector, 4 openings), 580RCY (2 openings), 4SCES5 (1 opening) and OR534B (confirmed, 1 opening).</p>
+
+      <h3>What are the codes for the Birdie sock?</h3>
+      <p>Birdie codes on the list: 00LKM7 (confirmed by the collector, 2 openings), 3W4LY0 (confirmed, 1 opening), L71W6C (2 openings) and SC38XL (an unverified report with no opening count).</p>
+
+      <h3>Which Home Alone sock is the rarest?</h3>
+      <p>McDonald's has published no numbers on how many of each sock exist. In the 35 openings on the collector's list, Birdie showed up least: 5 times, against 11 for Kevin, 11 for Grimace and 8 for Hamburglar. Those openings were gathered to find codes, not picked at random, so they do not prove that any sock is rarer.</p>
+
+      <h3>Is this official?</h3>
+      <p>No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's or Disney, and McDonald's has not confirmed the code theory.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="version">Sock Peek v0.1.0</span>
+    <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
+  </footer>
+</div>
+
+<div id="consentBanner" class="consent-banner" hidden role="dialog" aria-labelledby="consentTitle" aria-describedby="consentDesc">
+  <div class="consent-text">
+    <strong id="consentTitle">Cookies for analytics</strong>
+    <p id="consentDesc">BookHockeys uses Google Analytics to count anonymous visits. No ads, no personal data sold. The site works either way.</p>
+  </div>
+  <div class="consent-buttons">
+    <button class="consent-btn reject" id="consentReject" type="button">Reject</button>
+    <button class="consent-btn accept" id="consentAccept" type="button">Accept</button>
+  </div>
+</div>
+
+<!-- Data and lookup logic. No DOM access here, so it can be tested on its own. -->
+<script id="sockLookup">
+(function (root) {
+  'use strict';
+
+  // The code list. To add a code, add one line here, then update the static
+  // list, tally and FAQ in the HTML above (see README.md).
+  // status: 'confirmed' (the collector opened one), 'reported', or 'unverified'.
+  // openings: reported openings with this code, or null when none were given.
+  var SOCKS = [
+    { code: '9B2S7V', sock: 'Kevin', status: 'confirmed', openings: 4 },
+    { code: '34D2CY', sock: 'Kevin', status: 'reported', openings: 4 },
+    { code: '1CR8P2', sock: 'Kevin', status: 'reported', openings: 2 },
+    { code: '2D67WY', sock: 'Kevin', status: 'reported', openings: 1 },
+    { code: '7E1A46', sock: 'Grimace', status: 'confirmed', openings: 4 },
+    { code: '96A4DW', sock: 'Grimace', status: 'confirmed', openings: 3 },
+    { code: '98ED3A', sock: 'Grimace', status: 'confirmed', openings: 2 },
+    { code: 'A39WZ3', sock: 'Grimace', status: 'reported', openings: 2 },
+    { code: '60B5JK', sock: 'Hamburglar', status: 'confirmed', openings: 4 },
+    { code: '580RCY', sock: 'Hamburglar', status: 'reported', openings: 2 },
+    { code: '4SCES5', sock: 'Hamburglar', status: 'reported', openings: 1 },
+    { code: 'OR534B', sock: 'Hamburglar', status: 'confirmed', openings: 1 },
+    { code: '00LKM7', sock: 'Birdie', status: 'confirmed', openings: 2 },
+    { code: '3W4LY0', sock: 'Birdie', status: 'confirmed', openings: 1 },
+    { code: 'L71W6C', sock: 'Birdie', status: 'reported', openings: 2 },
+    { code: 'SC38XL', sock: 'Birdie', status: 'unverified', openings: null }
+  ];
+
+  var STATUS_TEXT = {
+    confirmed: 'Confirmed by the collector',
+    reported: 'Reported, not personally confirmed',
+    unverified: 'Unverified report'
+  };
+
+  function clean(raw) {
+    return String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  // Matching only: O and 0 are one character, I and 1 are one character.
+  function fold(s) {
+    return s.replace(/O/g, '0').replace(/I/g, '1');
+  }
+
+  function findEntry(six) {
+    var f = fold(six);
+    for (var i = 0; i < SOCKS.length; i++) {
+      if (fold(SOCKS[i].code) === f) return SOCKS[i];
+    }
+    return null;
+  }
+
+  // Returns { state, cleaned, read, groups, via, entry }.
+  // state: empty | short | unreadable | match | nomatch
+  function lookup(raw) {
+    var c = clean(raw);
+    var out = { state: 'empty', cleaned: c, read: '', groups: null, via: '', entry: null };
+    if (!c) return out;
+    if (c.length < 6) { out.state = 'short'; return out; }
+
+    if (c.length === 12) {
+      out.groups = [c.slice(0, 3), c.slice(3, 9), c.slice(9)];
+      out.read = out.groups[1];
+      out.via = 'full';
+    } else if (c.length === 6) {
+      out.read = c;
+      out.via = 'six';
+    } else {
+      var fc = fold(c);
+      for (var i = 0; i < SOCKS.length; i++) {
+        var at = fc.indexOf(fold(SOCKS[i].code));
+        if (at !== -1) { out.read = c.substr(at, 6); out.via = 'inside'; break; }
+      }
+      if (!out.read) { out.state = 'unreadable'; return out; }
+    }
+
+    out.entry = findEntry(out.read);
+    out.state = out.entry ? 'match' : 'nomatch';
+    return out;
+  }
+
+  function openingsText(n) {
+    if (n == null) return 'No opening count was reported';
+    return n + ' reported opening' + (n === 1 ? '' : 's') + ' with this code';
+  }
+
+  root.SockPeek = {
+    SOCKS: SOCKS,
+    STATUS_TEXT: STATUS_TEXT,
+    clean: clean,
+    fold: fold,
+    lookup: lookup,
+    openingsText: openingsText
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.1.0';
+  var SP = window.SockPeek;
+
+  document.title = "McDonald's Home Alone Sock Code Decoder v" + VERSION + ' - which mystery sock is in the box';
+  document.getElementById('version').textContent = 'Sock Peek v' + VERSION;
+
+  var form = document.getElementById('lookupForm');
+  var input = document.getElementById('code');
+  var resultEl = document.getElementById('result');
+  var bodyEl = document.getElementById('resultBody');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function pkg(groups, six) {
+    var wrap = el('span', 'pkg mono');
+    if (groups) {
+      wrap.appendChild(el('span', null, groups[0]));
+      wrap.appendChild(el('span', 'mid', groups[1]));
+      wrap.appendChild(el('span', null, groups[2]));
+    } else {
+      wrap.appendChild(el('span', 'mid', six));
+    }
+    return wrap;
+  }
+
+  function readLine(r) {
+    var p = el('p', 'read-line');
+    p.appendChild(el('span', null, r.via === 'inside' ? 'Sock code found in what you typed:' : (r.groups ? 'Read as sock code (boxed):' : 'Read as sock code:')));
+    p.appendChild(pkg(r.groups, r.read));
+    return p;
+  }
+
+  function accentFor(sock) {
+    return sock ? 'acc-' + sock.toLowerCase() : '';
+  }
+
+  function render(r) {
+    var nodes = [];
+    var accent = '';
+
+    if (r.state === 'empty') {
+      nodes.push(el('p', 'lead', 'Type a code to see which sock it points to.'));
+    } else if (r.state === 'short') {
+      nodes.push(el('p', 'lead', 'Keep typing.'));
+      nodes.push(el('p', 'small', 'The sock code is the middle six characters. You have ' + r.cleaned.length + ' so far.'));
+    } else if (r.state === 'unreadable') {
+      nodes.push(el('p', 'lead', 'Could not pick out the sock code.'));
+      nodes.push(el('p', 'small', 'You typed ' + r.cleaned.length + ' letters and numbers. Type all 12 from the box, or just the middle six.'));
+    } else if (r.state === 'nomatch') {
+      nodes.push(el('p', 'lead', 'This code is not on the list yet.'));
+      nodes.push(readLine(r));
+      nodes.push(el('p', 'small', 'The list only covers 35 reported openings, so other codes exist. Check the middle six against the box once more in case a character was misread.'));
+    } else {
+      var e = r.entry;
+      accent = accentFor(e.sock);
+      nodes.push(readLine(r));
+      nodes.push(el('p', 'small', 'Your box probably holds'));
+      nodes.push(el('p', 'name', e.sock));
+      nodes.push(el('p', 'lead', SP.STATUS_TEXT[e.status] + '. ' + SP.openingsText(e.openings) + '.'));
+      if (SP.fold(r.read) === SP.fold(e.code) && r.read !== e.code) {
+        var m = el('p', 'small');
+        m.appendChild(document.createTextNode('Matched list code '));
+        m.appendChild(el('code', null, e.code));
+        m.appendChild(document.createTextNode(' (O and 0, I and 1 count as the same).'));
+        nodes.push(m);
+      }
+      nodes.push(el('p', 'small', 'This is a collector theory, so the answer is likely, not certain.'));
+    }
+
+    resultEl.className = 'result' + (accent ? ' ' + accent : '');
+    bodyEl.replaceChildren.apply(bodyEl, nodes);
+  }
+
+  var last = null;
+  function update() {
+    var r = SP.lookup(input.value);
+    var key = r.state + '|' + r.read + '|' + r.cleaned.length;
+    if (key === last) return;
+    last = key;
+    render(r);
+  }
+
+  input.addEventListener('input', update);
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    last = null;
+    update();
+  });
+  if (input.value) update();
+})();
+</script>
+
+<!-- Consent banner wiring (same as the home page) -->
+<script>
+  (function () {
+    var banner = document.getElementById('consentBanner');
+    var acceptBtn = document.getElementById('consentAccept');
+    var rejectBtn = document.getElementById('consentReject');
+    var resetLink = document.getElementById('cookieReset');
+    if (!banner || !acceptBtn || !rejectBtn || window.__gaOptOut) return;
+
+    function show() { banner.hidden = false; }
+    function hide() { banner.hidden = true; }
+
+    function record(state) {
+      try {
+        if (window.gtag) {
+          window.gtag('consent', 'update', {
+            'analytics_storage': state === 'granted' ? 'granted' : 'denied'
+          });
+        }
+      } catch (e) {}
+      try { localStorage.setItem('greenline-consent', state); } catch (e) {}
+      hide();
+    }
+
+    acceptBtn.addEventListener('click', function () { record('granted'); });
+    rejectBtn.addEventListener('click', function () { record('denied'); });
+
+    if (resetLink && window.__consentApplies) {
+      resetLink.hidden = false;
+      resetLink.addEventListener('click', function () {
+        try { localStorage.removeItem('greenline-consent'); } catch (e) {}
+        try {
+          if (window.gtag) {
+            window.gtag('consent', 'update', { 'analytics_storage': 'denied' });
+          }
+        } catch (e) {}
+        show();
+      });
+    }
+
+    if (window.__needsConsent) show();
+  })();
+</script>
+</body>
+</html>

@@ -106,6 +106,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://bookhockeys.com/socks/</loc>
+    <lastmod>2026-12-12T00:00:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://bookhockeys.com/socks/og-card.png</image:loc>
+      <image:title>McDonald's Home Alone Sock Code Decoder - which mystery sock is in the box</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://bookhockeys.com/troll/</loc>
     <lastmod>2026-09-20T00:00:00Z</lastmod>
     <changefreq>monthly</changefreq>
