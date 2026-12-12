@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.1.0" />
-<title>McDonald's Home Alone Sock Code Decoder v0.1.0 - which mystery sock is in the box</title>
+<meta name="version" content="0.2.0" />
+<title>McDonald's Home Alone Sock Code Decoder v0.2.0 - which mystery sock is in the box</title>
 
 <meta name="description" content="Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made, from collector reports." />
 <meta name="theme-color" content="#1f5c3f" />
@@ -88,6 +88,11 @@
       "@type": "Question",
       "name": "Which Home Alone sock is the rarest?",
       "acceptedAnswer": { "@type": "Answer", "text": "McDonald's has published no numbers on how many of each sock exist. In the 35 openings on the collector's list, Birdie showed up least: 5 times, against 11 for Kevin, 11 for Grimace and 8 for Hamburglar. Those openings were gathered to find codes, not picked at random, so they do not prove that any sock is rarer." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I report a code that is not on the list?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Use the report form on this page. Type the code from the box, pick the sock you found, and tick the box if you opened it yourself. Only the code, the sock and that tick box are sent, never a name or email. A person reviews every report before a code goes on the list, so nothing is added automatically." }
     },
     {
       "@type": "Question",
@@ -380,6 +385,91 @@
   .codes .n { font-size: 15px; color: var(--muted); }
   .credit { margin: 14px 0 0; font-size: 15px; }
 
+  .updated { margin: -4px 0 16px; font-size: 15px; color: var(--muted); }
+
+  /* Report prompts inside the result card */
+  .report-prompt {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 2px dashed #8a8178;
+  }
+  .report-prompt .lead { margin-bottom: 10px; }
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 18px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--pine);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .btn-link:hover { color: #fff; background: var(--pine-dark); }
+  .quiet-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; }
+
+  /* Report form. Each sock choice reuses the list cards' colour band, so a
+     character's colour still only ever means that character. */
+  .report-intro { margin: 0 0 8px; max-width: 60ch; }
+  .report .hint { max-width: 60ch; }
+  .report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+    padding: 18px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  .r-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .r-field > label, .sock-pick legend { font-weight: 700; }
+  #rCode {
+    width: 100%;
+    max-width: 420px;
+    min-height: 52px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-size: 20px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  #rCode::placeholder { color: #6b6259; letter-spacing: .04em; }
+  #rCode[aria-invalid="true"] { border-width: 4px; border-style: dashed; }
+  .sock-pick { margin: 0; padding: 0; border: 0; }
+  .sock-pick legend { padding: 0; margin-bottom: 8px; }
+  .sock-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 420px) { .sock-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 760px) { .sock-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sock-choice {
+    display: block;
+    min-width: 0;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .sock-choice .card-band { display: block; height: 10px; }
+  .choice-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; }
+  .choice-row input { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; accent-color: var(--ink); }
+  .choice-name { font-weight: 800; font-size: 18px; color: var(--acc, var(--ink)); overflow-wrap: anywhere; }
+  .sock-choice:has(input:checked) { background: #f3ecdd; box-shadow: 4px 4px 0 var(--ink); }
+  .sock-choice:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .opened-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  .opened-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+  .field-error { margin: 0; font-weight: 700; }
+  .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  .r-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .check-btn:disabled { opacity: .65; cursor: progress; }
+  .report-status { margin: 0; font-weight: 700; }
+  .report-status.is-ok { color: var(--pine); }
+
   /* Tally */
   .tally { border-collapse: collapse; width: 100%; max-width: 420px; font-size: 17px; }
   .tally th, .tally td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d9d0c2; }
@@ -491,6 +581,7 @@
 
     <section id="codes" aria-labelledby="codesTitle">
       <h2 id="codesTitle">Every code on the list</h2>
+      <p class="updated">List last updated: December 12, 2026 - 16 codes from 35 reported openings</p>
       <ul class="sock-grid">
         <li class="sock-card acc-kevin">
           <div class="card-band"></div>
@@ -544,6 +635,49 @@
       <p class="credit">List compiled by u/kawika5000 on r/McDonalds. <a href="https://www.reddit.com/r/McDonalds/comments/1ya5186/mcdonalds_home_alone_sock_set/" rel="noopener">Read the original thread</a>.</p>
     </section>
 
+    <section id="report" class="report" aria-labelledby="reportTitle">
+      <h2 id="reportTitle" tabindex="-1">Tell us what was inside</h2>
+      <p class="report-intro">Opened a box? Send the code and the sock you found. A person checks every report before a code is added to the list, so nothing goes up on this page automatically.</p>
+      <p class="hint">Only the code, the sock and the tick box are sent. No name, no email. To stop spam, the server keeps a scrambled tag of your connection, not your IP address.</p>
+
+      <form id="reportForm" class="report-form" novalidate>
+        <div class="r-field">
+          <label for="rCode">Code on the box</label>
+          <input id="rCode" name="code" type="text" inputmode="text" autocomplete="off" autocorrect="off"
+                 autocapitalize="characters" spellcheck="false" maxlength="40"
+                 placeholder="P6V 7E1A46 TZJ" aria-describedby="rCodeHint rCodeErr" />
+          <p class="hint" id="rCodeHint">All 12 characters, or just the middle six.</p>
+          <p class="field-error" id="rCodeErr" hidden></p>
+        </div>
+
+        <fieldset class="r-field sock-pick" aria-describedby="rSockErr">
+          <legend>Which sock was inside?</legend>
+          <div class="sock-choices">
+            <label class="sock-choice acc-kevin"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="kevin" /><span class="choice-name">Kevin</span></span></label>
+            <label class="sock-choice acc-grimace"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="grimace" /><span class="choice-name">Grimace</span></span></label>
+            <label class="sock-choice acc-hamburglar"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="hamburglar" /><span class="choice-name">Hamburglar</span></span></label>
+            <label class="sock-choice acc-birdie"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="birdie" /><span class="choice-name">Birdie</span></span></label>
+          </div>
+          <p class="field-error" id="rSockErr" hidden></p>
+        </fieldset>
+
+        <label class="opened-check"><input id="rOpened" name="opened" type="checkbox" /> I opened this box myself</label>
+
+        <div class="hp" aria-hidden="true">
+          <label for="rWebsite">Leave this empty</label>
+          <input id="rWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div id="tsBox" class="ts-box" hidden></div>
+
+        <div class="r-actions">
+          <button class="check-btn" id="rSend" type="submit">Send report</button>
+        </div>
+        <p class="report-status" id="rStatus" role="status" aria-live="polite"></p>
+        <noscript><p class="hint">The report form needs JavaScript.</p></noscript>
+      </form>
+    </section>
+
     <section id="tally" aria-labelledby="tallyTitle">
       <h2 id="tallyTitle">The 35 reported openings</h2>
       <table class="tally">
@@ -587,13 +721,16 @@
       <h3>Which Home Alone sock is the rarest?</h3>
       <p>McDonald's has published no numbers on how many of each sock exist. In the 35 openings on the collector's list, Birdie showed up least: 5 times, against 11 for Kevin, 11 for Grimace and 8 for Hamburglar. Those openings were gathered to find codes, not picked at random, so they do not prove that any sock is rarer.</p>
 
+      <h3>How do I report a code that is not on the list?</h3>
+      <p>Use the report form on this page. Type the code from the box, pick the sock you found, and tick the box if you opened it yourself. Only the code, the sock and that tick box are sent, never a name or email. A person reviews every report before a code goes on the list, so nothing is added automatically.</p>
+
       <h3>Is this official?</h3>
       <p>No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's or Disney, and McDonald's has not confirmed the code theory.</p>
     </section>
   </main>
 
   <footer class="footer">
-    <span id="version">Sock Peek v0.1.0</span>
+    <span id="version">Sock Peek v0.2.0</span>
     <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
   </footer>
 </div>
@@ -708,7 +845,7 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var SP = window.SockPeek;
 
   document.title = "McDonald's Home Alone Sock Code Decoder v" + VERSION + ' - which mystery sock is in the box';
@@ -745,6 +882,21 @@
     return p;
   }
 
+  // The code as it should land in the report form: all 12 when the visitor
+  // typed 12, otherwise the middle six.
+  function reportCode(r) {
+    return r.groups ? r.groups.join(' ') : r.read;
+  }
+
+  // Links that jump to the report form. A plain #report link works on its
+  // own; the report script (if it loaded) also fills in the code.
+  function reportLink(r, cls, text) {
+    var a = el('a', cls, text);
+    a.href = '#report';
+    a.setAttribute('data-report-code', reportCode(r));
+    return a;
+  }
+
   function accentFor(sock) {
     return sock ? 'acc-' + sock.toLowerCase() : '';
   }
@@ -765,6 +917,13 @@
       nodes.push(el('p', 'lead', 'This code is not on the list yet.'));
       nodes.push(readLine(r));
       nodes.push(el('p', 'small', 'The list only covers 35 reported openings, so other codes exist. Check the middle six against the box once more in case a character was misread.'));
+      var prompt = el('div', 'report-prompt');
+      prompt.appendChild(el('p', 'lead', 'Opened a box with this code? Tell us which sock was inside.'));
+      var pp = el('p');
+      pp.appendChild(reportLink(r, 'btn-link', 'Report this code'));
+      prompt.appendChild(pp);
+      prompt.appendChild(el('p', 'small', 'A person checks every report before a code is added to the list.'));
+      nodes.push(prompt);
     } else {
       var e = r.entry;
       accent = accentFor(e.sock);
@@ -780,6 +939,9 @@
         nodes.push(m);
       }
       nodes.push(el('p', 'small', 'This is a collector theory, so the answer is likely, not certain.'));
+      var qp = el('p');
+      qp.appendChild(reportLink(r, 'quiet-link', 'Opened it? Confirm what was inside'));
+      nodes.push(qp);
     }
 
     resultEl.className = 'result' + (accent ? ' ' + accent : '');
@@ -793,6 +955,10 @@
     if (key === last) return;
     last = key;
     render(r);
+    // Tell the report form what was looked up, so it can prefill the code.
+    if (r.state === 'match' || r.state === 'nomatch') {
+      try { document.dispatchEvent(new CustomEvent('sockpeek:lookup', { detail: { code: reportCode(r) } })); } catch (e) {}
+    }
   }
 
   input.addEventListener('input', update);
@@ -802,6 +968,294 @@
     update();
   });
   if (input.value) update();
+})();
+</script>
+
+<!-- Report logic. No DOM access here, so it can be tested on its own.
+     Kept apart from the lookup so a broken or unreachable report endpoint
+     can never stop the checker from working. -->
+<script id="sockReport">
+(function (root) {
+  'use strict';
+
+  var SOCK_IDS = ['kevin', 'grimace', 'hamburglar', 'birdie'];
+  var MIN_FORM_MS = 2600; // the server ignores anything sent faster than 2.5 s
+  var SENT_KEY = 'sockpeek_reported';
+
+  var MESSAGES = {
+    ok: 'Thanks. A person checks reports before the list is updated.',
+    already: 'You already sent this code and sock from this browser. Thanks.',
+    limited: 'Too many reports from this connection right now. Please try again in an hour.',
+    invalid: 'The report was not accepted. Check the code and the sock, then try again.',
+    refused: 'The report could not be checked. Reload the page and try again.',
+    failed: 'Could not send the report right now. The checker above still works. Please try again later.'
+  };
+
+  function clean(raw) {
+    return String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  // Same rule as the server: exactly 12 characters, or exactly the middle 6.
+  function parseCode(raw) {
+    var c = clean(raw);
+    if (!c) return { error: 'Type the code from the box.' };
+    if (c.length === 12) return { code: c, middle: c.slice(3, 9) };
+    if (c.length === 6) return { code: c, middle: c };
+    return { error: 'Type all 12 characters from the box, or just the middle six. You have ' + c.length + '.' };
+  }
+
+  // Returns { ok, errors: { code?, sock? }, code, middle }.
+  function validate(input) {
+    var errors = {};
+    var p = parseCode(input.code);
+    if (p.error) errors.code = p.error;
+    if (SOCK_IDS.indexOf(input.sock) === -1) errors.sock = 'Pick the sock that was inside.';
+    return { ok: !errors.code && !errors.sock, errors: errors, code: p.code, middle: p.middle };
+  }
+
+  function sentList(storage) {
+    try {
+      var v = JSON.parse(storage.getItem(SENT_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function alreadySent(storage, middle, sock) {
+    return sentList(storage).indexOf(middle + '|' + sock) !== -1;
+  }
+  function markSent(storage, middle, sock) {
+    try {
+      var list = sentList(storage);
+      list.push(middle + '|' + sock);
+      storage.setItem(SENT_KEY, JSON.stringify(list.slice(-200)));
+    } catch (e) {}
+  }
+
+  function outcomeFor(status) {
+    if (status === 200) return 'ok';
+    if (status === 429) return 'limited';
+    if (status === 400 || status === 413 || status === 415) return 'invalid';
+    if (status === 403) return 'refused';
+    return 'failed';
+  }
+
+  // Sends one report. Resolves to { outcome, message }, never rejects.
+  // opts: { url, fetch, storage, code, sock, opened, hp, ts, shownAt, now, wait }
+  function send(opts) {
+    var v = validate({ code: opts.code, sock: opts.sock });
+    if (!v.ok) return Promise.resolve({ outcome: 'invalid', message: MESSAGES.invalid, errors: v.errors });
+    if (opts.storage && alreadySent(opts.storage, v.middle, opts.sock)) {
+      return Promise.resolve({ outcome: 'already', message: MESSAGES.already });
+    }
+    var now = opts.now || Date.now;
+    var wait = opts.wait || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var shownAt = opts.shownAt == null ? now() : opts.shownAt;
+    var gap = MIN_FORM_MS - (now() - shownAt);
+
+    return (gap > 0 ? wait(gap) : Promise.resolve()).then(function () {
+      var body = { code: v.code, sock: opts.sock, opened: !!opts.opened, hp: opts.hp || '', t: Math.round(now() - shownAt) };
+      if (opts.ts) body.ts = opts.ts;
+      return opts.fetch(opts.url, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+    }).then(function (res) {
+      var outcome = outcomeFor(res.status);
+      if (outcome === 'ok' && opts.storage) markSent(opts.storage, v.middle, opts.sock);
+      return { outcome: outcome, message: MESSAGES[outcome] };
+    }, function () {
+      return { outcome: 'failed', message: MESSAGES.failed };
+    });
+  }
+
+  root.SockReport = {
+    SOCK_IDS: SOCK_IDS,
+    MESSAGES: MESSAGES,
+    MIN_FORM_MS: MIN_FORM_MS,
+    parseCode: parseCode,
+    validate: validate,
+    alreadySent: alreadySent,
+    outcomeFor: outcomeFor,
+    send: send
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  // Where reports go. TURNSTILE_SITE_KEY stays empty until the owner creates
+  // a Turnstile widget; while it is empty the page never contacts
+  // Cloudflare's challenge host.
+  var REPORT_URL = 'https://socks-worker.sevendwarfs.workers.dev/report';
+  var TURNSTILE_SITE_KEY = '';
+
+  var SR = window.SockReport;
+  var form = document.getElementById('reportForm');
+  if (!SR || !form) return;
+
+  var section = document.getElementById('report');
+  var title = document.getElementById('reportTitle');
+  var codeIn = document.getElementById('rCode');
+  var codeErr = document.getElementById('rCodeErr');
+  var sockErr = document.getElementById('rSockErr');
+  var opened = document.getElementById('rOpened');
+  var hp = document.getElementById('rWebsite');
+  var sendBtn = document.getElementById('rSend');
+  var status = document.getElementById('rStatus');
+  var tsBox = document.getElementById('tsBox');
+  var radios = form.querySelectorAll('input[name="sock"]');
+
+  var storage = null;
+  try { storage = window.localStorage; storage.getItem('x'); } catch (e) { storage = null; }
+
+  // When the form first came into view. Sent as `t`.
+  var shownAt = null;
+  function markShown() { if (shownAt == null) shownAt = Date.now(); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { markShown(); io.disconnect(); break; }
+      }
+    });
+    io.observe(form);
+  }
+  form.addEventListener('focusin', markShown);
+  form.addEventListener('pointerdown', markShown);
+
+  // Prefill from the last lookup, unless the visitor has typed their own code.
+  var codeTouched = false;
+  codeIn.addEventListener('input', function () { codeTouched = true; clearError('code'); });
+  document.addEventListener('sockpeek:lookup', function (ev) {
+    if (!codeTouched && ev.detail && ev.detail.code) codeIn.value = ev.detail.code;
+  });
+  // A lookup that ran before this script loaded (a browser-restored field).
+  try {
+    var first = window.SockPeek.lookup(document.getElementById('code').value);
+    if (first.state === 'match' || first.state === 'nomatch') codeIn.value = first.groups ? first.groups.join(' ') : first.read;
+  } catch (e) {}
+
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // The links in the result card: fill the code, then jump to the form.
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[data-report-code]') : null;
+    if (!a) return;
+    ev.preventDefault();
+    codeIn.value = a.getAttribute('data-report-code');
+    codeTouched = false;
+    clearError('code');
+    status.textContent = '';
+    status.className = 'report-status';
+    section.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    title.focus({ preventScroll: true });
+    try { history.replaceState(null, '', '#report'); } catch (e) {}
+  });
+
+  function showError(which, text) {
+    var p = which === 'code' ? codeErr : sockErr;
+    p.textContent = text;
+    p.hidden = false;
+    if (which === 'code') codeIn.setAttribute('aria-invalid', 'true');
+  }
+  function clearError(which) {
+    var p = which === 'code' ? codeErr : sockErr;
+    p.textContent = '';
+    p.hidden = true;
+    if (which === 'code') codeIn.removeAttribute('aria-invalid');
+  }
+  for (var i = 0; i < radios.length; i++) radios[i].addEventListener('change', function () { clearError('sock'); });
+
+  function chosenSock() {
+    for (var i = 0; i < radios.length; i++) if (radios[i].checked) return radios[i].value;
+    return '';
+  }
+
+  // Turnstile, only when a site key is set.
+  var tsWidget = null;
+  if (TURNSTILE_SITE_KEY) {
+    tsBox.hidden = false;
+    window.__sockTsReady = function () {
+      try { tsWidget = window.turnstile.render(tsBox, { sitekey: TURNSTILE_SITE_KEY }); } catch (e) {}
+    };
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__sockTsReady';
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  function tsToken() {
+    if (!TURNSTILE_SITE_KEY || tsWidget == null || !window.turnstile) return '';
+    try { return window.turnstile.getResponse(tsWidget) || ''; } catch (e) { return ''; }
+  }
+
+  function setStatus(text, ok) {
+    status.className = 'report-status' + (ok ? ' is-ok' : '');
+    status.textContent = text;
+  }
+
+  var busy = false;
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    markShown();
+    setStatus('', false);
+
+    var sock = chosenSock();
+    var v = SR.validate({ code: codeIn.value, sock: sock });
+    clearError('code');
+    clearError('sock');
+    if (!v.ok) {
+      if (v.errors.code) showError('code', v.errors.code);
+      if (v.errors.sock) showError('sock', v.errors.sock);
+      (v.errors.code ? codeIn : radios[0]).focus();
+      return;
+    }
+    if (TURNSTILE_SITE_KEY && !tsToken()) {
+      setStatus('Please finish the check just above the button, then send again.', false);
+      return;
+    }
+
+    busy = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+
+    SR.send({
+      url: REPORT_URL,
+      fetch: function (url, init) {
+        // Give up after 15 s so the button never stays stuck.
+        if (window.AbortController) {
+          var ctl = new AbortController();
+          setTimeout(function () { ctl.abort(); }, 15000);
+          init.signal = ctl.signal;
+        }
+        return window.fetch(url, init);
+      },
+      storage: storage,
+      code: codeIn.value,
+      sock: sock,
+      opened: opened.checked,
+      hp: hp.value,
+      ts: tsToken(),
+      shownAt: shownAt
+    }).then(function (res) {
+      busy = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send report';
+      setStatus(res.message, res.outcome === 'ok' || res.outcome === 'already');
+      if (res.outcome === 'ok') {
+        for (var i = 0; i < radios.length; i++) radios[i].checked = false;
+        opened.checked = false;
+      }
+      if (TURNSTILE_SITE_KEY && tsWidget != null && window.turnstile) {
+        try { window.turnstile.reset(tsWidget); } catch (e) {}
+      }
+    });
+  });
 })();
 </script>
 

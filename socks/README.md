@@ -18,8 +18,34 @@ Everything is in `index.html`. No build step.
   Any other length: looks for a known code inside what was typed.
 - Under 6 characters it just says "Keep typing".
 
+## Reports from visitors
+
+The "Tell us what was inside" form sends the code, the sock and the
+"I opened this box myself" tick to `socks-worker`
+(`T:\ClaudeCodeRepo\socks-worker`, URL in the `REPORT_URL` const). Nothing a
+visitor sends shows up on the page by itself. Reports wait in a queue until
+someone reviews them:
+
+    python T:\ClaudeCodeRepo\socks-worker\tools\review.py pending
+
+That prints each reported code with how many different visitors named each
+sock, and marks codes reported as more than one sock. Approve with
+`review.py approve <code> <sock>` or reject with `review.py reject <code>`,
+then add approved codes here by hand with the steps below.
+
+The form also prompts from the result card: a "Report this code" button when
+a code is not on the list, and a quieter "Opened it? Confirm what was
+inside" link when it is. If the worker is down, the checker keeps working
+and the form shows a friendly error.
+
+`TURNSTILE_SITE_KEY` is empty, so the page makes no request to Cloudflare's
+challenge host. See the socks-worker README to switch Turnstile on.
+
 ## Add a code
 
+0. Start from `review.py pending`. Prefer codes that several different
+   visitors reported as the same sock, ideally ones who opened the box
+   themselves. Treat a code marked CONFLICT as unconfirmed.
 1. Add one line to the `SOCKS` array near the top of the
    `<script id="sockLookup">` block in `index.html`:
 
@@ -34,8 +60,12 @@ Everything is in `index.html`. No build step.
    text, and the rarest-sock FAQ answer.
 4. Update that sock's FAQ answer, and the matching answer in the FAQPage
    JSON-LD in the `<head>`. The two must stay word for word the same.
-5. Bump the version (the `VERSION` const, `<meta name="version">`, the
+5. Update the "List last updated" line above the code list (date, number of
+   codes, number of reported openings).
+6. Bump the version (the `VERSION` const, `<meta name="version">`, the
    `<title>` and the footer text) and add a changelog line below.
+7. Mark the reports you used as approved with `review.py approve`, if you
+   have not already.
 
 ## Icons and share card
 
@@ -46,6 +76,18 @@ Everything is in `index.html`. No build step.
 It reads the font from `fonts/luckiest-guy.woff2`, so nothing else is needed.
 
 ## Changelog
+
+### v0.2.0 (2026-12-12)
+
+- Visitors can now report what was in their box. The list only grows when
+  people who open boxes say what they found, and before this there was no
+  way to tell us.
+- Every report is read by a person before a code is added, and nothing is
+  published automatically, so a prank cannot change the list.
+- The form asks for the code and the sock only. No name, no email, no free
+  text.
+- Added a "List last updated" line so visitors can see how fresh the list
+  is, and a FAQ entry on how to report a code.
 
 ### v0.1.0 (2026-12-12)
 
