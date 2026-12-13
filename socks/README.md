@@ -67,6 +67,27 @@ challenge host. See the socks-worker README to switch Turnstile on.
 7. Mark the reports you used as approved with `review.py approve`, if you
    have not already.
 
+## Sock pictures and the box drawing
+
+`img/sock-kevin.webp`, `sock-grimace.webp`, `sock-hamburglar.webp` and
+`sock-birdie.webp` are cut out of McDonald's promotional art (the wide
+banner with all four socks), traced by hand and placed on a transparent
+360 x 480 canvas at the same scale, so the four line up as a set. The socks
+themselves are not redrawn or recoloured. A credit line under the code list
+says where they come from.
+
+The pictures sit in the static code list (each with a `data-sock`
+attribute). The result card and the report form reuse the same files: the
+result card copies the list's `<img>`, so the file name and alt text live in
+one place.
+
+The "Where is the code?" figure in "How the code works" is an inline SVG
+drawn for this page: a plain box underside, grey bars for the care text, and
+the label `P8J OR534B TZD` with the middle six marked. It copies nothing from
+the box except the words "GENERAL CARE".
+
+`og-card.png` and the icons stay our own drawings, with no promo art in them.
+
 ## Icons and share card
 
 `tools/make-assets.py` draws the favicons and `og-card.png` with Pillow:
@@ -76,6 +97,20 @@ challenge host. See the socks-worker README to switch Turnstile on.
 It reads the font from `fonts/luckiest-guy.woff2`, so nothing else is needed.
 
 ## Changelog
+
+### v0.3.0 (2026-12-12)
+
+- Added a drawing of the bottom of the box showing where the code is and
+  which part to read. People could not find the code on the box, and once
+  they did, they could not tell which characters mattered.
+- How the code works now says it plainly: the code is in a small label below
+  the washing instructions, it has 12 characters in three groups, only the
+  middle six matter, and typing just those is enough when the print is faint
+  or cut by a fold. A new FAQ answers "Where is the code?".
+- Added a picture of each sock to the code list, the result and the report
+  form. Names like Birdie meant nothing to people who had not seen the set.
+- The fan-made note now names 20th Century Studios as well as McDonald's and
+  Disney, since the box credits the film to 20th Century Studios.
 
 ### v0.2.0 (2026-12-12)
 

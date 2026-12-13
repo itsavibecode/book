@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.2.0" />
-<title>McDonald's Home Alone Sock Code Decoder v0.2.0 - which mystery sock is in the box</title>
+<meta name="version" content="0.3.0" />
+<title>McDonald's Home Alone Sock Code Decoder v0.3.0 - which mystery sock is in the box</title>
 
 <meta name="description" content="Type the code from a sealed McDonald's Home Alone sock box and see if it is likely Kevin, Grimace, Hamburglar or Birdie. Fan-made, from collector reports." />
 <meta name="theme-color" content="#1f5c3f" />
@@ -61,6 +61,11 @@
     },
     {
       "@type": "Question",
+      "name": "Where is the code on the McDonald's Home Alone sock box?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Turn the box over. The code is printed on the underside, the side with the folded flaps, in a small label just below the GENERAL CARE washing instructions and the copyright lines. It has 12 characters in three groups, for example P8J OR534B TZD, and only the middle six matter. The print can be faint or cut off by a fold. If you can read the middle six, typing just those into the checker is enough." }
+    },
+    {
+      "@type": "Question",
       "name": "What do the codes on the sock box mean?",
       "acceptedAnswer": { "@type": "Answer", "text": "The code comes in three groups, for example P6V 7E1A46 TZJ. The theory is that the first three and last three characters are production or distribution marks, and the middle six identify the sock. Boxes coded P6V 7E1A46 TZJ and P87 7E1A46 TZD both held Grimace. McDonald's has not confirmed what the codes mean." }
     },
@@ -97,7 +102,7 @@
     {
       "@type": "Question",
       "name": "Is this official?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's or Disney, and McDonald's has not confirmed the code theory." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's, 20th Century Studios or Disney, and McDonald's has not confirmed the code theory." }
     }
   ]
 }
@@ -322,6 +327,12 @@
   .result .lead { font-size: 19px; font-weight: 700; }
   .result .small { font-size: 15px; color: var(--muted); }
   .read-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .where-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+  /* Match result: the name, with the sock it means beside it. */
+  .found { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+  .found-text { flex: 1 1 14rem; min-width: 0; }
+  .found-img { flex: 0 0 auto; width: 96px; height: 128px; object-fit: contain; }
 
   /* Package-code motif: three groups, the middle (sock) group boxed. */
   .pkg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -352,8 +363,29 @@
     background: #f3ecdd;
   }
 
-  /* How it works */
-  .how-example { margin: 4px 0 14px; }
+  /* How it works: the drawing of the box underside, then the rules. Side by
+     side from 760px, stacked below that. */
+  .how-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 32px; }
+  @media (min-width: 760px) { .how-grid { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; } }
+  .where { margin: 0; max-width: 360px; scroll-margin-top: 16px; }
+  .where svg { display: block; width: 100%; height: auto; }
+  .where figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+  /* Only the middle six get a strong colour; everything else stays ink or muted. */
+  .dg-box { fill: #f3ecdd; stroke: var(--ink); stroke-width: 2.5; }
+  .dg-fold { fill: none; stroke: #8a8178; stroke-width: 1.5; }
+  .dg-head { font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: var(--muted); }
+  .dg-bar rect { fill: #8a8178; }
+  .dg-label { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  .dg-mid { fill: var(--pine); }
+  .dg-code, .dg-sum-code { font-family: var(--mono); font-variant-numeric: slashed-zero tabular-nums; }
+  .dg-code { font-size: 18px; fill: var(--muted); }
+  .dg-code-mid { font-weight: 700; fill: #fff; }
+  .dg-lead { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .dg-lead-mid { stroke: var(--pine); stroke-width: 2.5; }
+  .dg-note { font-family: var(--body); font-size: 13px; fill: var(--muted); }
+  .dg-note-mid { font-size: 14px; font-weight: 700; fill: var(--pine); }
+  .dg-sum, .dg-sum-code { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .dg-sum { font-family: var(--body); }
   .how-list { margin: 0; padding-left: 1.2em; }
   .how-list li { margin-bottom: 6px; }
 
@@ -369,7 +401,11 @@
   }
   .card-band { height: 12px; border-bottom: 3px solid var(--ink); }
   .card-body { padding: 12px 14px 14px; }
-  .sock-card h3 { font-family: var(--head); font-weight: 400; font-size: 26px; letter-spacing: .5px; margin: 0 0 8px; }
+  .sock-card h3 { font-family: var(--head); font-weight: 400; font-size: 26px; letter-spacing: .5px; margin: 0; min-width: 0; }
+  /* Name on the left, the sock it means on the right. */
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }
+  .card-img { flex: 0 0 auto; width: 72px; height: 96px; object-fit: contain; }
+  @media (min-width: 400px) and (max-width: 639px), (min-width: 760px) { .card-img { width: 84px; height: 112px; } }
   .codes { list-style: none; margin: 0; padding: 0; }
   .codes li {
     display: flex;
@@ -384,6 +420,7 @@
   .codes .st { font-size: 15px; }
   .codes .n { font-size: 15px; color: var(--muted); }
   .credit { margin: 14px 0 0; font-size: 15px; }
+  .pics-credit { margin-top: 6px; color: var(--muted); }
 
   .updated { margin: -4px 0 16px; font-size: 15px; color: var(--muted); }
 
@@ -459,6 +496,13 @@
   .choice-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; }
   .choice-row input { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; accent-color: var(--ink); }
   .choice-name { font-weight: 800; font-size: 18px; color: var(--acc, var(--ink)); overflow-wrap: anywhere; }
+  /* Sock thumbnail: at the end of the row in one column, above the name once
+     the choices sit side by side, so the name keeps its width. */
+  .choice-img { flex: 0 0 auto; width: 33px; height: 44px; margin-left: auto; object-fit: contain; }
+  @media (min-width: 420px) {
+    .choice-row { flex-wrap: wrap; }
+    .choice-img { order: -1; flex-basis: 100%; width: 100%; height: 72px; margin: 2px 0 0; }
+  }
   .sock-choice:has(input:checked) { background: #f3ecdd; box-shadow: 4px 4px 0 var(--ink); }
   .sock-choice:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
   .opened-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
@@ -555,6 +599,7 @@
           <button class="check-btn" type="submit">Check code</button>
         </div>
         <p class="hint" id="codeHint">All 12 characters, or just the middle six. Spaces, dashes and lower case are fine.</p>
+        <p class="hint where-link"><a href="#where">Where is the code?</a> On the underside of the box.</p>
       </form>
 
       <div class="result" id="result" aria-live="polite">
@@ -565,18 +610,52 @@
         </div>
       </div>
 
-      <p class="disclaimer"><strong>Fan-made.</strong> This page runs on one collector's theory and list. McDonald's has not confirmed it, and this site is not affiliated with McDonald's or Disney. No guarantee your box holds the sock shown here.</p>
+      <p class="disclaimer"><strong>Fan-made.</strong> This page runs on one collector's theory and list. McDonald's has not confirmed it, and this site is not affiliated with McDonald's, 20th Century Studios or Disney. No guarantee your box holds the sock shown here.</p>
     </section>
 
     <section id="how" aria-labelledby="howTitle">
       <h2 id="howTitle">How the code works</h2>
-      <p class="how-example"><span class="pkg mono"><span>P6V</span><span class="mid">7E1A46</span><span>TZJ</span></span></p>
-      <ul class="how-list">
-        <li>The code on the box comes in three groups: three characters, six characters, three characters.</li>
-        <li>The theory: the first and last groups are production or distribution marks. The middle six tell you the sock.</li>
-        <li>Boxes coded <code>P6V 7E1A46 TZJ</code> and <code>P87 7E1A46 TZD</code> both held Grimace. Same middle six, same sock.</li>
-        <li>Print is easy to misread, so the checker treats the letter O and the number 0 as the same, and the letter I and the number 1 as the same.</li>
-      </ul>
+      <div class="how-grid">
+        <figure class="where" id="where">
+          <svg viewBox="0 0 300 292" role="img" aria-labelledby="whereTitle whereDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="whereTitle">Where the code is on the sock box, and which part to read</title>
+            <desc id="whereDesc">A simple drawing of the underside of the sock box, the side with the folded flaps. Below the GENERAL CARE washing instructions and the copyright lines is a small label reading P8J OR534B TZD. Ignore the first three characters, P8J, and the last three, TZD. The middle six, OR534B, are the sock code. OR534B is on the list as Hamburglar.</desc>
+            <rect class="dg-box" x="8" y="8" width="284" height="188" rx="8" />
+            <path class="dg-fold" d="M8 196 L112 152 M292 196 L188 152 M8 8 L38 38 M292 8 L262 38" />
+            <text class="dg-head" x="150" y="34" text-anchor="middle">GENERAL CARE</text>
+            <g class="dg-bar">
+              <rect x="55" y="43" width="190" height="5" rx="2.5" />
+              <rect x="65" y="53" width="170" height="5" rx="2.5" />
+              <rect x="50" y="63" width="200" height="5" rx="2.5" />
+              <rect x="95" y="73" width="110" height="5" rx="2.5" />
+              <rect x="70" y="83" width="160" height="5" rx="2.5" />
+              <rect x="85" y="93" width="130" height="5" rx="2.5" />
+            </g>
+            <rect class="dg-label" x="44" y="110" width="212" height="34" rx="11" />
+            <rect class="dg-mid" x="108" y="114" width="84" height="26" rx="4" />
+            <text class="dg-code" x="78" y="133" text-anchor="middle">P8J</text>
+            <text class="dg-code dg-code-mid" x="150" y="133" text-anchor="middle">OR534B</text>
+            <text class="dg-code" x="222" y="133" text-anchor="middle">TZD</text>
+            <path class="dg-lead" d="M78 144 V222 M222 144 V222" />
+            <path class="dg-lead dg-lead-mid" d="M150 144 V218" />
+            <text class="dg-note" x="78" y="238" text-anchor="middle">ignore</text>
+            <text class="dg-note" x="222" y="238" text-anchor="middle">ignore</text>
+            <text class="dg-note dg-note-mid" x="150" y="235" text-anchor="middle">this is the</text>
+            <text class="dg-note dg-note-mid" x="150" y="252" text-anchor="middle">sock code</text>
+            <text class="dg-sum-code" x="132" y="282" text-anchor="end">OR534B</text>
+            <text class="dg-sum" x="137" y="282">= Hamburglar</text>
+          </svg>
+          <figcaption>The underside of the box, drawn simply. The code label sits just below the washing instructions.</figcaption>
+        </figure>
+        <ul class="how-list">
+          <li>The code is printed on the underside of the box, the side with the folded flaps. Look for a small label just below the GENERAL CARE washing instructions.</li>
+          <li>It has 12 characters in three groups: three, six, three. Only the middle six matter.</li>
+          <li>The theory: the first and last groups are production or distribution marks. The middle six tell you the sock.</li>
+          <li>Boxes coded <code>P6V 7E1A46 TZJ</code> and <code>P87 7E1A46 TZD</code> both held Grimace. Same middle six, same sock.</li>
+          <li>The print can be faint or cut off by a fold. If you can read the middle six, typing just those is enough.</li>
+          <li>Print is easy to misread, so the checker treats the letter O and the number 0 as the same, and the letter I and the number 1 as the same.</li>
+        </ul>
+      </div>
     </section>
 
     <section id="codes" aria-labelledby="codesTitle">
@@ -586,7 +665,10 @@
         <li class="sock-card acc-kevin">
           <div class="card-band"></div>
           <div class="card-body">
-            <h3>Kevin</h3>
+            <div class="card-head">
+              <h3>Kevin</h3>
+              <img class="card-img" data-sock="kevin" src="img/sock-kevin.webp" width="360" height="480" loading="lazy" decoding="async" alt="McDonald's Home Alone Kevin sock: red with a green cuff, heel and toe" />
+            </div>
             <ul class="codes">
               <li><code>9B2S7V</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
               <li><code>34D2CY</code><span class="st">Reported, not personally confirmed</span><span class="n">4 openings</span></li>
@@ -598,7 +680,10 @@
         <li class="sock-card acc-grimace">
           <div class="card-band"></div>
           <div class="card-body">
-            <h3>Grimace</h3>
+            <div class="card-head">
+              <h3>Grimace</h3>
+              <img class="card-img" data-sock="grimace" src="img/sock-grimace.webp" width="360" height="480" loading="lazy" decoding="async" alt="McDonald's Home Alone Grimace sock: purple with a light purple cuff, heel and toe" />
+            </div>
             <ul class="codes">
               <li><code>7E1A46</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
               <li><code>96A4DW</code><span class="st">Confirmed by the collector</span><span class="n">3 openings</span></li>
@@ -610,7 +695,10 @@
         <li class="sock-card acc-hamburglar">
           <div class="card-band"></div>
           <div class="card-body">
-            <h3>Hamburglar</h3>
+            <div class="card-head">
+              <h3>Hamburglar</h3>
+              <img class="card-img" data-sock="hamburglar" src="img/sock-hamburglar.webp" width="360" height="480" loading="lazy" decoding="async" alt="McDonald's Home Alone Hamburglar sock: blue with a red cuff, heel and toe" />
+            </div>
             <ul class="codes">
               <li><code>60B5JK</code><span class="st">Confirmed by the collector</span><span class="n">4 openings</span></li>
               <li><code>580RCY</code><span class="st">Reported, not personally confirmed</span><span class="n">2 openings</span></li>
@@ -622,7 +710,10 @@
         <li class="sock-card acc-birdie">
           <div class="card-band"></div>
           <div class="card-body">
-            <h3>Birdie</h3>
+            <div class="card-head">
+              <h3>Birdie</h3>
+              <img class="card-img" data-sock="birdie" src="img/sock-birdie.webp" width="360" height="480" loading="lazy" decoding="async" alt="McDonald's Home Alone Birdie sock: green with a yellow cuff, heel and toe" />
+            </div>
             <ul class="codes">
               <li><code>00LKM7</code><span class="st">Confirmed by the collector</span><span class="n">2 openings</span></li>
               <li><code>3W4LY0</code><span class="st">Confirmed by the collector</span><span class="n">1 opening</span></li>
@@ -633,6 +724,7 @@
         </li>
       </ul>
       <p class="credit">List compiled by u/kawika5000 on r/McDonalds. <a href="https://www.reddit.com/r/McDonalds/comments/1ya5186/mcdonalds_home_alone_sock_set/" rel="noopener">Read the original thread</a>.</p>
+      <p class="credit pics-credit">Sock pictures are from McDonald's promotional art. This page is fan-made and not affiliated with McDonald's or 20th Century Studios.</p>
     </section>
 
     <section id="report" class="report" aria-labelledby="reportTitle">
@@ -653,10 +745,10 @@
         <fieldset class="r-field sock-pick" aria-describedby="rSockErr">
           <legend>Which sock was inside?</legend>
           <div class="sock-choices">
-            <label class="sock-choice acc-kevin"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="kevin" /><span class="choice-name">Kevin</span></span></label>
-            <label class="sock-choice acc-grimace"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="grimace" /><span class="choice-name">Grimace</span></span></label>
-            <label class="sock-choice acc-hamburglar"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="hamburglar" /><span class="choice-name">Hamburglar</span></span></label>
-            <label class="sock-choice acc-birdie"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="birdie" /><span class="choice-name">Birdie</span></span></label>
+            <label class="sock-choice acc-kevin"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="kevin" /><span class="choice-name">Kevin</span><img class="choice-img" src="img/sock-kevin.webp" width="360" height="480" loading="lazy" decoding="async" alt="" /></span></label>
+            <label class="sock-choice acc-grimace"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="grimace" /><span class="choice-name">Grimace</span><img class="choice-img" src="img/sock-grimace.webp" width="360" height="480" loading="lazy" decoding="async" alt="" /></span></label>
+            <label class="sock-choice acc-hamburglar"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="hamburglar" /><span class="choice-name">Hamburglar</span><img class="choice-img" src="img/sock-hamburglar.webp" width="360" height="480" loading="lazy" decoding="async" alt="" /></span></label>
+            <label class="sock-choice acc-birdie"><span class="card-band"></span><span class="choice-row"><input type="radio" name="sock" value="birdie" /><span class="choice-name">Birdie</span><img class="choice-img" src="img/sock-birdie.webp" width="360" height="480" loading="lazy" decoding="async" alt="" /></span></label>
           </div>
           <p class="field-error" id="rSockErr" hidden></p>
         </fieldset>
@@ -703,6 +795,9 @@
       <h3>How do I tell which McDonald's Home Alone sock is in the box without opening it?</h3>
       <p>Type the code printed on the sealed package into the checker on this page. A collector noticed that the middle six characters of the code line up with the sock inside. If your middle six match a code on the list, the page shows which sock that code held in reported openings. It is a collector theory, so treat the answer as a strong hint, not a promise.</p>
 
+      <h3>Where is the code on the McDonald's Home Alone sock box?</h3>
+      <p>Turn the box over. The code is printed on the underside, the side with the folded flaps, in a small label just below the GENERAL CARE washing instructions and the copyright lines. It has 12 characters in three groups, for example P8J OR534B TZD, and only the middle six matter. The print can be faint or cut off by a fold. If you can read the middle six, typing just those into the checker is enough.</p>
+
       <h3>What do the codes on the sock box mean?</h3>
       <p>The code comes in three groups, for example P6V 7E1A46 TZJ. The theory is that the first three and last three characters are production or distribution marks, and the middle six identify the sock. Boxes coded P6V 7E1A46 TZJ and P87 7E1A46 TZD both held Grimace. McDonald's has not confirmed what the codes mean.</p>
 
@@ -725,12 +820,12 @@
       <p>Use the report form on this page. Type the code from the box, pick the sock you found, and tick the box if you opened it yourself. Only the code, the sock and that tick box are sent, never a name or email. A person reviews every report before a code goes on the list, so nothing is added automatically.</p>
 
       <h3>Is this official?</h3>
-      <p>No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's or Disney, and McDonald's has not confirmed the code theory.</p>
+      <p>No. This is a fan-made page built on one collector's list. It is not made by, endorsed by or affiliated with McDonald's, 20th Century Studios or Disney, and McDonald's has not confirmed the code theory.</p>
     </section>
   </main>
 
   <footer class="footer">
-    <span id="version">Sock Peek v0.2.0</span>
+    <span id="version">Sock Peek v0.3.0</span>
     <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
   </footer>
 </div>
@@ -845,7 +940,7 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.2.0';
+  var VERSION = '0.3.0';
   var SP = window.SockPeek;
 
   document.title = "McDonald's Home Alone Sock Code Decoder v" + VERSION + ' - which mystery sock is in the box';
@@ -928,8 +1023,22 @@
       var e = r.entry;
       accent = accentFor(e.sock);
       nodes.push(readLine(r));
-      nodes.push(el('p', 'small', 'Your box probably holds'));
-      nodes.push(el('p', 'name', e.sock));
+      // Name and picture side by side; the picture drops under the name on
+      // narrow screens. The picture is copied from the code list, so its file
+      // and alt text live in one place.
+      var found = el('div', 'found');
+      var foundText = el('div', 'found-text');
+      foundText.appendChild(el('p', 'small', 'Your box probably holds'));
+      foundText.appendChild(el('p', 'name', e.sock));
+      found.appendChild(foundText);
+      var pic = document.querySelector('img[data-sock="' + e.sock.toLowerCase() + '"]');
+      if (pic) {
+        var img = pic.cloneNode(false);
+        img.className = 'found-img';
+        img.removeAttribute('data-sock');
+        found.appendChild(img);
+      }
+      nodes.push(found);
       nodes.push(el('p', 'lead', SP.STATUS_TEXT[e.status] + '. ' + SP.openingsText(e.openings) + '.'));
       if (SP.fold(r.read) === SP.fold(e.code) && r.read !== e.code) {
         var m = el('p', 'small');

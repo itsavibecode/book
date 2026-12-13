@@ -114,6 +114,22 @@
       <image:loc>https://bookhockeys.com/socks/og-card.png</image:loc>
       <image:title>McDonald's Home Alone Sock Code Decoder - which mystery sock is in the box</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://bookhockeys.com/socks/img/sock-kevin.webp</image:loc>
+      <image:title>McDonald's Home Alone Kevin sock: red with a green cuff, heel and toe</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bookhockeys.com/socks/img/sock-grimace.webp</image:loc>
+      <image:title>McDonald's Home Alone Grimace sock: purple with a light purple cuff, heel and toe</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bookhockeys.com/socks/img/sock-hamburglar.webp</image:loc>
+      <image:title>McDonald's Home Alone Hamburglar sock: blue with a red cuff, heel and toe</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://bookhockeys.com/socks/img/sock-birdie.webp</image:loc>
+      <image:title>McDonald's Home Alone Birdie sock: green with a yellow cuff, heel and toe</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://bookhockeys.com/troll/</loc>
