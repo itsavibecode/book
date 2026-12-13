@@ -10,14 +10,18 @@
   "trust": null
  },
  {
-  "fetched": "2026-12-12T22:02:11Z",
+  "fetched": "2026-12-13T13:20:23Z",
   "published": "2026-12-12T14:03:35Z",
   "title": "British Prime Minister Stockpiles Water, Food",
-  "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNkVPS2JsWFl3M0xXeGtfbTRpZHpZb1BYT1kzR1FYM0Fod25zNHJFcFNEdGN3VVh4QkgwRjJPa1cxd0I1dGNoblY3dHlrdG9DbjcwbTlJTmJodnFSZzBKV1dSUDZrSnAyRkd4dVo5MVJGR2x2T1JaQzdLVTdpZHk3NGtBZzUxT0VINWc?oc=5",
-  "domain": "newsmax.com",
-  "outlet": "Newsmax",
-  "sourceId": null,
-  "trust": null
+  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQZkxTVVp6a2JWNUlTZDg1NWFQUDhKN20wd3hGTUpDOFZOdzB5MmlxOXg1R3Vsb1pDcjg3b0hzdmc0WFpVajhjcUlsV1ZEZ1U1WWZJVENrY2hoWHVlTDhZbE1lXzRTcEtKbUx1VjJYZHVvdi03Yy05THAxQjBRWXlFZGJpYnM2dEZfY0JLUG16RnBOaEoxYjNOS1ZaWUk?oc=5",
+  "domain": "yahoo.com",
+  "outlet": "Yahoo",
+  "sourceId": "yahoo",
+  "trust": 3,
+  "alsoDomains": [
+   "newsmax.com"
+  ],
+  "alsoIn": 1
  },
  {
   "fetched": "2026-12-12T22:02:11Z",
@@ -60,6 +64,16 @@
   "trust": null
  },
  {
+  "fetched": "2026-12-13T13:20:23Z",
+  "published": "2026-12-12T01:40:03Z",
+  "title": "Be Ready's slow uptake: Why do only 30% of Britons have an emergency stockpile?",
+  "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPLXdKVmVlZGl3YTlHOG00X1NvUWRLRVdjOTBEbnJyU0x2YmZKODFuNE5zZTA2YUFuMWtJOTVuSXp3WXMtYjNvdWdOVjlQTGFGc0tPWXNuZmxLYV8wNHRzZkdTMXZuZWM5cndGLXcxNVVQTWZnR1FXTUxWTE92aVpXbQ?oc=5",
+  "domain": "phys.org",
+  "outlet": "Phys.org",
+  "sourceId": null,
+  "trust": null
+ },
+ {
   "fetched": "2026-12-12T05:50:23Z",
   "published": "2026-12-11T22:56:00Z",
   "title": "Burnham stockpiling dog food and bottled water as he warns public about ‘unpredictable’ world",
@@ -86,16 +100,6 @@
   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPTzZCLVExbG5yNEw0VWRtS3lUZHRYU1ljTEZ0djBkalFZbUVpaGU2VlZRV21uay1LSmZsQTNnSHJEMkJGb2VTMnVseS16aW5jMmFWMldYd2NNYjRlVGJ4eVlVSGg3bXV3elEtNXY0SEVyZjh5eVI3MkROTHo5SEdOZW5COEFVU0x6MXBxWm5sbXVpWHpKZUJjRkNCdVZEQWtlTkVFWVBlcUExUG9KQU9wUzRRQlrSAboBQVVfeXFMTUR5ajlfWkNmLVlkZXdCWlZpUTgzRThDMUNwTjJ6eHlYUHM0V2daUTZmalE4UkR0UGtqbFdUZ21MV09iUEZTMEhNdFUwRm92Mm94OXo5NGRjWWREd1RCNDhxVmNEQXA4REpqbEtaNkp4T3NEenowcTBQcExybmxhZDgwMEFJbGs1VEluSE5yYUdGLVZpeHRVX3JMSkNzMThlTk0zTUExTkpqWEhreHo1aThyTVlrN3U4LUZn?oc=5",
   "domain": "ukrinform.net",
   "outlet": "Ukrinform",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-12T05:50:23Z",
-  "published": "2026-12-11T11:37:53Z",
-  "title": "Be Ready’s slow uptake: why do only 30% of Britons have an emergency stockpile?",
-  "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaDlOQ0RpUVZVWWQzMnpkaUdpUGZOWHhFLWxOVVdKdDNHblI5djVuWmxQUzkzM3RWMmQ0alhqWE9vdHVIdS1Qd2tuR3ZTVUhoZjUxXzFEV244Z1ZkbTRKVE1BLXI0NDFEY0pmQkh4cDd4MUZ3b1NtU1BRWGJBeVp0cjNkeWd6M2hiVjBUem5URGZrRmsxMGFHdHlGOHduREs1RF81cV9RNS0xMGRiVlRn?oc=5",
-  "domain": "theconversation.com",
-  "outlet": "The Conversation",
   "sourceId": null,
   "trust": null
  }
