@@ -1,5 +1,25 @@
 [
  {
+  "fetched": "2026-12-17T21:59:56Z",
+  "published": "2026-12-17T14:00:50Z",
+  "title": "'Doomsday' alert? Why New Zealand advised citizens to stock up food, rations, water? Reason will surprise you - News24 World",
+  "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPRnJnZERNTVYzNm5SLVpnTDlNOHNrYVRNS1kxWWhEeGxGU19wMUdUbkhuWGlMeWhHdWRhTnh1TkhzcHVVQ1dUeGRhVXU2ZEJUM1pkQUVPRWFYQXhtN0kyMGN6azk2WXVOMEItbktMcnNKbDlreWZwb0syZTZ1TDRKZk56N3pDcUY5enY5RUREbjEybWxpX2RMckFGQ05ybF84REd3cmRjNFJxVDJNeGkyU2R6YW9PQUdxUld3MWhoTEd0anpYd2RGcmdydXMtaUc2UXZYZjVvRnVudVczNER4RC1QYTfSAegBQVVfeXFMTzZZVzk4anNibFo4Zy1yYUJ0V0FmSnBtc2oxWVgzNEd6RTdsRmFuYVgycmx6RlVUTG1ieEpUcDBMU3FXNkxtdXJSS0tjZ0IwTnQtZXZjVWNacm16ZS1ZYW9seFRhUUVBV2tnSU1xVktYaWFFeGlybTdnbjU0SWdMbnNMdllCVXR1bEVxR1M3NUJJYnFURHhQbDRjczRBU010cWV2eUdNZ0RxU2N4ZGNycEg4MnljaDdKM3VZQW1PTDBkTkF6VWhFTVFOZ2t5NDlXb1N0eXhFOFpXdlVydURwNlNVeWsyVXZCaQ?oc=5",
+  "domain": "news24online.com",
+  "outlet": "News24Online",
+  "sourceId": null,
+  "trust": null
+ },
+ {
+  "fetched": "2026-12-17T21:59:56Z",
+  "published": "2026-12-17T13:11:22Z",
+  "title": "The supplies countries are telling residents to stock up on amid concerns over digital outages",
+  "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQNGlTRm9SVm4yWU1NWTY2MW80aDI0YlRYTkx2UHJ4cmJ3VFVTRjhRQ3F2LXdad09pbHBzZHozelFlUlZ3SDBWM29ZOEUwQ0NuNHR2M2RUQkpIb25mWkk4NndWcjVEeGwzNVdTUUJTQ3ZQVk44OXNnd2pRNGtaRzNHYlZiN2dtUk4xeVMtUGRITll3NlROSVpSeC1YdVFPUVhUeVg3TtIBqgFBVV95cUxOR29TNEJuNHNTNFE2R1Aya29USmR3S1RjR2IwTGpiUFJuR0JqblBaWHJqbkhNRFJRQXhWLXdNYTNMeHVHVkE2YzdYLWI0RjZ6cUNsNXo2VWRCSnp6RjJfTzExYndUOVRxVjJQV1NyZjlzeHFpNC1pcnhFY3VxRXUzdWRkSGVuX1Jac3dGS1dVX0UyNG1QTmc2OXpMN09GVS1iNUctZXp6bVVoQQ?oc=5",
+  "domain": "foxnews.com",
+  "outlet": "Fox News",
+  "sourceId": "fox-news",
+  "trust": 3
+ },
+ {
   "fetched": "2026-12-17T12:56:14Z",
   "published": "2026-12-17T11:12:00Z",
   "title": "Tell us: have you been stockpiling food and essentials?",
@@ -9,9 +29,10 @@
   "sourceId": "guardian",
   "trust": 4,
   "alsoDomains": [
-   "aol.co.uk"
+   "aol.co.uk",
+   "aol.com"
   ],
-  "alsoIn": 1
+  "alsoIn": 2
  },
  {
   "fetched": "2026-12-17T12:56:14Z",
@@ -174,35 +195,5 @@
   "outlet": "New Idea",
   "sourceId": null,
   "trust": null
- },
- {
-  "fetched": "2026-12-16T17:08:35Z",
-  "published": "2026-12-15T19:24:38Z",
-  "title": "U.K.’s Burnham says he’s stockpiling dog food and water as AI threats surge",
-  "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNNkxqNFVSSHhzdVNRTW1YdU5tU0VrTUZ3VXIzcEdtSWpqOGM3R2QxTEYzSWdhMy1MVnJXbTU3MUIycmh6am5ZQ2IyYzIxYjViNk5kZjlQRUpYeUMtQzVaZ3VRaUFwNW1BSkVtYS1jbnhjN3lWbE9MS2FNVlB0X1gyQVNFQU15Ymw3Y29EZW9odU1YVndreGVHSU94R0hySEI3V1k5SFpQYVo1Zw?oc=5",
-  "domain": "globalnews.ca",
-  "outlet": "Global News",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-16T05:54:31Z",
-  "published": "2026-12-15T15:10:40Z",
-  "title": "Retiring From the Military? Tricare, SBP and VA Deadlines You Can't Afford to Miss in Your First 90 Days",
-  "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOcnJ3eVhsTkd2UlIzeVFlMzhNQ1MzczU2dF80cWxMLWxnWjhvTVI1NVhvSzdxUnZWb0M4bXA0cTRuTDZoOTNaeUdSTWxRaFZIMzYtcmo2Z0s2MGNVZ2dkbWY0b3JTc2lYM3R4ZlRubGJrLS1pY21adzl6S0FUalNMbU5GcmRubEU?oc=5",
-  "domain": "military.com",
-  "outlet": "Military.com",
-  "sourceId": "military-com",
-  "trust": 4
- },
- {
-  "fetched": "2026-12-17T12:56:14Z",
-  "published": "2026-12-15T13:33:23Z",
-  "title": "One in eight have withdrawn cash for emergencies amid Be Ready campaign – survey",
-  "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPLVFwV0FLc1JnUkVkMWFMWDFZeFIzV09sZWFrRFk1bk9MX1F1aGQ0UURGeGRRaFY2MVJzYlhMcFBNaUk1UjBmNF9TOUV4TnFtYjhFXzFFQ1h1TWx0Y0F2ZDAtV2Vwd1RYa2tjdDJzRWZadFlHSW5RMExIMEM3TTFvWncxWk95VWFWQTVsLQ?oc=5",
-  "domain": "standard.co.uk",
-  "outlet": "London Evening Standard",
-  "sourceId": "evening-standard",
-  "trust": 3
  }
 ]
