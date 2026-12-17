@@ -1,5 +1,15 @@
 [
  {
+  "fetched": "2026-12-17T05:46:03Z",
+  "published": "2026-12-17T05:38:30Z",
+  "title": "Australians urged to stockpile food, water and emergency supplies",
+  "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxORGlONUpMX0dURWh3Mm4tMVF2R3dYVGVyUHlxMVVrVDJZNllBeVR0a3RpWmkwQ1dpOVl5UTIyUl9TMm1zV1NxR2VpT2JpRkRzMEVsa0lKcUk2dDU2WEEtSDlhQndUaDFIMFdGVENmZzBlekVhQnp5RFpxTHRMeVRmaEFVTjNieDQ?oc=5",
+  "domain": "dailymail.com",
+  "outlet": "Daily Mail",
+  "sourceId": "daily-mail",
+  "trust": 2
+ },
+ {
   "fetched": "2026-12-17T00:00:03Z",
   "published": "2026-12-16T20:00:00Z",
   "title": "Food, toilet paper and cash: New Zealanders advised to stockpile essentials amid wave of cyber-attacks",
@@ -8,6 +18,16 @@
   "outlet": "The Guardian",
   "sourceId": "guardian",
   "trust": 4
+ },
+ {
+  "fetched": "2026-12-17T05:46:03Z",
+  "published": "2026-12-16T15:55:00Z",
+  "title": "New Zealand urges citizens to stockpile food, water and cash after cyberattacks",
+  "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOWlFUNFdSQWdITVpRb0w2VVhrYTVrbEtZSmxLTTB5OVVWSHVvcFc3c19TdnQ3VnpJSUdCMHFYZEt2cVctbjdDVW1QOVhEcWZoZzVfRUpNM0E1ZkNzdHJfNWs3dk5GTjNnYWZQUWVqMEZ2UVZVbDBwNXI3X2ZJalRyMjlqc2djWGVhck0tQ1cwZldhUTJJLWxpa1BtODFtRVR5Q3oxN3RDYncwUHpEbTlwVjkyT3FNRm9SbldFZ2xwTULSAcYBQVVfeXFMUGdON1hSbG1BQ3BrcWJKcFh0V0tBUkxJd0xkVGQ3M3o0clBQOHc2SVN1c1c1aXhiTFN0dXZiQ1IwX01xd1YtUHpndGpZZDk5bjVYSUNERFZQd0VwMjNSMnoxandSSHBqLVplRWZPZXlBQk5TeTgzM3R5eG5abnRocjM5T0hRV2dfRHAxSi1EandoRm1rM2JaSW5QT0RIMEtKaktXRW9vSFRFM0VfN3VKNGtQVmVpYmhjS2tQdlhlVVhJcUN4aDVB?oc=5",
+  "domain": "thehill.com",
+  "outlet": "The Hill",
+  "sourceId": "the-hill",
+  "trust": 3
  },
  {
   "fetched": "2026-12-16T17:08:35Z",
@@ -118,25 +138,5 @@
   "outlet": "Yorkshire Live",
   "sourceId": "examiner-live",
   "trust": 2
- },
- {
-  "fetched": "2026-12-15T10:01:41Z",
-  "published": "2026-12-15T05:03:28Z",
-  "title": "Should Australians stock up on food and water because of cyber attacks? What officials advise",
-  "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPVTY2SUlscHFEU2QtZHFISndiYnExWjI1R1J3b0pTT2tCT05zMEpJeEt2czZwS0xwT3pNQWlQSjhyVk5TV0JVN3o1cXAxZ0hGTVZkLThCYnZCZ0swVDd1d1FtT2tEUTB4YVRpblM3WEJVMzRvVnJ0UWlfbVRuOExfMzdfUk1SUlFwWUpPMnR6ZTJIWDAtV2Z1SXdySU9WcE1TMzFmSE1heDVQWUxnLUdqNU1Ec0lNWG52c0xpNTVLWDFlejg2OUE?oc=5",
-  "domain": "nacionale.com",
-  "outlet": "Nacionale",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-16T05:54:31Z",
-  "published": "2026-12-15T00:26:32Z",
-  "title": "Global chaos scenarios on November 17: FEMA alert, Pentagon plans, and blackout fears",
-  "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNNS1lMGlqM0RKUVk2Vkw4YXhGdHVvaTR3NjdwanhjYWZLamtiTTVKMXVZbXRINWNWaV9ZRmNFTkUzaVZ0YnROWVA4WXdxNWxlSUFyb3ktWmtWZGV3cEJCVUw5SU4yRE5WTVhBRE1RLTR3dzNGQ21nNU9sX2NHRkt0bUN3dnZadGVuaFV2cFZTR3JpaXhCdHRJNHhPcE02blBqS1BDRnZqazZENTI2eHhUcXlWczhXQ2VLVmRHWkU1LXFqT3pNa1BFMlp1RmZ2Njg0aWh1TExGVmtnd0dETDFpcmpiT1g3dm5XU1JjWg?oc=5",
-  "domain": "bankingnews.gr",
-  "outlet": "Bankingnews",
-  "sourceId": null,
-  "trust": null
  }
 ]
