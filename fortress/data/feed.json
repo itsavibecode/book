@@ -85,14 +85,18 @@
   "trust": 4
  },
  {
-  "fetched": "2026-12-17T12:56:14Z",
-  "published": "2026-12-16T17:32:12Z",
+  "fetched": "2026-12-18T05:14:11Z",
+  "published": "2026-12-16T17:32:00Z",
   "title": "Brits urged not to panic after £225m of cash withdrawals since 'Be Ready' potential crisis warning",
-  "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE95alBNazJnVk9mM1dwNHNVbE5HVjByam1FcDZRLUE3cmczZFlTNTJpdkZzNDkyOTJxeDNmdzRWOEJZMEhXckJCTHJ1U3RBRFNTZEhhRnVZUV9WSkJ6R0tHNjd3WThuQmp2QkR2TkF2ck53TV9KR1lrLTE0aTFIU0k?oc=5",
-  "domain": "aol.co.uk",
-  "outlet": "AOL.co.uk",
-  "sourceId": null,
-  "trust": null
+  "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOcVdKU0VEMFNDWFVnQmN4dEJGT21lWlJoYkdWUXczbk9wbkMwWVBTMk9TamlTM2hLcjF2YmdKaG96RzZONHF5YkpJR3V2VnFJUHBSNzBOZ0NHUXZZWlB5b1NGQ1VzenlPRlBQYzZkRDVOb2ptVjJLX2phLWNwLWsySXFjLVNod9IBiwFBVV95cUxQazNrOHVjd1BEaXVaYWJKX1ZxRTQtREo1LVBOQ00xTWtGOE0wSzRtSXpKUXFIc1VrOEpEUzExMnFTNHdkRk5DWkFDV01vRW1rTmVtRmlhclFiZ1NKUllkUHMtV1pXNFhLRFRIZE5QdlJCYjZTaFJrWFNEb0FHYzFZdDUzQ0NSUHRQMzNN?oc=5",
+  "domain": "mirror.co.uk",
+  "outlet": "The Mirror",
+  "sourceId": "mirror",
+  "trust": 2,
+  "alsoDomains": [
+   "aol.co.uk"
+  ],
+  "alsoIn": 1
  },
  {
   "fetched": "2026-12-17T05:46:03Z",
@@ -185,15 +189,5 @@
    "newsbreak.com"
   ],
   "alsoIn": 1
- },
- {
-  "fetched": "2026-12-17T12:56:14Z",
-  "published": "2026-12-15T22:23:28Z",
-  "title": "\"Preparedness is about more than supplies\": Expert reveals if we should be stockpiling amid cyber attacks",
-  "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE51WF9id0M0d0ZWbHdLbVJxSlI1SFRtaEltbHdMbjB3OVdSNEdqT0dBQnRnY3lnYWxoOHZlZU9acXZjdTd5SF83eHRHaThTQ1BfZDN3UlkyQWJLRWR4T1R6cEJaRmt2TnI4SkJQcnVLWkhCMEYtMEtv?oc=5",
-  "domain": "newidea.com.au",
-  "outlet": "New Idea",
-  "sourceId": null,
-  "trust": null
  }
 ]
