@@ -20,14 +20,18 @@
   "trust": null
  },
  {
-  "fetched": "2026-12-19T11:57:17Z",
+  "fetched": "2026-12-19T21:13:21Z",
   "published": "2026-12-19T09:46:00Z",
   "title": "Nationwide issues emergency cash stockpile advice after ‘be ready' warning",
-  "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNM21ad1RNLWlQYklPaVJqaVFHOF9iZGtkUzZuOHM1dy1sM3dLN0lYNVVwZGpsYkg1X2tjMXVSZG9IMjN3aDBlOUNELXM0YllRNmg0WnpiajRONjlyYnRxV1lKNWlYSmFqemc0RWNOZjgzUTNfc2NXUk5YWHJUam0yZDdEQ0tjazhUbHZfOWdNdGdNUQ?oc=5",
-  "domain": "aol.co.uk",
-  "outlet": "AOL.co.uk",
-  "sourceId": null,
-  "trust": null
+  "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOb3JzUmwwamtVMVQ1dVJRWjl2STM5YW1MSHoxTXR4QWNjc0hMakl0MWlFYUJIR0ZMRjhZZDZHdFU5RU8zc2VXYjlqZ2tQLXhrbUZicXBOS3pPU0JuWVB0Z2Z4YW9SdmtpaGgzMG1JY2l3dEpNY1FDWUVUNVFBSnJ5cHdXWVdDNEhndnFZY056WQ?oc=5",
+  "domain": "aol.com",
+  "outlet": "AOL.com",
+  "sourceId": "aol",
+  "trust": 3,
+  "alsoDomains": [
+   "aol.co.uk"
+  ],
+  "alsoIn": 1
  },
  {
   "fetched": "2026-12-19T11:57:17Z",
