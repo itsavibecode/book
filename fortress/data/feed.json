@@ -1,5 +1,25 @@
 [
  {
+  "fetched": "2026-12-19T05:03:10Z",
+  "published": "2026-12-18T17:40:17Z",
+  "title": "Fox News AI Newsletter: Residents told to stock up on key supplies",
+  "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNdVF0TEFOaEFZTXVoYk9WMTd3aUFSMDlGa0VIX2U3ZjgwOUQyWWVneHlkYlZUQkJzeV9qOTRYV1ZLSTA5OTlBN3NrcmNmWFd6cDhMVC1sVVlMQWIzbXprN01lWXdfUkYwYmpJdlBqMm5rTU1YMjM1QnZ4ZVFVbkNZWVdQbkI0TFM3SnpUamln0gGTAUFVX3lxTE0yZUJrSkVGNkJuV1dlNVRyMm9kX3Z3b21rdVRFYUhuYzlmYll3RGszMUJDc19PZWs2ajlEV1h6UXdXNHlydEdkQkhQTHBKMFdDdnJuWVgyVGhqd0Juc2dua0xfNkxYTU1YZDRScXdnWURpRTI1a2syZzhvdjdXQW9QWU5jUVhJTkZSc3JJWm5HSW9wbw?oc=5",
+  "domain": "foxnews.com",
+  "outlet": "Fox News",
+  "sourceId": "fox-news",
+  "trust": 3
+ },
+ {
+  "fetched": "2026-12-19T05:03:10Z",
+  "published": "2026-12-18T17:39:41Z",
+  "title": "Be ready, but don’t panic",
+  "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1fUG56dVM0bjRKZ3hvNGVhRVhqTGQ5UmQ3OGdiN1FWMXNtd0JGaUVCQ2x1YUN2Y1MxYmEtdW5JTWRuMklhLVNXWGVKU1JCRzAweDh2aEgwVlpmZlhMcWZUYlpqMzVnazFmWVBMQV9IakpYQmloRW03bDlR?oc=5",
+  "domain": "cambrian-news.co.uk",
+  "outlet": "Cambrian News",
+  "sourceId": null,
+  "trust": null
+ },
+ {
   "fetched": "2026-12-18T21:54:49Z",
   "published": "2026-12-18T12:42:23Z",
   "title": "Brits are stockpiling tinned tuna and stashing cash at home‼️",
@@ -93,25 +113,5 @@
   "outlet": "Daily Mail",
   "sourceId": "daily-mail",
   "trust": 2
- },
- {
-  "fetched": "2026-12-18T21:54:49Z",
-  "published": "2026-12-17T02:30:00Z",
-  "title": "Food, toilet paper and cash: New Zealanders advised to stockpile essentials amid wave of cyber-attacks",
-  "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPLU5WUXJMQXZOeHdiT1hIUGhhZjFoQ3psd29FSmZ4d3VQNmdYdjVrVDZCWDFERWlrRk1HWmhNX2R3ckdUR0VQWUVhUDBkNzVfQnRWdjNUN3JTM0U2TThzUGZFUEJ0NUlHVGFXN3d4SS05dlhuaGxSRmRNOGFaRDN1VmR6QXhBMEg0MXZaUVBrbWIwRFRhM2h5dGVqazZ5SFZ4dWs3ejVjLXhzb2R0VG43MGFzb2ZTaGRudGxF?oc=5",
-  "domain": "theguardian.com",
-  "outlet": "The Guardian",
-  "sourceId": "guardian",
-  "trust": 4
- },
- {
-  "fetched": "2026-12-18T21:54:49Z",
-  "published": "2026-12-17T01:00:00Z",
-  "title": "New Zealand urges citizens to stockpile food, water and cash after cyberattacks",
-  "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOWlFUNFdSQWdITVpRb0w2VVhrYTVrbEtZSmxLTTB5OVVWSHVvcFc3c19TdnQ3VnpJSUdCMHFYZEt2cVctbjdDVW1QOVhEcWZoZzVfRUpNM0E1ZkNzdHJfNWs3dk5GTjNnYWZQUWVqMEZ2UVZVbDBwNXI3X2ZJalRyMjlqc2djWGVhck0tQ1cwZldhUTJJLWxpa1BtODFtRVR5Q3oxN3RDYncwUHpEbTlwVjkyT3FNRm9SbldFZ2xwTULSAcYBQVVfeXFMUGdON1hSbG1BQ3BrcWJKcFh0V0tBUkxJd0xkVGQ3M3o0clBQOHc2SVN1c1c1aXhiTFN0dXZiQ1IwX01xd1YtUHpndGpZZDk5bjVYSUNERFZQd0VwMjNSMnoxandSSHBqLVplRWZPZXlBQk5TeTgzM3R5eG5abnRocjM5T0hRV2dfRHAxSi1EandoRm1rM2JaSW5QT0RIMEtKaktXRW9vSFRFM0VfN3VKNGtQVmVpYmhjS2tQdlhlVVhJcUN4aDVB?oc=5",
-  "domain": "thehill.com",
-  "outlet": "The Hill",
-  "sourceId": "the-hill",
-  "trust": 3
  }
 ]
