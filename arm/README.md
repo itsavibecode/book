@@ -1,10 +1,12 @@
 # What arm thing, homie?
 
-A gallery of Ice Poseidon arm thing GIFs at https://bookhockeys.com/arm/.
-Each GIF has a COPY button. Paste the link in Discord and it plays there.
+A gallery of Ice Poseidon arm thing GIFs and ASCII art at
+https://bookhockeys.com/arm/. Each GIF has a COPY button. Paste the link in
+Discord and it plays there. The ASCII art has its own tab at
+https://bookhockeys.com/arm/#ascii.
 
-Visitors only browse and copy. The list lives in `gifs.json`. Hosted GIF
-files live in `gifs/`.
+Visitors only browse and copy. The GIF list lives in `gifs.json` and hosted
+GIF files live in `gifs/`. The ASCII art lives in `ascii.json`.
 
 ## Add a GIF
 
@@ -46,12 +48,34 @@ existing spelling is kept.
 
 `--remove` also deletes the hosted file.
 
+## ASCII art
+
+Save the art in a text file (UTF-8), then add it with the person's name:
+
+    python tools/add-ascii.py "C:\path\to\art.txt" "Kimmie"
+
+One person can have several pieces. The script prints the character count
+and tells you when it is over Discord's 2,000 character limit.
+
+    python tools/add-ascii.py --list
+    python tools/add-ascii.py --rename kimmie "New Name"
+    python tools/add-ascii.py --remove kimmie
+
+On the page, COPY copies the art as it is. COPY AS CODE BLOCK wraps it in
+three backticks, so Discord shows it in fixed-width type and the spacing
+stays lined up.
+
 ## Icons and share card
 
 `tools/make-assets.py` draws the favicons and `og-card.png`. It needs Pillow
 and the Luckiest Guy TTF from Google Fonts (pass its path).
 
 ## Changelog
+
+### v0.2.0 (2026-12-22)
+
+- New ASCII ART tab. Each piece sits under the person's name with a COPY button, so it can be pasted straight into Discord.
+- A second button copies it as a code block, which keeps the spacing lined up in Discord.
 
 ### v0.1.0 (2026-12-11)
 

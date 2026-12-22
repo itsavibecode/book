@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.1.0" />
-<title>What arm thing, homie? v0.1.0 - Ice Poseidon GIFs for Discord</title>
+<meta name="version" content="0.2.0" />
+<title>What arm thing, homie? v0.2.0 - Ice Poseidon GIFs for Discord</title>
 
-<meta name="description" content="Ice Poseidon arm thing GIFs. Copy a direct GIF link and paste it in Discord." />
+<meta name="description" content="Ice Poseidon arm thing GIFs and ASCII art. Copy a GIF link or a piece of ASCII art and paste it in Discord." />
 <meta name="theme-color" content="#39ff14" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="apple-mobile-web-app-title" content="Arm Thing" />
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="BookHockeys" />
 <meta property="og:title" content="What arm thing, homie? - Ice Poseidon GIFs for Discord" />
-<meta property="og:description" content="Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord." />
+<meta property="og:description" content="Ice Poseidon arm thing GIFs and ASCII art. Tap COPY, paste in Discord." />
 <meta property="og:url" content="https://bookhockeys.com/arm/" />
 <meta property="og:image" content="https://bookhockeys.com/arm/og-card.png" />
 <meta property="og:image:type" content="image/png" />
@@ -26,7 +26,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="What arm thing, homie? - Ice Poseidon GIFs for Discord" />
-<meta name="twitter:description" content="Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord." />
+<meta name="twitter:description" content="Ice Poseidon arm thing GIFs and ASCII art. Tap COPY, paste in Discord." />
 <meta name="twitter:image" content="https://bookhockeys.com/arm/og-card.png" />
 <meta name="twitter:image:alt" content="What arm thing, homie?: Ice Poseidon GIFs for Discord" />
 
@@ -191,6 +191,29 @@
   }
   .lede { font-size: clamp(17px, 2.2vw, 20px); margin: 0 0 24px; max-width: 46ch; }
 
+  /* Tabs: one level above the chips, so larger with a heavier border. */
+  .tabs { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 28px; }
+  .tab {
+    min-height: 56px;
+    padding: 10px 16px 7px;
+    font-family: var(--head);
+    font-size: clamp(19px, 4vw, 26px);
+    line-height: 1.1;
+    letter-spacing: 1px;
+    background: var(--white);
+    border: 4px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    max-width: 100%;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .tab:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .tab[aria-selected="true"],
+  .tab[aria-selected="true"]:hover {
+    background: var(--yellow);
+    transform: translate(5px, 5px);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+
   /* Toolbar: count, search, tag chips */
   .toolbar { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
   .count { font-family: var(--head); font-size: 20px; letter-spacing: 1px; margin: 0; }
@@ -337,6 +360,35 @@
   .copy-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
   .copy-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
+  /* ASCII art: one column. The script sizes each piece so its widest line
+     fits the card, so nothing here may scroll sideways. */
+  .art-names { margin-bottom: 24px; }
+  .art-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 920px; }
+  .art-head { padding: 14px 14px 10px; }
+  .art-mat {
+    padding: 12px;
+    overflow: hidden;
+    background: var(--mat);
+    border-top: 4px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
+    cursor: pointer;
+  }
+  .art {
+    width: max-content;
+    margin: 0 auto;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.15;
+    white-space: pre;
+    text-rendering: geometricPrecision;
+    transform-origin: 0 0;
+  }
+  .art.dense { line-height: 1; }
+  .art-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .art-row .copy-btn { flex: 0 1 auto; }
+  .copy-btn.alt { background: var(--white); }
+  .art-meta { font-size: 15px; margin: 0; }
+
   /* States */
   .status { font-size: 18px; font-weight: 600; margin: 8px 0 0; }
   .status[hidden], .no-match[hidden] { display: none; }
@@ -431,7 +483,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .toast { transition: none; transform: translate(-50%, 0); }
-    .home-link, .chip, .copy-btn { transition: none; }
+    .home-link, .tab, .chip, .copy-btn { transition: none; }
   }
 </style>
 </head>
@@ -440,29 +492,42 @@
   <header>
     <a class="home-link" href="/">BOOKHOCKEYS</a>
     <h1>What arm thing, homie?</h1>
-    <p class="lede">Ice Poseidon arm thing GIFs. Tap COPY, paste in Discord.</p>
+    <p class="lede">Ice Poseidon arm thing GIFs and ASCII art. Tap COPY, paste in Discord.</p>
   </header>
 
   <main>
-    <div class="toolbar">
-      <p class="count" id="count" hidden></p>
-      <div class="search" id="searchWrap" hidden>
-        <label for="search">Find a GIF</label>
-        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Title or name" />
-      </div>
-      <div class="chips" id="chips" role="group" aria-label="Filter by who is in the GIF" hidden></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="GIFs or ASCII art">
+      <button class="tab" id="tabGifs" type="button" role="tab" aria-selected="true" aria-controls="panelGifs">GIFS</button>
+      <button class="tab" id="tabAscii" type="button" role="tab" aria-selected="false" aria-controls="panelAscii" tabindex="-1">ASCII ART</button>
     </div>
 
-    <p class="status" id="status" role="status">Loading GIFs...</p>
-    <div class="no-match" id="noMatch" hidden>
-      <p>No GIFs match that.</p>
-      <button class="plain-btn" type="button" id="showAll">SHOW ALL</button>
+    <div id="panelGifs" role="tabpanel" aria-labelledby="tabGifs">
+      <div class="toolbar">
+        <p class="count" id="count" hidden></p>
+        <div class="search" id="searchWrap" hidden>
+          <label for="search">Find a GIF</label>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Title or name" />
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter by who is in the GIF" hidden></div>
+      </div>
+
+      <p class="status" id="status" role="status">Loading GIFs...</p>
+      <div class="no-match" id="noMatch" hidden>
+        <p>No GIFs match that.</p>
+        <button class="plain-btn" type="button" id="showAll">SHOW ALL</button>
+      </div>
+      <div class="grid" id="grid"></div>
     </div>
-    <div class="grid" id="grid"></div>
+
+    <div id="panelAscii" role="tabpanel" aria-labelledby="tabAscii" hidden>
+      <div class="chips art-names" id="artNames" role="group" aria-label="Filter by who is in the ASCII art" hidden></div>
+      <p class="status" id="artStatus" role="status">Loading ASCII art...</p>
+      <div class="art-list" id="artList"></div>
+    </div>
   </main>
 
   <footer class="footer">
-    <span id="version">Arm Thing v0.1.0</span>
+    <span id="version">Arm Thing v0.2.0</span>
     <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
   </footer>
 </div>
@@ -483,9 +548,12 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var CANONICAL_BASE = 'https://bookhockeys.com/arm/';
   var SEARCH_AFTER = 8;
+  var DISCORD_LIMIT = 2000;
+  var ART_BASE_PX = 14;
+  var ART_MAX_PX = 30;
 
   document.title = 'What arm thing, homie? v' + VERSION + ' - Ice Poseidon GIFs for Discord';
   document.getElementById('version').textContent = 'Arm Thing v' + VERSION;
@@ -498,7 +566,17 @@
   var chipsEl = document.getElementById('chips');
   var noMatch = document.getElementById('noMatch');
   var toastEl = document.getElementById('toast');
+  var artNamesEl = document.getElementById('artNames');
+  var artStatusEl = document.getElementById('artStatus');
+  var artListEl = document.getElementById('artList');
+  var tabs = [
+    { name: 'gifs', label: 'GIFS', btn: document.getElementById('tabGifs'), panel: document.getElementById('panelGifs') },
+    { name: 'ascii', label: 'ASCII ART', btn: document.getElementById('tabAscii'), panel: document.getElementById('panelAscii') }
+  ];
 
+  var gifsReady = false;
+  var pieces = [];         // { name, key, art, node, mat, pre, fitWidth }
+  var activeName = '';
   var items = [];          // { gif, node, tagKeys, haystack }
   var tagInfo = {};        // key -> { name, count }
   var tagOrder = [];       // keys sorted by count desc, then name
@@ -688,26 +766,264 @@
     noMatch.hidden = shown.length > 0;
   }
 
+  function writeHash(hash) {
+    history.replaceState(null, '', location.pathname + location.search + hash);
+  }
+  function tagHash() { return activeTag ? '#tag=' + encodeURIComponent(activeTag) : ''; }
+
   function setTag(key, fromHash) {
     activeTag = key && tagInfo[key] ? key : '';
-    if (!fromHash) {
-      var hash = activeTag ? '#tag=' + encodeURIComponent(activeTag) : '';
-      history.replaceState(null, '', location.pathname + location.search + hash);
-    }
+    if (!fromHash) writeHash(tagHash());
     render();
   }
 
-  function readHash() {
+  function readTagHash() {
     var m = /^#tag=(.*)$/.exec(location.hash);
     var key = '';
     if (m) {
       try { key = decodeURIComponent(m[1]).trim().toLowerCase(); } catch (e) { key = ''; }
     }
     if (m && !tagInfo[key]) {
-      history.replaceState(null, '', location.pathname + location.search);
+      writeHash('');
       key = '';
     }
     setTag(key, true);
+  }
+
+  // ---- tabs ----
+  function asciiInHash() { return location.hash.toLowerCase() === '#ascii'; }
+
+  function selectTab(name) {
+    tabs.forEach(function (t) {
+      var on = t.name === name;
+      t.btn.setAttribute('aria-selected', String(on));
+      t.btn.tabIndex = on ? 0 : -1;
+      t.panel.hidden = !on;
+    });
+    if (name === 'ascii') fitAll();
+  }
+  function tapTab(name) {
+    // Going back to the GIFs keeps the tag filter that was on.
+    writeHash(name === 'ascii' ? '#ascii' : tagHash());
+    selectTab(name);
+  }
+  function setTabCount(name, n) {
+    tabs.forEach(function (t) {
+      if (t.name === name) t.btn.textContent = t.label + ' (' + n + ')';
+    });
+  }
+  function readHash() {
+    if (asciiInHash()) { selectTab('ascii'); return; }
+    selectTab('gifs');
+    if (gifsReady) readTagHash();
+  }
+
+  tabs.forEach(function (t, i) {
+    t.btn.addEventListener('click', function () { tapTab(t.name); });
+    t.btn.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (i + tabs.length - 1) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next === -1) return;
+      e.preventDefault();
+      tapTab(tabs[next].name);
+      tabs[next].btn.focus();
+    });
+  });
+
+  // ---- ASCII art ----
+  function codeBlock(art) { return '```\n' + art + '\n```'; }
+
+  // Braille and block characters only join up with no gap between lines.
+  function isDense(art) {
+    var solid = (art.match(/[\u2580-\u259f\u2800-\u28ff]/g) || []).length;
+    return solid * 2 > art.replace(/\s/g, '').length;
+  }
+
+  function lengthNote(art) {
+    var note = art.length.toLocaleString('en-US') + (art.length === 1 ? ' character' : ' characters');
+    if (art.length > DISCORD_LIMIT) {
+      note += '. Over Discord\'s 2,000 character limit without Nitro.';
+    } else if (codeBlock(art).length > DISCORD_LIMIT) {
+      note += '. The code block version is over Discord\'s 2,000 character limit.';
+    }
+    return note;
+  }
+
+  function copyArt(piece, btn, label, text) {
+    copyText(text).then(function () {
+      btn.style.minWidth = btn.offsetWidth + 'px';   // no jump when the label shortens
+      btn.textContent = 'COPIED';
+      clearTimeout(btn.copyTimer);
+      btn.copyTimer = setTimeout(function () {
+        btn.textContent = label;
+        btn.style.minWidth = '';
+      }, 1500);
+      toast('Copied');
+    }, function () {
+      toast('Could not copy. Select the art and copy it by hand.');
+      piece.pre.focus();
+      window.getSelection().selectAllChildren(piece.pre);
+    });
+  }
+
+  function buildArt(piece) {
+    var card = el('article', 'tile');
+    var head = el('div', 'art-head');
+    head.appendChild(el('h2', null, piece.name));
+    card.appendChild(head);
+
+    var mat = el('div', 'art-mat');
+    var pre = el('pre', isDense(piece.art) ? 'art dense' : 'art', piece.art);
+    pre.tabIndex = 0;
+    pre.setAttribute('role', 'group');
+    pre.setAttribute('aria-label', 'ASCII art: ' + piece.name);
+    mat.appendChild(pre);
+    card.appendChild(mat);
+
+    var body = el('div', 'tile-body');
+    var row = el('div', 'art-row');
+    function button(cls, label, aria, text) {
+      var b = el('button', cls, label);
+      b.type = 'button';
+      b.setAttribute('aria-label', aria + ': ' + piece.name);
+      b.addEventListener('click', function () { copyArt(piece, b, label, text); });
+      row.appendChild(b);
+      return b;
+    }
+    var copyBtn = button('copy-btn', 'COPY', 'Copy ASCII art', piece.art);
+    button('copy-btn alt', 'COPY AS CODE BLOCK', 'Copy as code block', codeBlock(piece.art));
+    body.appendChild(row);
+    body.appendChild(el('p', 'art-meta', lengthNote(piece.art)));
+    card.appendChild(body);
+
+    mat.addEventListener('click', function () {
+      // Dragging to select part of the art also ends in a click. Leave that alone.
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && mat.contains(sel.anchorNode)) return;
+      copyArt(piece, copyBtn, 'COPY', piece.art);
+    });
+    pre.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') copyArt(piece, copyBtn, 'COPY', piece.art);
+    });
+
+    piece.node = card;
+    piece.mat = mat;
+    piece.pre = pre;
+  }
+
+  function artWidth(pre) { return Math.max(pre.scrollWidth, pre.getBoundingClientRect().width); }
+
+  function fitArt(piece, force) {
+    var mat = piece.mat;
+    var pre = piece.pre;
+    var width = mat.clientWidth;   // 0 while the tab is hidden or the card is filtered out
+    if (!width || (!force && width === piece.fitWidth)) return;
+    piece.fitWidth = width;
+    var cs = getComputedStyle(mat);
+    var room = width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    function setSize(px) { pre.style.fontSize = Math.floor(px * 100) / 100 + 'px'; }
+
+    pre.style.transform = '';
+    pre.style.marginBottom = '';
+    setSize(ART_BASE_PX);
+    var size = Math.min(ART_MAX_PX, ART_BASE_PX * room / artWidth(pre));
+    setSize(size);
+    // Glyph widths do not always scale evenly, so check and trim.
+    var w = artWidth(pre);
+    for (var i = 0; i < 4 && w > room; i++) {
+      size = size * room / w * 0.995;
+      setSize(size);
+      w = artWidth(pre);
+    }
+    // A browser minimum font size can block the small sizes. Go back to the
+    // base size and shrink the box instead.
+    if (w > room) {
+      setSize(ART_BASE_PX);
+      var k = room / artWidth(pre);
+      pre.style.marginBottom = -(pre.offsetHeight * (1 - k)) + 'px';
+      pre.style.transform = 'scale(' + k + ')';
+    }
+  }
+  function fitAll(force) {
+    pieces.forEach(function (p) { fitArt(p, force === true); });
+  }
+
+  function renderArt() {
+    var shown = pieces.filter(function (p) { return !activeName || p.key === activeName; });
+    artListEl.replaceChildren.apply(artListEl, shown.map(function (p) { return p.node; }));
+    Array.prototype.forEach.call(artNamesEl.children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.key === activeName));
+    });
+    fitAll();
+  }
+
+  function buildNameChips() {
+    var info = {};
+    pieces.forEach(function (p) {
+      if (!info[p.key]) info[p.key] = { name: p.name, count: 0 };
+      info[p.key].count++;
+    });
+    var order = Object.keys(info).sort(function (a, b) {
+      return info[b].count - info[a].count || info[a].name.localeCompare(info[b].name);
+    });
+    if (order.length < 2) return;
+    function chip(key, label) {
+      var b = el('button', 'chip', label);
+      b.type = 'button';
+      b.dataset.key = key;
+      b.addEventListener('click', function () {
+        activeName = activeName === key ? '' : key;
+        renderArt();
+      });
+      artNamesEl.appendChild(b);
+    }
+    chip('', 'ALL (' + pieces.length + ')');
+    order.forEach(function (key) { chip(key, info[key].name + ' (' + info[key].count + ')'); });
+    artNamesEl.hidden = false;
+  }
+
+  function startArt(list) {
+    pieces = list
+      .filter(function (a) { return a && typeof a.art === 'string' && a.art.trim(); })
+      .map(function (a, idx) {
+        var name = String(a.name || '').replace(/\s+/g, ' ').trim() || 'Unnamed';
+        return {
+          name: name,
+          key: name.toLowerCase(),
+          art: a.art,
+          added: typeof a.added === 'string' ? a.added : '',
+          idx: idx
+        };
+      });
+    pieces.sort(function (a, b) {
+      if (a.added !== b.added) return a.added < b.added ? 1 : -1;
+      return a.idx - b.idx;
+    });
+    setTabCount('ascii', pieces.length);
+    if (!pieces.length) {
+      artStatusEl.textContent = 'No ASCII art yet. Check back soon.';
+      return;
+    }
+    artStatusEl.hidden = true;
+    pieces.forEach(buildArt);
+    buildNameChips();
+    renderArt();
+
+    var fitTimer = null;
+    function fitSoon() {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitAll, 120);
+    }
+    window.addEventListener('resize', fitSoon);
+    // Also catches a scrollbar appearing, which fires no resize event.
+    if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(artListEl);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { fitAll(true); });
+    }
   }
 
   // ---- boot ----
@@ -757,6 +1073,7 @@
       return tagInfo[b].count - tagInfo[a].count || tagInfo[a].name.localeCompare(tagInfo[b].name);
     });
 
+    setTabCount('gifs', items.length);
     if (!items.length) {
       showStatus('No GIFs yet. Check back soon.');
       return;
@@ -766,8 +1083,9 @@
     countEl.hidden = false;
     searchWrap.hidden = items.length <= SEARCH_AFTER;
     renderChips();
-    readHash();
-    window.addEventListener('hashchange', readHash);
+    gifsReady = true;
+    if (asciiInHash()) render();
+    else readTagHash();
   }
 
   searchEl.addEventListener('input', function () {
@@ -782,18 +1100,29 @@
     if (first) first.focus();
   });
 
-  fetch('gifs.json', { cache: 'no-cache' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
-    .then(function (data) {
-      if (!data || !Array.isArray(data.gifs)) throw new Error('bad data');
-      start(data.gifs);
-    })
-    .catch(function () {
-      showStatus('Could not load the GIFs. Refresh to try again.');
-    });
+  function loadList(file, key) {
+    return fetch(file, { cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || !Array.isArray(data[key])) throw new Error('bad data');
+        return data[key];
+      });
+  }
+
+  readHash();
+  window.addEventListener('hashchange', readHash);
+
+  // Two separate loads, so one failing leaves the other tab working.
+  loadList('gifs.json', 'gifs').then(start).catch(function () {
+    showStatus('Could not load the GIFs. Refresh to try again.');
+  });
+  loadList('ascii.json', 'ascii').then(startArt).catch(function () {
+    artStatusEl.textContent = 'Could not load the ASCII art. Refresh to try again.';
+    artStatusEl.hidden = false;
+  });
 })();
 </script>
 
