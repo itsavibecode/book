@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.2.0" />
-<title>What arm thing, homie? v0.2.0 - Ice Poseidon GIFs for Discord</title>
+<meta name="version" content="0.2.1" />
+<title>What arm thing, homie? v0.2.1 - Ice Poseidon GIFs for Discord</title>
 
 <meta name="description" content="Ice Poseidon arm thing GIFs and ASCII art. Copy a GIF link or a piece of ASCII art and paste it in Discord." />
 <meta name="theme-color" content="#39ff14" />
@@ -527,7 +527,7 @@
   </main>
 
   <footer class="footer">
-    <span id="version">Arm Thing v0.2.0</span>
+    <span id="version">Arm Thing v0.2.1</span>
     <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
   </footer>
 </div>
@@ -548,10 +548,11 @@
 <script>
 (function () {
   'use strict';
-  var VERSION = '0.2.0';
+  var VERSION = '0.2.1';
   var CANONICAL_BASE = 'https://bookhockeys.com/arm/';
   var SEARCH_AFTER = 8;
   var DISCORD_LIMIT = 2000;
+  var KICK_LIMIT = 500;
   var ART_BASE_PX = 14;
   var ART_MAX_PX = 30;
 
@@ -836,6 +837,8 @@
 
   // ---- ASCII art ----
   function codeBlock(art) { return '```\n' + art + '\n```'; }
+  // Kick chat takes one line and wraps it into rows itself.
+  function kickLine(art) { return art.split('\n').join(' '); }
 
   // Braille and block characters only join up with no gap between lines.
   function isDense(art) {
@@ -849,6 +852,10 @@
       note += '. Over Discord\'s 2,000 character limit without Nitro.';
     } else if (codeBlock(art).length > DISCORD_LIMIT) {
       note += '. The code block version is over Discord\'s 2,000 character limit.';
+    }
+    if (kickLine(art).length > KICK_LIMIT) {
+      if (note.slice(-1) !== '.') note += '.';
+      note += ' The Kick chat version is over Kick\'s 500 character limit.';
     }
     return note;
   }
@@ -894,8 +901,9 @@
       row.appendChild(b);
       return b;
     }
-    var copyBtn = button('copy-btn', 'COPY', 'Copy ASCII art', piece.art);
-    button('copy-btn alt', 'COPY AS CODE BLOCK', 'Copy as code block', codeBlock(piece.art));
+    var copyBtn = button('copy-btn', 'COPY FOR DISCORD', 'Copy for Discord', piece.art);
+    button('copy-btn alt', 'COPY FOR KICK CHAT', 'Copy for Kick chat', kickLine(piece.art));
+    button('copy-btn alt','COPY AS CODE BLOCK', 'Copy as code block', codeBlock(piece.art));
     body.appendChild(row);
     body.appendChild(el('p', 'art-meta', lengthNote(piece.art)));
     card.appendChild(body);
@@ -904,10 +912,10 @@
       // Dragging to select part of the art also ends in a click. Leave that alone.
       var sel = window.getSelection();
       if (sel && !sel.isCollapsed && mat.contains(sel.anchorNode)) return;
-      copyArt(piece, copyBtn, 'COPY', piece.art);
+      copyArt(piece, copyBtn, 'COPY FOR DISCORD', piece.art);
     });
     pre.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') copyArt(piece, copyBtn, 'COPY', piece.art);
+      if (e.key === 'Enter') copyArt(piece, copyBtn, 'COPY FOR DISCORD', piece.art);
     });
 
     piece.node = card;

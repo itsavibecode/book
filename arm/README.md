@@ -61,9 +61,13 @@ and tells you when it is over Discord's 2,000 character limit.
     python tools/add-ascii.py --rename kimmie "New Name"
     python tools/add-ascii.py --remove kimmie
 
-On the page, COPY copies the art as it is. COPY AS CODE BLOCK wraps it in
-three backticks, so Discord shows it in fixed-width type and the spacing
-stays lined up.
+On the page, each piece has three buttons:
+
+- COPY FOR DISCORD copies the art as it is and keeps the line breaks.
+- COPY FOR KICK CHAT puts it on one line with spaces between the rows, which
+  is how Kick chat wants it.
+- COPY AS CODE BLOCK is for Discord fixed-width type. It wraps the art in
+  three backticks, so the spacing stays lined up.
 
 ## Icons and share card
 
@@ -71,6 +75,10 @@ stays lined up.
 and the Luckiest Guy TTF from Google Fonts (pass its path).
 
 ## Changelog
+
+### v0.2.1 (2026-12-22)
+
+- New COPY FOR KICK CHAT button. Kick chat wants the art on one line with spaces between the rows, and Discord wants real line breaks, so each now has its own button.
 
 ### v0.2.0 (2026-12-22)
 
