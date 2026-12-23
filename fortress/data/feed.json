@@ -1,5 +1,19 @@
 [
  {
+  "fetched": "2026-12-23T13:40:11Z",
+  "published": "2026-12-23T06:45:00Z",
+  "title": "Stock up food, keep cash: Authorities abroad urge public to brace for AI cyberattacks",
+  "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOdFdmWHRZQUs2VnFfRDRlUjhmalctTHZPX091NGN2NkxoWWF1TzZ3S3JoYjBHMHkyYUpST2trWm5ab0J0cEEtejlhYzBlc09UZjJ5WXU5ZmFtbXJCWHA2SWZNeENGNW9FNkg2QjZxVW9ZOGxFX01JTm84YlhGR3ZWUTBpVQ?oc=5",
+  "domain": "sg.news.yahoo.com",
+  "outlet": "Yahoo News Singapore",
+  "sourceId": "yahoo",
+  "trust": 3,
+  "alsoDomains": [
+   "straitstimes.com"
+  ],
+  "alsoIn": 1
+ },
+ {
   "fetched": "2026-12-23T05:54:52Z",
   "published": "2026-12-22T22:45:00Z",
   "title": "Nearly 4 in 10 Americans Are Stockpiling Food and Water—Should You Prepare?",
@@ -8,6 +22,16 @@
   "outlet": "Newsweek",
   "sourceId": "newsweek",
   "trust": 3
+ },
+ {
+  "fetched": "2026-12-23T13:40:11Z",
+  "published": "2026-12-22T15:00:27Z",
+  "title": "Emergency items on Christmas gift lists after Government’s Be Ready warning",
+  "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxObGViYW5SdXRxYWxfWHREYTVMM291WjVaYmltbzRmbmo1UjR0dGJtVWVzWlBsVUpSd2Q0STNLY1JmUUY5WVRfdGJjbmR1LUo0SmY2ZzBLb3JGeVluUDY5WHZLUDJqb2VFQnlTdEktWFMzOHNuM2Q4dHBYRmxHTVlOS3BhQjNSbXp6MFE?oc=5",
+  "domain": "aol.co.uk",
+  "outlet": "AOL.co.uk",
+  "sourceId": null,
+  "trust": null
  },
  {
   "fetched": "2026-12-22T22:59:58Z",
@@ -36,26 +60,6 @@
   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQZTNIbS1OcmpvLUFvREZDRHFQN3RuSEVpWU5WYzVTcW5nVzQybWFYdDNadVFLTzV3em51d1pHbTNVNWlSUWFrbWkxdklUNmJMSm42MXBsbzh6dFdJY1haTEtNQm8xYjRnMVpqY0tpSGJOQ082a0g2eDQ2cDlNbG1QekNGSU9aN1N4aTJkOXdYMjV3d2VRcmc?oc=5",
   "domain": "2oceansvibe.com",
   "outlet": "2oceansvibe News",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-21T15:03:21Z",
-  "published": "2026-12-21T13:18:51Z",
-  "title": "‘Tis the season to 'Be Ready’: why Christmas is Britain’s biggest prepping exercise",
-  "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNSGhXLWN5ZEJSZE11bjdqX3J6V3k3bFUyclNVcFhkZkNQNUhlR1U2MnMwRE5HaXVZeHo2Z19WaVpqQURrS0U2eUlfSk42Tmc5dHJ2ZjZNZHVRVzY2eXFrZHpaN21yaG5pRnplNEVnaV9kd25uTUtPbThPUTNMaks2T3hOb3FWbEkzRjN0OHNWVTNZRTZ6Q09BSTgwV0ZlWDBkZG92dEpuR0JCdDdvQzNCb1htRQ?oc=5",
-  "domain": "theconversation.com",
-  "outlet": "The Conversation",
-  "sourceId": null,
-  "trust": null
- },
- {
-  "fetched": "2026-12-21T15:03:21Z",
-  "published": "2026-12-21T06:44:00Z",
-  "title": "Six emergency items UK households must stock up on after Andy Burnham warning",
-  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPaWd1VDBpcWxRWWlzeWljSnpIUVNtV2pLeXk2NFVVbHp1UmNScWxNWS1pYjdsWlFSRjNKN0RBOEp6QkI5N05GT2l2WjEtNEFpZHJWSk5KRDNXYmpRZlUxdFAzVXdHUkhJZ0liQmlZSGxtX2ZGS0h0alpmZ0VGMm1YSnZBY3Q0Nm5ZMUppbjAwdTBxZlJQdmVINlg5ZGk?oc=5",
-  "domain": "lincolnshirelive.co.uk",
-  "outlet": "Lincolnshire Live",
   "sourceId": null,
   "trust": null
  }
