@@ -69,6 +69,9 @@ To force a specific order in slots 4+, edit `clips/playlist.json` directly — t
 
 ## Changelog — home page
 
+### v0.1.21 — 2026-12-27
+- Added an **AI Games** button to the launcher row, after Arm Thing. It opens the new list of AI-built streamer games at `/games/`, where people can also send in their own.
+
 ### v0.1.20 — 2026-12-11
 - Added an **Arm Thing** button to the launcher row, next to GIF Clipper. It opens the new GIF gallery at `/arm/`, so people can find it from the home page instead of needing the link.
 
