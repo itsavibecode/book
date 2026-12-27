@@ -19,6 +19,9 @@ link, approve or reject it, then add the approved ones with the command above.
 
 ## Changelog
 
+### v0.1.1 (2026-12-27)
+- Added On Baby! and Empire X Slots, so BookHockeys' own games are on the list too.
+
 ### v0.1.0 (2026-12-27)
 - First version, because streamers keep building AI games and there was no one
   place to find them. Starts with Kick Fights and Slap Nick White, and has a

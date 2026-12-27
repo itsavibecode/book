@@ -19,6 +19,26 @@
       "img": "img/slap-nick-white.webp",
       "adult": true,
       "added": "2026-12-27"
+    },
+    {
+      "id": "on-baby",
+      "title": "On Baby!",
+      "url": "https://ourempirex.com/run/",
+      "creator": "BookHockeys",
+      "about": "The Empire X runner. Mike Smalls Jr is being chased through Chile: dodge what's in the road, grab Cx coins and get on the leaderboard.",
+      "img": "img/on-baby.webp",
+      "adult": false,
+      "added": "2026-12-27"
+    },
+    {
+      "id": "empire-x-slots",
+      "title": "Empire X Slots",
+      "url": "https://ourempirex.com/game/",
+      "creator": "BookHockeys",
+      "about": "A tap-to-spin slot machine with streamer faces on the reels. Match three to win and save the result as a picture. There's no money in it.",
+      "img": "img/empire-x-slots.webp",
+      "adult": false,
+      "added": "2026-12-27"
     }
   ]
 }
