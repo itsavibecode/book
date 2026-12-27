@@ -1,0 +1,24 @@
+{
+  "games": [
+    {
+      "id": "kick-fights",
+      "title": "Kick Fights",
+      "url": "https://kickfights.github.io/",
+      "creator": "Nick White",
+      "about": "A street brawler with 24 fighters to pick from, including D-Tan, Ice Poseidon and Shoovy. Fight the computer or play a real person online.",
+      "img": "img/kick-fights.webp",
+      "adult": false,
+      "added": "2026-12-27"
+    },
+    {
+      "id": "slap-nick-white",
+      "title": "Slap Nick White",
+      "url": "https://slap-nick-white.sabledog1024.chatgpt.site/",
+      "creator": "backtobikinibottom",
+      "about": "Slap Nick White from the left or the right and run up your count for the high score list. The 18+ button opens a racier mode.",
+      "img": "img/slap-nick-white.webp",
+      "adult": true,
+      "added": "2026-12-27"
+    }
+  ]
+}

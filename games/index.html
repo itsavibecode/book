@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="version" content="0.1.0" />
+<title>Streamer AI Games v0.1.0 - BookHockeys</title>
+<meta name="description" content="A list of games built with AI by streamers and their viewers. Play Kick Fights and Slap Nick White, or send in your own." />
+<meta name="theme-color" content="#39ff14" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="apple-mobile-web-app-title" content="AI Games" />
+<link rel="canonical" href="https://bookhockeys.com/games/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BookHockeys" />
+<meta property="og:title" content="Streamer AI Games" />
+<meta property="og:description" content="A list of games built with AI by streamers and their viewers. Play Kick Fights and Slap Nick White, or send in your own." />
+<meta property="og:url" content="https://bookhockeys.com/games/" />
+<meta property="og:image" content="https://bookhockeys.com/games/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Streamer AI Games in black lettering beside a game pad cross, on neon green" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin />
+
+<!-- Per-device analytics opt-out: ?ga=off sets it, ?ga=on clears it.
+     When opted out, GA is disabled and gtag.js is never loaded. -->
+<script>
+  (function () {
+    var GA_ID = 'G-DYME377V2S';
+    var off = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('book_ga_optout', '1');
+      if (p === 'on') localStorage.removeItem('book_ga_optout');
+      off = localStorage.getItem('book_ga_optout') === '1';
+      if (p === 'off' || p === 'on') {
+        var u = new URL(location.href);
+        u.searchParams.delete('ga');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    window.__gaId = GA_ID;
+    window.__gaOptOut = off;
+    if (off) window['ga-disable-' + GA_ID] = true;
+  })();
+</script>
+
+<!-- Google Consent Mode v2 (same pattern as the home page). Defaults are
+     set BEFORE gtag.js loads. EU/EEA/UK/CH visitors must opt in; everyone
+     else defaults to granted (no banner). The localStorage key is shared
+     site-wide so one decision covers every page. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+
+  (function () {
+    if (window.__gaOptOut) return;
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var euExtras = [
+      'Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+      'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'
+    ];
+    var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+
+    var saved = null;
+    try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+
+    // The Cookies link only shows to visitors the banner applies to.
+    window.__consentApplies = likelyEU || saved === 'granted' || saved === 'denied';
+
+    if (saved === 'granted') {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else if (saved === 'denied') {
+      // already denied by default
+    } else if (!likelyEU) {
+      gtag('consent', 'update', { 'analytics_storage': 'granted' });
+    } else {
+      window.__needsConsent = true;
+    }
+  })();
+</script>
+
+<!-- Google Analytics 4 (skipped entirely when opted out on this device) -->
+<script>
+  (function () {
+    if (window.__gaOptOut) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__gaId;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', window.__gaId);
+  })();
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Luckiest Guy';
+    font-display: swap;
+    src: url('fonts/luckiest-guy.woff2') format('woff2');
+  }
+  :root {
+    --green: #39ff14;
+    --ink: #0a0a0a;
+    --white: #ffffff;
+    --yellow: #ffe82e;
+    --head: 'Luckiest Guy', 'Impact', 'Arial Black', sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--green);
+    color: var(--ink);
+    font: 17px/1.45 var(--body);
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+  .page { max-width: 1080px; margin: 0 auto; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 18px 7px;
+    font-family: var(--head);
+    font-size: 18px;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    text-align: center;
+    text-decoration: none;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.main { background: var(--yellow); }
+  .btn:disabled { cursor: wait; transform: none; box-shadow: none; }
+
+  h1, h2 { font-family: var(--head); font-weight: 400; letter-spacing: 1px; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(46px, 12vw, 112px); line-height: .95; margin: 28px 0 10px; text-wrap: balance; }
+  h2 { font-size: clamp(28px, 5vw, 40px); line-height: 1; margin: 0; }
+  .lede { font-size: clamp(17px, 2.2vw, 20px); max-width: 48ch; margin: 0 0 20px; }
+  .status { font-weight: 600; font-size: 18px; }
+
+  /* One full-width row per game, so a long list reads top to bottom and an
+     odd count never leaves a gap. */
+  .games { display: grid; gap: 28px; margin: 32px 0 64px; }
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--white);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .shot { display: block; background: var(--ink); }
+  .shot img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .info { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 16px 22px; min-width: 0; }
+  .info p { margin: 0; overflow-wrap: anywhere; }
+  .by { font-weight: 700; }
+  .info .adult { font-weight: 700; border: 3px solid var(--ink); padding: 2px 8px; }
+  .info .btn { margin-top: 8px; max-width: 100%; }
+  @media (min-width: 760px) {
+    .game { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .info { justify-content: center; padding: 24px; }
+  }
+
+  .send { max-width: 640px; scroll-margin-top: 20px; }
+  .send > p { margin: 8px 0 20px; }
+  form { display: grid; gap: 18px; }
+  .field { display: grid; gap: 5px; }
+  .field label { font-weight: 700; }
+  .hint { font-size: 15px; }
+  .field input, .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 12px;
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 0;
+  }
+  .field input::placeholder { color: #4a4a4a; opacity: 1; }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .err { font-weight: 700; background: var(--white); border: 3px solid var(--ink); padding: 6px 10px; }
+  .check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+  .check input { width: 26px; height: 26px; flex: none; accent-color: var(--ink); }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .sent { background: var(--white); border: 4px solid var(--ink); padding: 20px; }
+  .sent p { margin: 10px 0 16px; }
+
+  .footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; margin: 56px 0 8px; font-size: 14px; text-align: center; }
+  .cookie-link { min-height: 44px; padding: 0 8px; background: none; border: 0; text-decoration: underline; }
+
+  .consent-banner {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px max(18px, env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 4px solid var(--ink);
+    text-align: center;
+  }
+  .consent-banner p { max-width: 720px; margin: 4px 0 0; font-size: 15px; }
+  .consent-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="btn" href="/">BOOKHOCKEYS</a>
+    <h1>Streamer AI games</h1>
+    <p class="lede">Games built with AI by streamers and the people who watch them. Made one, or found one that belongs here?</p>
+    <a class="btn" href="#send">SEND IN A GAME</a>
+  </header>
+
+  <main>
+    <p class="status" id="status" role="status">Loading the games...</p>
+    <div class="games" id="games"></div>
+    <noscript><p class="status">The list needs JavaScript. The first two games are <a href="https://kickfights.github.io/">Kick Fights</a> and <a href="https://slap-nick-white.sabledog1024.chatgpt.site/">Slap Nick White</a>.</p></noscript>
+
+    <section class="send" id="send" aria-labelledby="sendTitle">
+      <h2 id="sendTitle">Send in a game</h2>
+      <p>Every game gets checked before it goes on the list, so yours won't show up right away.</p>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="fTitle">Game name</label>
+          <input id="fTitle" maxlength="60" autocomplete="off" aria-describedby="eTitle" />
+          <div class="err" id="eTitle" hidden></div>
+        </div>
+        <div class="field">
+          <label for="fUrl">Link to play it</label>
+          <input id="fUrl" type="url" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://" aria-describedby="eUrl" />
+          <div class="err" id="eUrl" hidden></div>
+        </div>
+        <div class="field">
+          <label for="fCreator">Who made it (optional)</label>
+          <span class="hint" id="hCreator">Use their stream or screen name. Leave it blank if you don't know.</span>
+          <input id="fCreator" maxlength="60" autocomplete="off" aria-describedby="hCreator" />
+        </div>
+        <div class="field">
+          <label for="fAbout">What do you do in it? (optional)</label>
+          <textarea id="fAbout" maxlength="200" rows="3"></textarea>
+        </div>
+        <label class="check"><input id="fAdult" type="checkbox" /> It has adult content</label>
+        <div class="hp" aria-hidden="true"><label>Website <input id="fWebsite" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="err" id="eForm" role="alert" hidden></div>
+        <div><button class="btn main" id="submit" type="submit">SEND THIS GAME</button></div>
+        <span class="hint">We keep what you type here, plus a scrambled tag of your connection that helps stop spam.</span>
+      </form>
+      <div class="sent" id="sent" tabindex="-1" hidden>
+        <h2>Got it</h2>
+        <p>Your game is in the review pile. If it fits, it goes on the list above.</p>
+        <button class="btn" id="again" type="button">SEND ANOTHER</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="version"></span>
+    <span>Each game belongs to its creator and opens on their site.</span>
+    <button class="cookie-link" id="cookieReset" type="button" hidden>Cookies</button>
+  </footer>
+</div>
+
+<div id="consentBanner" class="consent-banner" hidden role="dialog" aria-labelledby="consentTitle" aria-describedby="consentDesc">
+  <div>
+    <strong id="consentTitle">Cookies for analytics</strong>
+    <p id="consentDesc">BookHockeys uses Google Analytics to count anonymous visits. No ads, no personal data sold. The site works either way.</p>
+  </div>
+  <div class="consent-buttons">
+    <button class="btn" id="consentReject" type="button">REJECT</button>
+    <button class="btn" id="consentAccept" type="button">ACCEPT</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.1.0';
+  var SUBMIT_URL = location.hostname === 'localhost'
+    ? 'http://localhost:8793/submit'
+    : 'https://games-worker.sevendwarfs.workers.dev/submit';
+  var $ = function (id) { return document.getElementById(id); };
+  $('version').textContent = 'Streamer AI Games v' + VERSION;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function gameLink(cls, g) {
+    var a = el('a', cls);
+    a.href = g.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+
+  function row(g) {
+    var art = el('article', 'game');
+    // The PLAY button is the link for keyboards and screen readers; the
+    // picture is a second, mouse-only way to the same place.
+    var shot = gameLink('shot', g);
+    shot.tabIndex = -1;
+    shot.setAttribute('aria-hidden', 'true');
+    var img = el('img');
+    img.src = g.img;
+    img.alt = '';
+    img.width = 1200;
+    img.height = 675;
+    shot.appendChild(img);
+    var info = el('div', 'info');
+    info.appendChild(el('h2', '', g.title));
+    info.appendChild(el('p', 'by', g.creator ? 'Made by ' + g.creator : 'Creator unknown'));
+    info.appendChild(el('p', '', g.about));
+    if (g.adult) info.appendChild(el('p', 'adult', 'Has 18+ content'));
+    var play = gameLink('btn main', g);
+    play.textContent = 'PLAY ' + g.title.toUpperCase();
+    info.appendChild(play);
+    art.append(shot, info);
+    return art;
+  }
+
+  fetch('games.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      var list = d.games.filter(function (g) { return /^https:\/\//.test(g.url); });
+      $('games').replaceChildren.apply($('games'), list.map(row));
+      $('status').hidden = list.length > 0;
+      if (!list.length) $('status').textContent = 'No games listed yet. Send in the first one below.';
+    })
+    .catch(function () { $('status').textContent = 'The games did not load. Refresh the page to try again.'; });
+
+  var form = $('form'), shownAt = Date.now();
+  function fail(field, box, msg) {
+    $(box).textContent = msg;
+    $(box).hidden = !msg;
+    if (field) {
+      if (msg) $(field).setAttribute('aria-invalid', 'true');
+      else $(field).removeAttribute('aria-invalid');
+    }
+    return !!msg;
+  }
+  function badLink(v) {
+    if (!v) return 'Add the link where people can play it.';
+    try {
+      var u = new URL(v);
+      if (u.protocol === 'https:' && u.hostname.indexOf('.') > 0) return '';
+    } catch (e) {}
+    return 'Use the full link, starting with https://';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    fail(null, 'eForm', '');
+    var title = $('fTitle').value.trim(), url = $('fUrl').value.trim();
+    var noTitle = fail('fTitle', 'eTitle', title ? '' : 'Add the name of the game.');
+    var noUrl = fail('fUrl', 'eUrl', badLink(url));
+    if (noTitle || noUrl) { $(noTitle ? 'fTitle' : 'fUrl').focus(); return; }
+
+    var btn = $('submit');
+    btn.disabled = true;
+    btn.textContent = 'SENDING...';
+    // The Worker drops anything sent within 2.5 seconds as a bot, so a very
+    // quick person waits out the rest here instead of being lost.
+    var wait = Math.max(0, 2700 - (Date.now() - shownAt));
+    new Promise(function (ok) { setTimeout(ok, wait); }).then(function () {
+      return fetch(SUBMIT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: title, url: url, creator: $('fCreator').value, about: $('fAbout').value,
+          mature: $('fAdult').checked, hp: $('fWebsite').value, t: Date.now() - shownAt
+        })
+      });
+    }).then(function (r) {
+      if (r.ok) {
+        form.hidden = true;
+        $('sent').hidden = false;
+        $('sent').focus();
+      } else if (r.status === 429) {
+        fail(null, 'eForm', 'That is the limit for now. Try again later.');
+      } else if (r.status === 400) {
+        fail(null, 'eForm', 'The game was not accepted. Check the name and the link, then send it again.');
+      } else {
+        throw new Error('HTTP ' + r.status);
+      }
+    }).catch(function () {
+      fail(null, 'eForm', 'The game did not send. What you typed is still here, so try again in a minute.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'SEND THIS GAME';
+    });
+  });
+  $('again').addEventListener('click', function () {
+    form.reset();
+    shownAt = Date.now();
+    $('sent').hidden = true;
+    form.hidden = false;
+    $('fTitle').focus();
+  });
+})();
+</script>
+
+<!-- Consent banner wiring (same as the home page) -->
+<script>
+  (function () {
+    var banner = document.getElementById('consentBanner');
+    var acceptBtn = document.getElementById('consentAccept');
+    var rejectBtn = document.getElementById('consentReject');
+    var resetLink = document.getElementById('cookieReset');
+    if (!banner || !acceptBtn || !rejectBtn || window.__gaOptOut) return;
+
+    function show() { banner.hidden = false; }
+    function hide() { banner.hidden = true; }
+
+    function record(state) {
+      try {
+        if (window.gtag) {
+          window.gtag('consent', 'update', {
+            'analytics_storage': state === 'granted' ? 'granted' : 'denied'
+          });
+        }
+      } catch (e) {}
+      try { localStorage.setItem('greenline-consent', state); } catch (e) {}
+      hide();
+    }
+
+    acceptBtn.addEventListener('click', function () { record('granted'); });
+    rejectBtn.addEventListener('click', function () { record('denied'); });
+
+    if (resetLink && window.__consentApplies) {
+      resetLink.hidden = false;
+      resetLink.addEventListener('click', function () {
+        try { localStorage.removeItem('greenline-consent'); } catch (e) {}
+        try {
+          if (window.gtag) {
+            window.gtag('consent', 'update', { 'analytics_storage': 'denied' });
+          }
+        } catch (e) {}
+        show();
+      });
+    }
+
+    if (window.__needsConsent) show();
+  })();
+</script>
+</body>
+</html>
