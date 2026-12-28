@@ -19,6 +19,10 @@ link, approve or reject it, then add the approved ones with the command above.
 
 ## Changelog
 
+### v0.1.2 (2026-12-27)
+- Added Every Bank at Once by GaryDavid. Its link is a temporary Cloudflare tunnel,
+  so it needs replacing in `games.json` whenever the game moves to a new address.
+
 ### v0.1.1 (2026-12-27)
 - Added On Baby! and Empire X Slots, so BookHockeys' own games are on the list too.
 

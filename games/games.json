@@ -39,6 +39,16 @@
       "img": "img/empire-x-slots.webp",
       "adult": false,
       "added": "2026-12-27"
+    },
+    {
+      "id": "every-bank-at-once",
+      "title": "Every Bank at Once",
+      "url": "https://tobago-specifics-returns-bangkok.trycloudflare.com/",
+      "creator": "GaryDavid",
+      "about": "One thief robs every bank at once and can lie about which door is next. Host as the thief or join as a guard, and bots fill the empty seats. If the link won't open, the game is offline.",
+      "img": "img/every-bank-at-once.webp",
+      "adult": false,
+      "added": "2026-12-27"
     }
   ]
 }
