@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="version" content="0.7.1" />
-<title>Shoovlator: talk like Shoovy, just much more enough confused than usually | BookHockeys</title>
+<meta name="version" content="0.7.2" />
+<title>Shoovlator v0.7.2: talk like Shoovy, just much more enough confused than usually | BookHockeys</title>
 
 <meta name="description" content="Type any English. Shoovlator rewrites it in the voice of Shoovy, with stacked comparatives, redundant fillers, and confidently wrong grammar that sounds just much more enough funny than usually. Runs entirely in your browser." />
 <meta name="theme-color" content="#ffd166" />
@@ -61,7 +61,7 @@
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "publisher": { "@type": "Organization", "name": "BookHockeys", "url": "https://bookhockeys.com/" },
       "image": "https://bookhockeys.com/shoovlator/og-card.png",
-      "softwareVersion": "0.7.1"
+      "softwareVersion": "0.7.2"
     }
   ]
 }
@@ -136,15 +136,6 @@
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-  @media (max-width: 760px) {
-    .panes { grid-template-columns: 1fr; }
-    /* Comfortable 44px tap targets on touch (R-03). */
-    .pane-head button { min-height: 44px; padding: 6px 14px; }
-    .pane-head .head-buttons { gap: 8px; }
-    .examples li { margin: 2px 0; }
-    .examples li button { display: inline-flex; align-items: center; min-height: 44px; }
-  }
-
   .pane {
     background: #232323;
     border: 1px solid #333;
@@ -207,39 +198,36 @@
   }
   .output:empty::before {
     content: attr(data-placeholder);
-    color: #777;
+    color: #949494;
     font-style: italic;
   }
+  textarea::placeholder { color: #949494; opacity: 1; }
   /* Highlighted transformations — body.forward only, since reverse uses plain text. */
   .output .changed {
     background: rgba(255, 209, 102, 0.16);
     border-radius: 3px;
     padding: 0 2px;
     cursor: help;
-    position: relative;
     transition: background 120ms ease-out;
   }
-  .output .changed:hover { background: rgba(255, 209, 102, 0.34); }
-  .output .changed:hover::after {
-    content: 'was: ' attr(data-orig);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-6px);
+  .output .changed:hover, .output .changed.open { background: rgba(255, 209, 102, 0.34); }
+  .output .changed:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  /* "was: ..." popup. One element at the end of <body>, placed by script, so
+     the result box can't cut it off and long originals can wrap. */
+  .was-tip {
+    position: fixed;
+    z-index: 10;
+    max-width: min(320px, calc(100vw - 16px));
     background: #1a1a1a;
     color: #ffd166;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    white-space: nowrap;
+    padding: 6px 10px;
     border: 1px solid #ffd166;
-    z-index: 10;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
     pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
-  .output .changed[data-orig="\2205"]:hover::after { content: '(inserted)'; }
 
   .controls {
     margin-top: 18px;
@@ -273,6 +261,7 @@
     cursor: pointer;
     font-size: 14px;
     font-family: inherit;
+    min-height: 44px;
   }
   button.action:hover { background: #ffdf94; }
   button.action.secondary {
@@ -357,6 +346,39 @@
   }
   footer a { color: #8f8f8f; text-decoration: none; }
   footer a:hover { color: #ccc; }
+
+  /* Fingers need 44px, on tablets as well as phones. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .pane-head button { min-height: 44px; padding: 6px 14px; }
+    .pane-head .head-buttons { gap: 8px; }
+    .intensity input[type="range"] { min-height: 44px; }
+    .examples li { margin: 2px 0; }
+    .examples li button { display: inline-flex; align-items: center; min-height: 44px; }
+    footer a { display: inline-block; padding: 13px 8px; }
+  }
+
+  /* Phone: one column, sized so the result and Re-roll fit on the first screen.
+     The boxes start small and grow with the text. */
+  @media (max-width: 760px) {
+    header { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: 4px; }
+    .tagline { margin-top: 4px; font-size: 14px; }
+    .credit { margin-top: 0; }
+    main { padding-top: 10px; }
+    .panes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .pane-head { padding: 4px 6px 4px 14px; }
+    textarea, .output { min-height: 104px; padding: 10px 14px; }
+    textarea { field-sizing: content; max-height: 40vh; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .controls .intensity { grid-column: 1 / -1; }
+    .controls .intensity input[type="range"] { flex: 1; width: auto; min-width: 0; }
+    .controls #rerollBtn { grid-column: 1 / -1; }
+    .controls button.action { padding-inline: 8px; }
+  }
 </style>
 </head>
 <body class="forward">
@@ -403,7 +425,7 @@
     </label>
     <button class="action forward-only" id="rerollBtn" type="button">Re-roll</button>
     <button class="action secondary" id="swapBtn" type="button" title="Swap direction: translate Shoovy back to English">&harr; Swap direction</button>
-    <button class="action secondary" id="shareBtn" type="button" title="Copy a link to this exact input">Share link</button>
+    <button class="action secondary" id="shareBtn" type="button" title="Copy a link to this exact result">Share link</button>
   </div>
 
   <div class="install-row" id="installRow" hidden>
@@ -445,8 +467,10 @@
 </main>
 
 <footer>
-  <a href="/">BookHockeys</a> &middot; v0.7.1 &middot; runs entirely in your browser
+  <a href="/">BookHockeys</a> &middot; v0.7.2 &middot; runs entirely in your browser
 </footer>
+
+<div class="was-tip" id="wasTip" role="tooltip" hidden></div>
 
 <script>
 // ===========================================================================
@@ -724,7 +748,7 @@ function escapeRe(str) {
 // ---------------------------------------------------------------------------
 // Change tracking. Each forward pass wraps its replacements with sentinel
 // chars (SOH, STX, ETX) that survive subsequent regex passes. After all passes
-// run, renderMarked() converts these wrapper sentinels into <span> elements
+// run, toSegments() + segmentsToHtml() turn them into <span> elements
 // for the highlight-on-hover UI.
 //
 // "INSERTED" marks transformations where the original text was nothing —
@@ -755,20 +779,60 @@ function escapeAttr(s) {
   ));
 }
 
-function renderMarked(s) {
-  // Non-greedy because sentinels can't nest (the [^...] excludes them).
-  const re = /([^]*)([^]*)/g;
-  let out = '';
+// A result is a list of segments: plain strings, and { orig, text } for every
+// change (orig is '' when the text was added from nothing). The page keeps the
+// current list, so Copy, Save, Swap and Share all work from the same thing.
+function toSegments(marked) {
+  const re = /\u0001(\d+)\u0002([^\u0001-\u0003]*)\u0003/g;
+  const segs = [];
   let last = 0;
   let m;
-  while ((m = re.exec(s)) !== null) {
-    out += escapeHtml(s.slice(last, m.index));
-    const orig = wrapState.map.get(parseInt(m[1], 10)) || INSERTED_MARK;
-    out += `<span class="changed" data-orig="${escapeAttr(orig)}">${escapeHtml(m[2])}</span>`;
+  while ((m = re.exec(marked)) !== null) {
+    if (m.index > last) segs.push(marked.slice(last, m.index));
+    const orig = wrapState.map.get(+m[1]);
+    segs.push({ orig: orig === INSERTED_MARK ? '' : orig, text: m[2] });
     last = re.lastIndex;
   }
-  out += escapeHtml(s.slice(last));
-  return out;
+  if (last < marked.length) segs.push(marked.slice(last));
+  return segs;
+}
+
+function segmentsToHtml(segs) {
+  return segs.map(g => typeof g === 'string'
+    ? escapeHtml(g)
+    : `<span class="changed" tabindex="0" role="button" data-orig="${escapeAttr(g.orig)}">${escapeHtml(g.text)}</span>`
+  ).join('');
+}
+
+const segmentsToText = segs => segs.map(g => (typeof g === 'string' ? g : g.text)).join('');
+
+function renderMarked(s) {
+  return segmentsToHtml(toSegments(s));
+}
+
+// Segments <-> one string for share links. "*" is the escape character because
+// URLs leave it alone, which keeps the links short and readable:
+//   *-original*.replacement*_   a change      **   a literal star
+function packSegments(segs) {
+  const esc = t => t.replace(/\*/g, '**');
+  return segs.map(g => typeof g === 'string' ? esc(g) : `*-${esc(g.orig)}*.${esc(g.text)}*_`).join('');
+}
+
+function unpackSegments(packed) {
+  const segs = [];
+  let buf = '';
+  let orig = null; // null = in plain text; a string = inside a change
+  const flush = () => { if (buf) segs.push(buf); buf = ''; };
+  for (let k = 0; k < packed.length; k++) {
+    if (packed[k] !== '*') { buf += packed[k]; continue; }
+    const code = packed[++k];
+    if (code === '*') buf += '*';
+    else if (code === '-') flush();
+    else if (code === '.') { orig = buf; buf = ''; }
+    else if (code === '_') { segs.push({ orig: orig || '', text: buf }); orig = null; buf = ''; }
+  }
+  flush();
+  return segs;
 }
 
 // Runs `fn` on each sentence and puts the original spacing back between them,
@@ -1269,13 +1333,13 @@ let debounceTimer = null;
 const PLACEHOLDERS = {
   forward: {
     input:  'He has done it more times than others.',
-    output: 'Type something on the left and watch it get just much more enough confused than usually.',
+    output: 'Type something and watch it get just much more enough confused than usually.',
     leftLabel:  'English',
     rightLabel: 'Shoovlated',
   },
   reverse: {
     input:  'He has just done it many more enough times than others.',
-    output: 'Paste shoovlated text on the left to translate it back to English (best guess).',
+    output: 'Paste shoovlated text to translate it back to English (best guess).',
     leftLabel:  'Shoovlated',
     rightLabel: 'English (best guess)',
   },
@@ -1341,14 +1405,12 @@ function typewriter(targetEl, html, charsPerTick = 4, tickMs = 14) {
   tick();
 }
 
-function render(animate = false) {
-  let html;
-  if (direction === 'forward') {
-    const i = +intensityEl.value / 100;
-    html = renderMarked(shoovlate(input.value, i));
-  } else {
-    html = escapeHtml(deshoovlate(input.value));
-  }
+let segments = []; // what the result box is showing
+
+function show(segs, animate) {
+  segments = segs;
+  hideTip();
+  const html = segmentsToHtml(segs);
   if (animate && html.length > 0) {
     typewriter(output, html);
   } else {
@@ -1357,10 +1419,82 @@ function render(animate = false) {
   }
 }
 
+function render(animate = false) {
+  clearTimeout(debounceTimer);
+  debounceTimer = null;
+  if (direction === 'forward') {
+    show(toSegments(shoovlate(input.value, +intensityEl.value / 100)), animate);
+  } else {
+    const plain = deshoovlate(input.value);
+    show(plain ? [plain] : [], animate);
+  }
+}
+
 function debouncedRender() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => render(false), 160);
 }
+
+// The finished result, even if the last keystroke hasn't rendered yet or the
+// typewriter is still going.
+function currentSegments() {
+  if (debounceTimer) render(false);
+  return segments;
+}
+const currentText = () => segmentsToText(currentSegments());
+
+// ---------------------------------------------------------------------------
+// "was: ..." popup for changed words: mouse over, tap, or keyboard focus.
+// ---------------------------------------------------------------------------
+const wasTip = document.getElementById('wasTip');
+let tipWord = null;
+
+function hideTip() {
+  if (!tipWord) return;
+  tipWord.classList.remove('open');
+  tipWord.removeAttribute('aria-describedby');
+  tipWord = null;
+  wasTip.hidden = true;
+}
+
+function showTip(word) {
+  if (word === tipWord) return;
+  hideTip();
+  tipWord = word;
+  word.classList.add('open');
+  word.setAttribute('aria-describedby', 'wasTip');
+  wasTip.textContent = word.dataset.orig ? 'was: ' + word.dataset.orig : 'Shoovy added this';
+  wasTip.style.left = wasTip.style.top = '0';
+  wasTip.hidden = false;
+  placeTip();
+}
+
+// Above the word, or below it when there is no room; never off the sides.
+function placeTip() {
+  if (!tipWord) return;
+  const at = tipWord.getClientRects()[0];
+  if (!at || at.bottom < 0 || at.top > window.innerHeight) { hideTip(); return; }
+  const tip = wasTip.getBoundingClientRect();
+  const left = at.left + at.width / 2 - tip.width / 2;
+  const top = at.top - tip.height - 6;
+  wasTip.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - tip.width - 8)) + 'px';
+  wasTip.style.top = (top < 8 ? at.bottom + 6 : top) + 'px';
+}
+
+const changedWord = e => (e.target.closest ? e.target.closest('.changed') : null);
+output.addEventListener('mouseover', e => { const w = changedWord(e); if (w) showTip(w); else hideTip(); });
+output.addEventListener('mouseleave', hideTip);
+output.addEventListener('focusin', e => { const w = changedWord(e); if (w) showTip(w); });
+output.addEventListener('focusout', hideTip);
+output.addEventListener('click', e => { const w = changedWord(e); if (w) showTip(w); else hideTip(); });
+output.addEventListener('keydown', e => {
+  const w = changedWord(e);
+  if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showTip(w); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+document.addEventListener('pointerdown', e => { if (!changedWord(e)) hideTip(); });
+window.addEventListener('scroll', placeTip, { passive: true, capture: true });
+window.addEventListener('resize', placeTip);
 
 input.addEventListener('input', debouncedRender);
 intensityEl.addEventListener('input', () => {
@@ -1375,7 +1509,7 @@ clearBtn.addEventListener('click', () => {
 });
 
 copyBtn.addEventListener('click', async () => {
-  const txt = output.textContent || '';
+  const txt = currentText();
   if (!txt.trim()) return;
   try {
     await navigator.clipboard.writeText(txt);
@@ -1392,8 +1526,8 @@ rerollBtn.addEventListener('click', () => render(true));
 swapBtn.addEventListener('click', () => {
   // Move current output to input so the round-trip is visible. If output is
   // empty (e.g. user hasn't typed yet), leave the input alone.
-  const outText = (output.textContent || '').trim();
-  if (outText) input.value = output.textContent;
+  const outText = currentText();
+  if (outText.trim()) input.value = outText;
   direction = direction === 'forward' ? 'reverse' : 'forward';
   applyDirection();
   render(true);
@@ -1403,11 +1537,16 @@ document.querySelectorAll('.examples button[data-ex]').forEach(b => {
   b.addEventListener('click', () => {
     input.value = b.dataset.ex;
     render(true);
-    input.focus();
+    // On a touch screen, focusing would pop the keyboard up over the result.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      document.querySelector('.panes').scrollIntoView({ block: 'start' });
+    } else {
+      input.focus();
+    }
   });
 });
 
-// Save-as-image: render the current shoovlation to a 1200x630 PNG.
+// Save-as-image: a 1200x630 PNG, or taller when the text needs the room.
 const saveBtn = document.getElementById('saveBtn');
 let cachedMascotImg = null;
 
@@ -1422,37 +1561,63 @@ function loadMascot() {
 }
 
 function wrapTextLines(ctx, text, maxWidth) {
-  const words = text.split(/\s+/).filter(Boolean);
+  const fits = t => ctx.measureText(t).width <= maxWidth;
   const lines = [];
-  let line = '';
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (let w of para.split(/\s+/).filter(Boolean)) {
+      if (fits(line ? line + ' ' + w : w)) { line = line ? line + ' ' + w : w; continue; }
+      if (line) lines.push(line);
+      // A single word wider than the picture gets chopped to fit.
+      while (!fits(w)) {
+        let n = w.length - 1;
+        while (n > 1 && !fits(w.slice(0, n))) n--;
+        lines.push(w.slice(0, n));
+        w = w.slice(n);
+      }
       line = w;
-    } else {
-      line = test;
     }
+    lines.push(line);
   }
-  if (line) lines.push(line);
   return lines;
 }
 
 async function buildShareCanvas() {
-  const text = (output.textContent || '').trim();
+  const text = currentText().trim();
   if (!text) return null;
 
-  const W = 1200, H = 630;
+  const mascot = await loadMascot();
   const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+
+  // Pick a size for the words first: shrink to 32px, then make the picture
+  // taller instead of going smaller.
+  const W = 1200, bodyTop = 210, footerRoom = 80, padX = 60;
+  const bodyFont = px => `500 ${px}px "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive`;
+  const room = 630 - bodyTop - footerRoom;
+  let fontSize = 60;
+  let lines;
+  do {
+    fontSize -= 4;
+    ctx.font = bodyFont(fontSize);
+    lines = wrapTextLines(ctx, text, W - 2 * padX);
+  } while (lines.length * fontSize * 1.30 > room && fontSize > 32);
+  const lineHeight = fontSize * 1.30;
+  // iPhones refuse very large pictures, so stop at about 280 lines.
+  const maxLines = Math.floor((12000 - bodyTop - footerRoom) / lineHeight);
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    lines[maxLines - 1] += '...';
+  }
+  const blockHeight = lines.length * lineHeight;
+  const H = Math.max(630, Math.ceil(bodyTop + blockHeight + footerRoom));
+  canvas.width = W; canvas.height = H; // this also resets the canvas state
 
   // Background
   ctx.fillStyle = '#1a1a1a';
   ctx.fillRect(0, 0, W, H);
 
   // Mascot disc top-left (cover-fit, matches page header behaviour)
-  const mascot = await loadMascot();
   const discSize = 96, discX = 60, discY = 56;
   ctx.save();
   ctx.beginPath();
@@ -1480,22 +1645,9 @@ async function buildShareCanvas() {
   ctx.fillStyle = '#ffd166';
   ctx.fillText('lator', wordmarkX + shoovWidth, wordmarkY);
 
-  // Body text — Comic Sans gold, wrapped
-  const bodyTop = 210, bodyBottom = H - 80, padX = 60;
-  const maxWidth = W - 2 * padX;
-  // Pick font size that comfortably fits — start at 56, shrink if too many lines
-  let fontSize = 56;
-  let lines;
-  while (true) {
-    ctx.font = `500 ${fontSize}px "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive`;
-    lines = wrapTextLines(ctx, text, maxWidth);
-    const needed = lines.length * (fontSize * 1.30);
-    if (needed <= bodyBottom - bodyTop || fontSize <= 28) break;
-    fontSize -= 4;
-  }
-  const lineHeight = fontSize * 1.30;
-  const blockHeight = lines.length * lineHeight;
-  let y = bodyTop + Math.max(0, ((bodyBottom - bodyTop) - blockHeight) / 2);
+  // Body text — Comic Sans gold, centred when it fits the standard picture
+  ctx.font = bodyFont(fontSize);
+  let y = bodyTop + Math.max(0, (H - bodyTop - footerRoom - blockHeight) / 2);
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#ffd166';
   for (const line of lines) {
@@ -1504,7 +1656,7 @@ async function buildShareCanvas() {
   }
 
   // Watermark
-  ctx.fillStyle = '#777777';
+  ctx.fillStyle = '#8f8f8f';
   ctx.font = '400 22px ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('bookhockeys.com/shoovlator', padX, H - 32);
@@ -1537,26 +1689,51 @@ saveBtn.addEventListener('click', async () => {
   }
 });
 
-// Share-by-URL: reads `#text=...&dir=...` on load, builds the same on click.
+// Share-by-URL. The link carries the typed text AND the finished result, so
+// whoever opens it sees the same joke instead of a fresh roll. Links made
+// before v0.7.2 have no result in them and still roll a new one.
 function parseHash() {
-  const h = window.location.hash.replace(/^#/, '');
-  if (!h) return null;
-  const p = new URLSearchParams(h);
+  const p = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const text = p.get('text');
-  if (text === null) return null;
-  return { text, dir: p.get('dir') === 'reverse' ? 'reverse' : 'forward' };
+  if (!text) return null;
+  const out = p.get('out');
+  return {
+    text,
+    dir: p.get('dir') === 'reverse' ? 'reverse' : 'forward',
+    segs: out ? unpackSegments(out) : null,
+  };
+}
+
+function shareUrl() {
+  const url = new URL(window.location.href);
+  const p = new URLSearchParams();
+  const segs = currentSegments();
+  if (input.value) {
+    p.set('text', input.value);
+    if (direction === 'reverse') p.set('dir', 'reverse');
+    else p.set('out', packSegments(segs));
+    // Chat apps drop a full stop at the end of a link; this ends it safely.
+    p.set('v', '1');
+  }
+  url.hash = p.toString();
+  return url.toString();
+}
+
+function openFromHash() {
+  const shared = parseHash();
+  if (!shared) return false;
+  input.value = shared.text;
+  direction = shared.dir;
+  applyDirection();
+  if (shared.segs && direction === 'forward') show(shared.segs, true);
+  else render(true);
+  return true;
 }
 
 shareBtn.addEventListener('click', async () => {
-  const url = new URL(window.location.href);
-  const p = new URLSearchParams();
-  if (input.value) p.set('text', input.value);
-  if (direction === 'reverse') p.set('dir', 'reverse');
-  url.hash = p.toString();
-  const link = url.toString();
   const orig = shareBtn.textContent;
   try {
-    await navigator.clipboard.writeText(link);
+    await navigator.clipboard.writeText(shareUrl());
     shareBtn.textContent = 'Link copied!';
   } catch (e) {
     shareBtn.textContent = 'Could not copy';
@@ -1564,14 +1741,17 @@ shareBtn.addEventListener('click', async () => {
   setTimeout(() => { shareBtn.textContent = orig; }, 1400);
 });
 
+// A second shared link pasted into the same tab only changes the hash.
+window.addEventListener('hashchange', openFromHash);
+
 intensityLbl.textContent = `${intensityEl.value}%`;
 
 // ---------------------------------------------------------------------------
 // Add to Home Screen. Android/Chrome exposes beforeinstallprompt, so the
 // button fires the real native install sheet. iOS Safari has NO install API,
 // so there the same button just reveals the manual Share-sheet instructions.
-// The row only appears when the page can actually be installed, and hides
-// itself once installed (never a blocking first-visit prompt).
+// Phones and tablets only. Desktop Chrome and Edge fire the same event, so the
+// event on its own does not mean this is a phone.
 // ---------------------------------------------------------------------------
 const installRow = document.getElementById('installRow');
 const installBtn = document.getElementById('installBtn');
@@ -1584,9 +1764,12 @@ const isIOS = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
 
+const isPhoneOrTablet = () => isIOS() || /android/i.test(navigator.userAgent);
+
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
+  if (!isPhoneOrTablet()) return;
   e.preventDefault();
   deferredPrompt = e;
   if (!isStandalone()) installRow.hidden = false;
@@ -1600,12 +1783,13 @@ window.addEventListener('appinstalled', () => {
 installBtn.addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
+    await deferredPrompt.userChoice;
+    // Each prompt works once. Chrome sends a new event if it can be offered again.
     deferredPrompt = null;
-    if (choice.outcome === 'accepted') installRow.hidden = true;
+    installRow.hidden = true;
     return;
   }
-  // iOS (or any browser without the install API): toggle the manual steps.
+  // iPhone / iPad: toggle the manual steps.
   const show = iosHelp.hidden;
   iosHelp.hidden = !show;
   installBtn.setAttribute('aria-expanded', String(show));
@@ -1614,13 +1798,8 @@ installBtn.addEventListener('click', async () => {
 // iOS Safari never fires beforeinstallprompt, so surface the button directly.
 if (!isStandalone() && isIOS()) installRow.hidden = false;
 
-const hashState = parseHash();
-if (hashState && hashState.text) {
-  input.value = hashState.text;
-  if (hashState.dir === 'reverse') direction = 'reverse';
-}
 applyDirection();
-render(!!(hashState && hashState.text));
+if (!openFromHash()) render();
 </script>
 </body>
 </html>
