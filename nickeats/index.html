@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nick Eats v0.8.0</title>
+<meta name="description" content="Two quick eating games starring Nick White: 45 seconds of soup, 30 seconds of banana bread.">
+<meta name="app-version" content="0.8.0">
+<meta name="theme-color" content="#0d3438">
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nick Eats">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nick Eats">
+<meta property="og:description" content="Two quick eating games starring Nick White: 45 seconds of soup, 30 seconds of banana bread.">
+<meta property="og:url" content="https://bookhockeys.com/nickeats/">
+<meta property="og:image" content="https://bookhockeys.com/nickeats/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art of Nick White eating soup beside the Nick Eats logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nick Eats">
+<meta name="twitter:description" content="Two quick eating games starring Nick White: 45 seconds of soup, 30 seconds of banana bread.">
+<meta name="twitter:image" content="https://bookhockeys.com/nickeats/share.png">
+  <script type="module" crossorigin src="./assets/index-DKFMxqHH.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DI-cJ9Sn.css">
+</head>
+<body>
+<div id="safe"></div>
+<h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Nick Eats</h1>
+<canvas id="screen" role="img" aria-label="The game. Move the spoon with the mouse, a finger or the arrow keys. Scoop with a click, a tap or Space."></canvas>
+<div id="tube"></div>
+<div id="loading" role="status"><img src="./assets/logo-CZsFubOq.png" width="480" height="192" alt="">SETTING THE TABLE<span><i></i></span></div>
+<p id="toast" class="notice" role="status" hidden></p>
+<p id="trouble" class="notice" role="alert" hidden>Some pictures did not load. You can still play, or reload the page.</p>
+<button id="pause-button" data-act="pause" aria-label="Pause" title="Pause (P)" hidden></button>
+
+<nav id="title" class="panel" hidden aria-label="Choose a game">
+  <button class="start" data-act="start" data-game="soup" data-first><span><b>SOUP RUSH</b><i id="soup-long"></i></span></button>
+  <button class="start" data-act="start" data-game="bread"><span><b>BANANA BREAD</b><i id="bread-long"></i></span></button>
+  <p id="played">PICK A GAME</p>
+  <div class="small">
+    <button data-act="open" data-panel="how">HOW TO PLAY</button>
+    <button data-act="open" data-panel="scores">HIGH SCORES</button>
+    <button data-act="open" data-panel="options">OPTIONS</button>
+    <button data-act="open" data-panel="credits" data-solo>CREDITS</button>
+    <button data-act="open" data-panel="duel" data-duel>HEAD TO HEAD</button>
+    <button data-act="toggle" data-key="muted" title="Sound on or off (M)">SOUND <b>ON</b></button>
+    <button data-act="open" data-panel="account" data-kick aria-label="Sign in with Kick">SIGN IN</button>
+  </div>
+  <button id="me" data-act="open" data-panel="account" data-kick hidden><span class="face"><i></i><img alt="" referrerpolicy="no-referrer" hidden></span><span class="name"></span></button>
+  <span class="version" data-version></span>
+</nav>
+
+<section id="how" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="how-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close">X</button>
+  <h2 id="how-h">How to play</h2>
+  <h3>Soup Rush</h3>
+  <p>You have 45 seconds of soup. Feed Nick. Leave the crabs.</p>
+  <ul id="guide"></ul>
+  <p id="combo"></p>
+  <p>A scoop with nothing in it ends your run. So does a crab.</p>
+  <p id="clear"></p>
+  <div><h3>Grandma's banana bread</h3>
+    <p id="round2"></p>
+  </div>
+  <div data-duel><h3>Head to head</h3>
+    <p>Send a friend a link and eat banana bread against each other, live. The most bites wins.</p>
+  </div>
+  <div><h3>Controls</h3>
+    <p>Mouse: move, click to scoop.</p>
+    <p>Touch: tap food, or drag to aim and let go.</p>
+    <p>Keys: arrows or WASD, Space to scoop, P to pause, M for sound, F for full screen.</p>
+    <p>Gamepad: stick or pad, A to scoop, Start to pause.</p>
+  </div>
+  <div class="buttons"><button class="main" data-act="back" data-first>BACK</button></div>
+</div></section>
+
+<section id="scores" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="scores-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close">X</button>
+  <h2 id="scores-h">High scores</h2>
+  <div class="pair">
+    <button data-act="table" data-of="soup">Soup</button>
+    <button data-act="table" data-of="bread">Bread</button>
+  </div>
+  <div class="pair three" data-kick>
+    <button data-act="table" data-when="device">This device</button>
+    <button data-act="table" data-when="week">This week</button>
+    <button data-act="table" data-when="all">All time</button>
+  </div>
+  <ol id="score-list" aria-live="polite"></ol>
+  <p id="score-note" class="mid"></p>
+  <div class="buttons"><button class="main" data-act="back" data-first>BACK</button></div>
+</div></section>
+
+<section id="options" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="options-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close">X</button>
+  <h2 id="options-h">Options</h2>
+  <div><h3>Camera</h3><div class="pair">
+    <button data-act="camera" data-value="split" data-first>Side by side</button>
+    <button data-act="camera" data-value="classic">Classic cuts</button>
+  </div></div>
+  <div><h3>Volume</h3>
+    <label class="slider">Overall<input type="range" name="master" min="0" max="100"></label>
+    <label class="slider">Music<input type="range" name="music" min="0" max="100"></label>
+    <label class="slider">Effects<input type="range" name="effects" min="0" max="100"></label>
+    <label class="slider">Nick<input type="range" name="voice" min="0" max="100"></label>
+  </div>
+  <div class="buttons toggles">
+    <button class="toggle" data-act="toggle" data-key="muted">Sound <b>ON</b></button>
+    <button class="toggle" data-act="toggle" data-key="musicMuted">Music <b>ON</b></button>
+    <button class="toggle" data-act="toggle" data-key="scanlines">Scanlines <b>ON</b></button>
+    <button class="toggle" data-act="toggle" data-key="crt">Old TV edges <b>OFF</b></button>
+    <button class="toggle" data-act="toggle" data-key="shake">Screen shake <b>ON</b></button>
+    <button class="toggle" data-act="toggle" data-key="calm">Less motion <b>OFF</b></button>
+  </div>
+  <div class="buttons"><button data-act="fullscreen">FULL SCREEN</button><button data-act="open" data-panel="credits" data-duel>CREDITS</button><button class="main" data-act="back">BACK</button></div>
+</div></section>
+
+<section id="duel" class="panel cover" data-duel hidden role="dialog" aria-modal="true" aria-labelledby="duel-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close and leave the contest">X</button>
+  <h2 id="duel-h"></h2>
+  <p id="duel-note" class="mid" role="status"></p>
+  <div id="duel-start">
+    <p>Two players, two devices, 30 seconds of banana bread. The most bites wins.</p>
+    <p id="duel-as"></p>
+    <div class="buttons"><button class="main" data-act="duel-new" data-first>START A CONTEST</button></div>
+    <form id="duel-join" autocomplete="off">
+      <label for="duel-code">Got a code from a friend?</label>
+      <div class="pair"><input id="duel-code" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>JOIN</button></div>
+    </form>
+  </div>
+  <div id="duel-room">
+    <p id="duel-letters"></p>
+    <ul id="duel-seats"></ul>
+    <div class="buttons">
+      <button class="main" data-act="duel-ready" data-first></button>
+      <button data-act="duel-send" data-first>SEND THE LINK</button>
+    </div>
+  </div>
+  <div class="buttons"><button data-act="back"></button></div>
+</div></section>
+
+<section id="leave" class="panel cover" data-duel hidden role="dialog" aria-modal="true" aria-labelledby="leave-h"><div class="sheet">
+  <h2 id="leave-h">The clock is running</h2>
+  <p class="mid">A contest cannot be paused. If you leave, your rival wins.</p>
+  <div class="buttons">
+    <button class="main" data-act="resume" data-first>KEEP EATING</button>
+    <button data-act="duel-leave">LEAVE THE CONTEST</button>
+  </div>
+</div></section>
+
+<section id="credits" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="credits-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close">X</button>
+  <h2 id="credits-h">Credits</h2>
+  <p class="mid">Starring Nick White, as a man with a spoon.</p>
+  <p class="mid">The soup, crabs, music and most sounds were made for this game.</p>
+  <p class="mid">Nick's voice, the slaps and the splats: backtobikinibottom, used with permission.</p>
+  <p class="mid">Lettering: Press Start 2P by CodeMan38, SIL Open Font License.</p>
+  <p class="mid" data-kick>Finished games are counted with a random number made on your device. It holds no name and our server forgets it about a day later.</p>
+  <p class="mid">This is a comedy. Nobody finished 40 bowls of chowder.</p>
+  <p class="mid" data-version></p>
+  <div class="buttons"><button class="main" data-act="back" data-first>BACK</button></div>
+</div></section>
+
+<section id="account" class="panel cover" data-kick hidden role="dialog" aria-modal="true" aria-labelledby="account-h"><div class="sheet">
+  <button class="x" data-act="back" aria-label="Close">X</button>
+  <h2 id="account-h">Sign in with Kick</h2>
+  <p id="account-note" class="mid" role="status"></p>
+  <div id="guest">
+    <p>Put your scores on the shared tables. You can always play without it.</p>
+    <p>Kick will ask you to approve Moddeck. That is our sign-in, shared with our other sites.</p>
+    <p>We keep your Kick name, your Kick user number and your best scores. We cannot post or chat as you. Your picture is shown only to you.</p>
+    <div class="buttons"><button class="main" data-act="sign-in" data-first>SIGN IN WITH KICK</button></div>
+  </div>
+  <div id="member" class="buttons">
+    <button class="main" data-act="open" data-panel="scores" data-table="week" data-first>SEE THE TABLES</button>
+    <button data-act="sign-out">SIGN OUT</button>
+    <button data-act="forget">DELETE MY SHARED SCORES</button>
+  </div>
+  <div class="buttons"><button data-act="back">BACK</button></div>
+</div></section>
+
+<section id="pause" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="pause-h"><div class="sheet">
+  <h2 id="pause-h">Paused</h2>
+  <p class="mid">The soup is getting cold.</p>
+  <div class="buttons">
+    <button class="main" data-act="resume" data-first>KEEP EATING</button>
+    <button data-act="open" data-panel="how">HOW TO PLAY</button>
+    <button data-act="open" data-panel="options">OPTIONS</button>
+    <button data-act="start">START OVER</button>
+    <button data-act="home">LEAVE THE TABLE</button>
+  </div>
+</div></section>
+
+<section id="results" class="panel cover" hidden role="dialog" aria-modal="true" aria-labelledby="bill-title"><div class="sheet">
+  <h2 id="bill-title"></h2>
+  <p id="bill-note" class="mid"></p>
+  <ul id="bill"></ul>
+  <p class="total"><span>TOTAL</span><span id="total"></span></p>
+  <p id="rival" class="mid"></p>
+  <p id="streak" class="mid"></p>
+  <div id="shared" class="buttons" data-kick hidden><p class="mid" role="status"></p><button data-act="share"></button></div>
+  <div class="buttons">
+    <button class="main" data-act="start" data-first>SECONDS, PLEASE</button>
+    <div class="pair">
+      <button data-act="open" data-panel="scores">HIGH SCORES</button>
+      <button data-act="dare" hidden>DARE A FRIEND</button>
+    </div>
+    <button data-act="home">MAIN MENU</button>
+  </div>
+</div></section>
+</body>
+</html>
