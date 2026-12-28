@@ -509,15 +509,20 @@ const TAILS_WEIGHTS = {
   'than usual ones':   2
 };
 
-function pickTail() {
+// `sentence` is what the tail gets glued onto. If it already has a "than", the
+// "than ..." tails are skipped so we never print "than others than most".
+function pickTail(sentence) {
+  const pool = /\bthan\b/i.test(sentence)
+    ? TAILS.filter(t => !t.startsWith('than '))
+    : TAILS;
   let total = 0;
-  for (const t of TAILS) total += (TAILS_WEIGHTS[t] || 2);
+  for (const t of pool) total += (TAILS_WEIGHTS[t] || 2);
   let r = Math.random() * total;
-  for (const t of TAILS) {
+  for (const t of pool) {
     r -= (TAILS_WEIGHTS[t] || 2);
     if (r <= 0) return t;
   }
-  return TAILS[0];
+  return pool[0];
 }
 
 // Shoovy redundancy-tails. When the sentence already mentions thinking, he
@@ -766,13 +771,22 @@ function renderMarked(s) {
   return out;
 }
 
+// Runs `fn` on each sentence and puts the original spacing back between them,
+// so line breaks and blank lines come out the way they went in. A line break
+// also ends a sentence, for text typed without full stops.
+function mapSentences(text, fn) {
+  return text
+    .split(/((?<=[.!?])\s+|\s*\n\s*)/)
+    .map((part, k) => (k % 2 ? part : fn(part)))
+    .join('');
+}
+
 function shoovlate(text, intensity) {
   if (!text || !text.trim()) return '';
   // Reset per call so the wrap map doesn't grow unboundedly across renders.
   wrapState.counter = 0;
   wrapState.map.clear();
-  const parts = text.split(/(?<=[.!?])\s+/);
-  return parts.map(p => shoovlateSentence(p, intensity)).join(' ');
+  return mapSentences(text, p => shoovlateSentence(p, intensity));
 }
 
 function shoovlateSentence(s, i) {
@@ -934,14 +948,12 @@ function shoovlateSentence(s, i) {
   // 8) clause tail before terminal punctuation (tail is inserted from nothing).
   // If the sentence already mentions thinking, sometimes use a tautological
   // think-tail in place of a regular tail — never both.
-  const useThinkTail = THINK_TRIGGER.test(s) && maybe(0.45);
-  const tailPicker = useThinkTail ? () => pick(THINK_TAILS) : pickTail;
-  s = s.replace(/([.!?])\s*$/, (m, punct) => {
-    if (!maybe(0.35 + i * 0.40)) return m;
-    return ` ${wrap('', tailPicker())}${punct}`;
-  });
-  if (!/[.!?]\s*$/.test(s) && s.trim() && maybe(0.25 + i * 0.35)) {
-    s = `${s.replace(/\s+$/, '')} ${wrap('', tailPicker())}`;
+  // Rate: 25% of sentences at the default 65% (10% at 0, 33% at 100). It was
+  // over 60%, which buried the words he actually says.
+  if (s.trim() && maybe(0.10 + i * 0.23)) {
+    const useThinkTail = THINK_TRIGGER.test(s) && maybe(0.45);
+    const tail = wrap('', useThinkTail ? pick(THINK_TAILS) : pickTail(s));
+    s = s.replace(/([.!?]*)\s*$/, (m, punct) => ` ${tail}${punct}`);
   }
 
   // 9) Stutter passes (mutually exclusive — at most one per sentence).
@@ -1039,6 +1051,21 @@ function maybeInjectPrefix(s, i) {
   return s;
 }
 
+// Words in front of "donut" / "fastest" that mean it is the real word.
+const BEFORE_REAL_DONUT =
+  'a|an|the|my|your|his|her|our|their|this|another|every|each|glazed|jelly|chocolate|dozen';
+const BEFORE_REAL_FASTEST = "the|my|your|his|her|our|their|its|\\w+['’]s";
+
+// Comparing words. With one of these in the sentence, a closing "than others"
+// or "than most" is ordinary English and the reverse pass leaves it alone.
+const COMPARING_WORD = new RegExp('\\b(?:' + [
+  'more','less','fewer','better','worse','faster','slower','quicker','bigger','smaller','larger',
+  'taller','shorter','longer','older','younger','newer','higher','lower','louder','quieter',
+  'harder','easier','cheaper','smarter','dumber','stronger','weaker','richer','poorer','nicer',
+  'funnier','happier','sadder','cooler','hotter','colder','warmer','earlier','later','sooner',
+  'closer','farther','further','deeper','wider','heavier','lighter','cleaner','brighter','rather'
+].join('|') + ')\\b', 'i');
+
 // ===========================================================================
 // Reverse pass: best-effort Shoovy -> English.
 // Lossy by nature (forward is probabilistic + many-to-one) — undoes the
@@ -1048,8 +1075,7 @@ function maybeInjectPrefix(s, i) {
 
 function deshoovlate(text) {
   if (!text || !text.trim()) return '';
-  const parts = text.split(/(?<=[.!?])\s+/);
-  return parts.map(deshoovlateSentence).join(' ');
+  return mapSentences(text, deshoovlateSentence);
 }
 
 function deshoovlateSentence(s) {
@@ -1068,9 +1094,11 @@ function deshoovlateSentence(s) {
 
   // 0a-2) Undo whole-word repetition stutters. Triple is rare in English so
   // always safe to collapse; double we restrict to 4+ letter words to leave
-  // legitimate "had had" / "is is" / "the the" alone.
-  s = s.replace(/\b(\w+)\s+\1\s+\1\b/gi, '$1');
-  s = s.replace(/\b(\w{4,})\s+\1\b/gi, '$1');
+  // legitimate "had had" / "is is" / "the the" alone. The first word of a
+  // sentence is the exception: doubled there ("He He has"), it is a stutter.
+  s = s.replace(/\b([\w']+)\s+\1\s+\1\b/gi, '$1');
+  s = s.replace(/^(\s*)([\w']+)\s+\2\b/i, '$1$2');
+  s = s.replace(/\b([\w']{4,})\s+\1\b/gi, '$1');
 
   // 0b) "I dunno" -> "I don't know"
   s = s.replace(/\bi\s+dunno\b/gi, m => caseMatch("I don't know", m));
@@ -1150,8 +1178,15 @@ function deshoovlateSentence(s) {
 
   // 1) Shoovy-isms — distinct enough to reverse confidently.
   s = s.replace(/\bdough knot\b/gi, m => caseMatch('do not', m));
-  s = s.replace(/\bdonut\b/gi,      m => caseMatch("don't",  m));
-  s = s.replace(/\bfastest\b/gi,    m => caseMatch('faster', m));
+  // "a donut", "donut shop" and "the fastest" are the real words, so they stay.
+  s = s.replace(
+    new RegExp(`(?<!\\b(?:${BEFORE_REAL_DONUT})\\s+)\\bdonut\\b(?!\\s+(?:shops?|stores?|holes?|box|truck)\\b)`, 'gi'),
+    m => caseMatch("don't", m)
+  );
+  s = s.replace(
+    new RegExp(`(?<!\\b(?:${BEFORE_REAL_FASTEST})\\s+)\\bfastest\\b`, 'gi'),
+    m => caseMatch('faster', m)
+  );
   s = s.replace(/\bswiftly\b/gi,    m => caseMatch('quickly', m));
 
   // 2) Adjective boost reverse — these are long, distinctive phrases. They
@@ -1200,14 +1235,12 @@ function deshoovlateSentence(s) {
 
   // 9) Tail removal — strip one or more trailing tails before terminal punct.
   // Includes the THINK_TAILS so tautological codas come off too.
-  const ALL_TAILS = TAILS.concat([
-    'when I was thinking about it',
-    'when I was thinking about that',
-    'while I was thinking about it',
-    'while I was thinking',
-    'as I was thinking about it'
-  ]);
-  const tailAlt = ALL_TAILS.map(escapeRe).join('|');
+  // "than others" / "than most" stay when they finish a real comparison, unless
+  // there is an earlier "than" in the sentence already doing that job.
+  const realComparison = COMPARING_WORD.test(s) && (s.match(/\bthan\b/gi) || []).length === 1;
+  const tailAlt = TAILS.concat(THINK_TAILS)
+    .filter(t => !(realComparison && (t === 'than others' || t === 'than most')))
+    .map(escapeRe).join('|');
   s = s.replace(new RegExp('(?:\\s+(?:' + tailAlt + '))+\\s*([.!?])', 'gi'), '$1');
   s = s.replace(new RegExp('(?:\\s+(?:' + tailAlt + '))+\\s*$', 'gi'), '');
 
