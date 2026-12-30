@@ -17,7 +17,11 @@
   "domain": "aol.com",
   "outlet": "AOL.com",
   "sourceId": "aol",
-  "trust": 3
+  "trust": 3,
+  "alsoDomains": [
+   "aol.ca"
+  ],
+  "alsoIn": 1
  },
  {
   "fetched": "2026-12-28T16:44:51Z",
