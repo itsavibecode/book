@@ -19,6 +19,10 @@ link, approve or reject it, then add the approved ones with the command above.
 
 ## Changelog
 
+### v0.1.4 (2026-12-31)
+- Took down Every Bank at Once because its temporary link stopped working. It can come
+  back once GaryDavid has a new address.
+
 ### v0.1.3 (2026-12-31)
 - Added Stream Fighter 2D by BlackAssDave, so the list has another streamer-made game.
 
