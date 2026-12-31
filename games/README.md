@@ -19,6 +19,9 @@ link, approve or reject it, then add the approved ones with the command above.
 
 ## Changelog
 
+### v0.1.3 (2026-12-31)
+- Added Stream Fighter 2D by BlackAssDave, so the list has another streamer-made game.
+
 ### v0.1.2 (2026-12-27)
 - Added Every Bank at Once by GaryDavid. Its link is a temporary Cloudflare tunnel,
   so it needs replacing in `games.json` whenever the game moves to a new address.

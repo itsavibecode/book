@@ -49,6 +49,16 @@
       "img": "img/every-bank-at-once.webp",
       "adult": false,
       "added": "2026-12-27"
+    },
+    {
+      "id": "stream-fighter-2d",
+      "title": "Stream Fighter 2D",
+      "url": "https://stream-fighter-2d.blackdavenyc.workers.dev/",
+      "creator": "BlackAssDave",
+      "about": "Retro arcade fighting with streamers as the fighters. Pick from 13, choose a stage like Kick Headquarters or Mold Mansion, and play arcade, versus or tag team.",
+      "img": "img/stream-fighter-2d.webp",
+      "adult": false,
+      "added": "2026-12-31"
     }
   ]
 }
