@@ -1,6 +1,6 @@
 # Sleep Thief
 
-Version 0.1.1
+Version 0.1.2
 
 A moving-day game: drive the truck, park it, and get seven twin mattresses out of seven difficult buildings. Needs a keyboard.
 
