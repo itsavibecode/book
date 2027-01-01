@@ -1,6 +1,6 @@
 # Gravity Golf
 
-Version 0.9.0
+Version 0.10.0
 
 Mini golf in space at https://bookhockeys.com/games/gravity-golf/. Pull back, let go, and bend
 your shot around the planets into the cup. Ten holes, three difficulty levels. Scores stay in
