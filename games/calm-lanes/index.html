@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="soft">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calm Lanes v0.1.0: bowling at your own pace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="app-version" content="0.1.0" />
+    <meta name="description" content="A calm, predictable bowling game you can adjust. No timer and no losing. Play ten frames, paint the lane, or just keep rolling." />
+    <meta name="theme-color" content="#dfe5dc" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Calm Lanes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BookHockeys" />
+    <meta property="og:title" content="Calm Lanes" />
+    <meta property="og:description" content="Bowling at your own pace. No timer and no losing, with sound, movement and colour you can adjust." />
+    <meta property="og:url" content="https://bookhockeys.com/games/calm-lanes/" />
+    <meta property="og:image" content="https://bookhockeys.com/games/calm-lanes/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ten colourful bowling pins under nested arches at the end of a pale lane" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Calm Lanes" />
+    <meta name="twitter:description" content="Bowling at your own pace. No timer and no losing, with sound, movement and colour you can adjust." />
+    <meta name="twitter:image" content="https://bookhockeys.com/games/calm-lanes/og.png" />
+    <script type="module" crossorigin src="./assets/index-BnKve_bS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DrJwpbDh.css">
+  <link rel="canonical" href="https://bookhockeys.com/games/calm-lanes/" />
+<!-- Analytics: per-device opt-out first (?ga=off / ?ga=on, remembered in
+     localStorage), then Google Consent Mode v2 defaults, then GA4. The
+     consent decision shares the site-wide `greenline-consent` key. -->
+<script>
+(function () {
+  var GA_ID = 'G-DYME377V2S';
+  var OPT_KEY = 'calm_lanes_ga_optout';
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('ga') === 'off') localStorage.setItem(OPT_KEY, '1');
+    if (p.get('ga') === 'on') localStorage.removeItem(OPT_KEY);
+  } catch (e) {}
+  var optedOut = false;
+  try { optedOut = localStorage.getItem(OPT_KEY) === '1'; } catch (e) {}
+  window['ga-disable-' + GA_ID] = optedOut;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  if (optedOut) return;
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  // EU/EEA/UK/CH by browser timezone: no IP lookup, errs toward not counting.
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var euExtras = ['Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+    'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'];
+  var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+  var saved = null;
+  try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+  if (saved === 'granted' || (saved !== 'denied' && !likelyEU)) {
+    gtag('consent', 'update', { 'analytics_storage': 'granted' });
+  }
+
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+</head>
+  <body>
+    <canvas id="stage" tabindex="0" aria-label="Bowling lane. Left and right arrows move the ball, Space rolls it. More keys are listed under How to throw on the start screen."></canvas>
+
+    <header id="hud" hidden>
+      <div class="where">
+        <p id="mode-name"></p>
+        <p id="tally"></p>
+      </div>
+      <div class="tools">
+        <button id="action"></button>
+        <button id="open-settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>
+          Settings
+        </button>
+        <button id="open-menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+          Menu
+        </button>
+      </div>
+      <ol id="sheet" aria-label="Score sheet" hidden></ol>
+    </header>
+
+    <footer id="foot" hidden>
+      <p id="status" role="status"></p>
+      <button id="go" class="primary"></button>
+    </footer>
+
+    <main id="menu">
+      <h1>Calm Lanes</h1>
+      <p class="lead" id="lead">Setting up the lane.</p>
+      <div class="modes">
+        <button data-mode="classic" disabled>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g class="p4"><circle cx="9" cy="10" r="4" /><circle cx="19" cy="10" r="4" /><circle cx="29" cy="10" r="4" /><circle cx="39" cy="10" r="4" /></g><g class="p3"><circle cx="14" cy="19.5" r="4" /><circle cx="24" cy="19.5" r="4" /><circle cx="34" cy="19.5" r="4" /></g><g class="p2"><circle cx="19" cy="29" r="4" /><circle cx="29" cy="29" r="4" /></g><circle class="p1" cx="24" cy="38.5" r="4" /></svg>
+          <span><b>Classic</b> Ten frames with a small score sheet you can hide.</span>
+        </button>
+        <button data-mode="paint" disabled>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path class="p4" d="M14 6c5-3 9 1 13 0s9-2 12 3-2 8-1 12 5 7 1 11-8 0-12 2-7 7-12 4-1-8-4-12-8-5-7-11 6-6 10-9z" /><circle class="p1" cx="10" cy="40" r="4.5" /><circle class="p2" cx="41" cy="41" r="3.2" /><circle class="p3" cx="22" cy="20" r="6" /></svg>
+          <span><b>Paint Bowl</b> The ball leaves a trail and pins burst into paint. No score.</span>
+        </button>
+        <button data-mode="endless" disabled>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path class="loop" d="M24 24c-4-6-7-9-11-9a9 9 0 0 0 0 18c4 0 7-3 11-9s7-9 11-9a9 9 0 0 1 0 18c-4 0-7-3-11-9z" /><circle class="p1" cx="35" cy="15" r="5" /></svg>
+          <span><b>Endless Lane</b> The pins come straight back. Roll for as long as you like.</span>
+        </button>
+      </div>
+      <button id="menu-settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>
+        Settings
+      </button>
+      <details>
+        <summary>How to throw</summary>
+        <ul>
+          <li><b>Swipe:</b> press near the ball, slide left or right to move it, then swipe forward and let go. A faster swipe rolls a faster ball. A curved swipe bends it.</li>
+          <li><b>Change your mind:</b> stop moving before you let go and nothing is thrown.</li>
+          <li><b>Button:</b> the Roll button sends the ball along the dotted line.</li>
+          <li><b>Easy throw:</b> turn it on in settings and one tap rolls a straight ball.</li>
+          <li><b>Keyboard:</b> <kbd>Left</kbd> <kbd>Right</kbd> move, <kbd>Up</kbd> <kbd>Down</kbd> speed, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>Q</kbd> <kbd>E</kbd> bend, <kbd>Space</kbd> roll, <kbd>S</kbd> skip ahead.</li>
+        </ul>
+      </details>
+      <p class="fine">Version 0.1.0</p>
+    </main>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form method="dialog">
+        <div class="bar">
+          <h2 id="settings-title">Settings</h2>
+          <button class="close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        </div>
+        <div class="scroll">
+          <p class="note">Changes happen straight away and are remembered on this device.</p>
+          <div class="field">
+            <label for="sound">Sound</label><output for="sound" id="sound-out"></output>
+            <input id="sound" type="range" min="0" max="100" step="5" aria-describedby="sound-help" />
+            <p id="sound-help">The rolling ball, the pins and the chime. Zero is silent.</p>
+          </div>
+          <div class="field">
+            <label for="music">Music</label><output for="music" id="music-out"></output>
+            <input id="music" type="range" min="0" max="100" step="5" aria-describedby="music-help" />
+            <p id="music-help">Slow, quiet notes in the background. Starts at zero.</p>
+          </div>
+          <fieldset>
+            <legend>Movement</legend>
+            <p>Reduced stops flying paint and growing pins. The ball and pins still roll and fall.</p>
+            <div class="choices">
+              <label><input type="radio" name="motion" value="full" /> Full</label>
+              <label><input type="radio" name="motion" value="reduced" /> Reduced</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Colours</legend>
+            <p>Soft is pale and quiet. Vivid is deep and rich.</p>
+            <div class="choices">
+              <label><input type="radio" name="theme" value="soft" /> Soft</label>
+              <label><input type="radio" name="theme" value="vivid" /> Vivid</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>When all ten pins fall</legend>
+            <p id="cheer-help"></p>
+            <div class="choices">
+              <label><input type="radio" name="cheer" value="quiet" /> Quiet</label>
+              <label><input type="radio" name="cheer" value="gentle" /> Gentle</label>
+              <label><input type="radio" name="cheer" value="cheerful" /> Cheerful</label>
+            </div>
+          </fieldset>
+          <label class="switch"><input id="bumpers" type="checkbox" /><span><b>Bumpers</b> Rails keep the ball out of the gutters.</span></label>
+          <label class="switch"><input id="easy" type="checkbox" /><span><b>Easy throw</b> One tap rolls a straight, medium ball. It lines itself up with the pins.</span></label>
+          <label class="switch"><input id="show-sheet" type="checkbox" /><span><b>Score sheet</b> Shows the ten frames in Classic.</span></label>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="picture" aria-labelledby="picture-title">
+      <div class="bar">
+        <h2 id="picture-title">Your painted lane</h2>
+        <button class="close" id="picture-close" aria-label="Close picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+      </div>
+      <p id="picture-note"></p>
+      <img id="picture-image" alt="Your painted lane seen from above" hidden />
+      <div class="row">
+        <a id="picture-save" class="button primary" download="calm-lanes-painting.png">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+          Save picture
+        </a>
+        <button id="picture-keep">Keep painting</button>
+        <button id="picture-new">Start a clean lane</button>
+      </div>
+    </dialog>
+
+  </body>
+</html>
