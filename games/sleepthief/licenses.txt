@@ -155,3 +155,8 @@ carry/CarryCurve, pick/Mid. `bake.mjs` retargets them to our own character and w
 `public/motion.json`.
 
 Only motion data is used. The Ajian character, its likeness and its files are not part of this project.
+
+# Weather data
+
+When a player picks weather that matches outside, the report comes from Open-Meteo.com
+(https://open-meteo.com), CC BY 4.0.
