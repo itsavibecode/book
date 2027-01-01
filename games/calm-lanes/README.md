@@ -1,6 +1,6 @@
 # Calm Lanes
 
-Version 0.1.0
+Version 0.2.0
 
 A calm, predictable bowling game at https://bookhockeys.com/games/calm-lanes/. No timer and no
 losing. Play ten frames, paint the lane, or just keep rolling. Sound, movement and colour can be
