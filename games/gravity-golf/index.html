@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gravity Golf v0.9.0: slingshot mini golf in space</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="app-version" content="0.9.0" />
+    <meta name="description" content="Ten holes of mini golf in space. Pull back, let go, and bend your shot around the planets into the cup." />
+    <meta name="theme-color" content="#0a0f16" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Gravity Golf" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BookHockeys" />
+    <meta property="og:title" content="Gravity Golf" />
+    <meta property="og:description" content="Ten holes of mini golf in space. Bend your shot around the planets into the cup." />
+    <meta property="og:url" content="https://bookhockeys.com/games/gravity-golf/" />
+    <meta property="og:image" content="https://bookhockeys.com/games/gravity-golf/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A golf ball curving around a glowing planet toward a flag" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gravity Golf" />
+    <meta name="twitter:description" content="Ten holes of mini golf in space. Bend your shot around the planets into the cup." />
+    <meta name="twitter:image" content="https://bookhockeys.com/games/gravity-golf/og.png" />
+    <script type="module" crossorigin src="./assets/index-C3mKdiMP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-YNaOTcVw.css">
+  <link rel="canonical" href="https://bookhockeys.com/games/gravity-golf/" />
+<!-- Analytics: per-device opt-out first (?ga=off / ?ga=on, remembered in
+     localStorage), then Google Consent Mode v2 defaults, then GA4. The
+     consent decision shares the site-wide `greenline-consent` key. -->
+<script>
+(function () {
+  var GA_ID = 'G-DYME377V2S';
+  var OPT_KEY = 'gravity_golf_ga_optout';
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('ga') === 'off') localStorage.setItem(OPT_KEY, '1');
+    if (p.get('ga') === 'on') localStorage.removeItem(OPT_KEY);
+  } catch (e) {}
+  var optedOut = false;
+  try { optedOut = localStorage.getItem(OPT_KEY) === '1'; } catch (e) {}
+  window['ga-disable-' + GA_ID] = optedOut;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  if (optedOut) return;
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  // EU/EEA/UK/CH by browser timezone: no IP lookup, errs toward not counting.
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var euExtras = ['Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+    'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'];
+  var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+  var saved = null;
+  try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+  if (saved === 'granted' || (saved !== 'denied' && !likelyEU)) {
+    gtag('consent', 'update', { 'analytics_storage': 'granted' });
+  }
+
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+</head>
+  <body>
+    <canvas id="stage" tabindex="0" aria-label="Golf course. Left and right arrows aim, up and down arrows set power, Space shoots."></canvas>
+
+    <header id="hud" hidden>
+      <div class="where">
+        <p id="hole-name"></p>
+        <p id="hole-score"></p>
+      </div>
+      <div class="tools">
+        <button id="retry" title="Restart this hole (R)" aria-label="Restart this hole">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+          <span>Retry</span>
+        </button>
+        <button id="open-card" title="Scorecard and hole list" aria-label="Scorecard and hole list">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+          <span>Card</span>
+        </button>
+        <button id="view" title="Change view: tilted, 3D or flat (V)" aria-label="Change view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+          <span>View</span>
+        </button>
+        <button id="mute" title="Sound on or off (M)" aria-label="Mute sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><g class="on"><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></g><g class="off"><path d="m22 9-6 6" /><path d="m16 9 6 6" /></g></svg>
+          <span>Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <p id="toast" role="status" aria-live="polite"></p>
+    <p id="hint" hidden></p>
+    <p id="cheer" aria-hidden="true" hidden>Hole in one</p>
+
+    <main id="title">
+      <h1>Gravity Golf</h1>
+      <p class="lead">Ten holes in space. Pull back, let go, and bend your shot around the planets into the cup.</p>
+      <fieldset class="levels">
+        <legend>Difficulty</legend>
+        <div class="choices"></div>
+        <p class="about"></p>
+      </fieldset>
+      <div class="row">
+        <button id="play" class="primary">Tee off</button>
+        <button id="title-card">Scorecard</button>
+      </div>
+      <label class="motion"><input type="checkbox" /> Camera moves and replays</label>
+      <p class="keys">Roll the mouse wheel to tip the course into 3D. Hold it and drag to look around.</p>
+      <p class="fingers">Drag with two fingers to tip the course into 3D and look around.</p>
+      <p class="fine">Version 0.9.0</p>
+    </main>
+
+    <section id="result" aria-label="Hole result" hidden>
+      <div>
+        <h2 id="result-name"></h2>
+        <p id="result-detail"></p>
+      </div>
+      <div class="row">
+        <button id="next" class="primary"></button>
+        <button id="rewatch">Watch replay</button>
+        <button id="again">Retry hole</button>
+      </div>
+    </section>
+
+    <dialog id="card" aria-labelledby="card-title">
+      <h2 id="card-title">Scorecard</h2>
+      <fieldset class="levels">
+        <legend>Difficulty</legend>
+        <div class="choices"></div>
+        <p class="about"></p>
+      </fieldset>
+      <label class="motion"><input type="checkbox" /> Camera moves and replays</label>
+      <p id="card-note"></p>
+      <table>
+        <thead>
+          <tr><th scope="col">Hole</th><th scope="col">Par</th><th scope="col">Round</th><th scope="col">Best</th></tr>
+        </thead>
+        <tbody id="card-rows"></tbody>
+        <tfoot id="card-total"></tfoot>
+      </table>
+      <div class="row">
+        <button id="card-close" class="primary">Close</button>
+        <button id="card-new">New round</button>
+      </div>
+    </dialog>
+
+    <p id="broken" role="alert" hidden>This game needs 3D graphics (WebGL), and this browser has them turned off or does not support them. Try another browser, or turn on hardware acceleration in its settings.</p>
+  </body>
+</html>
