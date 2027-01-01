@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleep Thief v0.1.0</title>
+<meta name="description" content="Drive a moving truck around a toy Manhattan and carry seven twin mattresses out of seven difficult buildings.">
+<meta name="theme-color" content="#1d2230">
+<meta property="og:title" content="Sleep Thief">
+<meta property="og:description" content="Seven addresses. Seven twins. One truck. There's always parking.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bookhockeys.com">
+<meta property="og:url" content="https://bookhockeys.com/games/sleepthief/">
+<meta property="og:image" content="https://bookhockeys.com/games/sleepthief/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A man in sunglasses leans out of a moving truck while a woman shoves a mattress in the back">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sleep Thief">
+<meta name="twitter:description" content="Seven addresses. Seven twins. One truck. There's always parking.">
+<meta name="twitter:image" content="https://bookhockeys.com/games/sleepthief/og.jpg">
+<meta name="apple-mobile-web-app-title" content="Sleep Thief">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="canonical" href="https://bookhockeys.com/games/sleepthief/" />
+<!-- Analytics: per-device opt-out first (?ga=off / ?ga=on, remembered in
+     localStorage), then Google Consent Mode v2 defaults, then GA4. The
+     consent decision shares the site-wide `greenline-consent` key. -->
+<script>
+(function () {
+  var GA_ID = 'G-DYME377V2S';
+  var OPT_KEY = 'sleep_thief_ga_optout';
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('ga') === 'off') localStorage.setItem(OPT_KEY, '1');
+    if (p.get('ga') === 'on') localStorage.removeItem(OPT_KEY);
+  } catch (e) {}
+  var optedOut = false;
+  try { optedOut = localStorage.getItem(OPT_KEY) === '1'; } catch (e) {}
+  window['ga-disable-' + GA_ID] = optedOut;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  if (optedOut) return;
+
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  // EU/EEA/UK/CH by browser timezone: no IP lookup, errs toward not counting.
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var euExtras = ['Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary',
+    'Atlantic/Reykjavik', 'Asia/Nicosia', 'Asia/Famagusta'];
+  var likelyEU = tz.indexOf('Europe/') === 0 || euExtras.indexOf(tz) !== -1;
+  var saved = null;
+  try { saved = localStorage.getItem('greenline-consent'); } catch (e) {}
+  if (saved === 'granted' || (saved !== 'denied' && !likelyEU)) {
+    gtag('consent', 'update', { 'analytics_storage': 'granted' });
+  }
+
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
+</script>
+
+  <script type="module" crossorigin src="./assets/index-DRKu7-gu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CQ0h-hUo.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<noscript>This game needs JavaScript and WebGL.</noscript>
+</body>
+</html>
